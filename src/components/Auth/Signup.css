@@ -1,0 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@200;400;500;600;800&family=Open+Sans:wght@400;600&family=Jost:wght@400;600&family=Linden+Hill&family=Poppins:wght@275;400&display=swap');
+@import './Auth.css';
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Using .auth-link for common link styles */
+.terms-link {}
+
+.signup-container {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.signup-content-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  animation: slideUp 0.6s ease-out;
+  overflow: hidden;
+}
+
+.signup-content {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: inline-flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 20px;
+  animation: slideIn 0.8s ease-out;
+  overflow: hidden;
+}
+
+.signup-form-section {
+  flex: 1 1 0;
+  height: 100%;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  animation: fadeInUp 1s ease-out;
+  overflow: hidden;
+  padding: 48px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.signup-header {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.signup-header h1 {
+  width: 100%;
+  max-width: 400px;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 40px;
+  word-wrap: break-word;
+  animation: slideInLeft 0.8s ease-out;
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.signup-header h1::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #D7BB89;
+  transition: width 0.3s ease;
+}
+
+.signup-header h1:hover::after {
+  width: 100%;
+}
+
+.signup-form {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 8px;
+  animation: fadeInUp 1.4s ease-out;
+}
+
+
+
+/* Specific link styling in footer */
+.signup-footer {
+  margin-top: auto;
+  text-align: center;
+}
+
+/* Using common paragraph styles from Auth.css */
+.signup-footer p {}
+
+.signup-footer p span {
+  margin-right: 8px;
+}
+
+/* Using .auth-link for common link styles */
+.signin-link {}
+
+.signup-image {
+  flex: 1;
+  height: 100%;
+  background: #f8f9fa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.signup-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.signup-image:hover img {
+  transform: scale(1.05);
+}
+
+/* Keep Keyframe animations specific to signup layout*/
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from { transform: translateX(-50px); opacity: 0; } to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); }
+}
+
+/* Keep responsive styles specific to signup layout*/
+@media (max-width: 1220px) {
+  .signup-content {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .signup-content {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .signup-form-section {
+    gap: 20px;
+    padding: 30px;
+  }
+
+  .signup-header h1 {
+    font-size: 28px;
+  }
+
+  .signup-image {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .signup-container {
+    padding: 10px;
+  }
+
+  .signup-form-section {
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .signup-header h1 {
+    font-size: 24px;
+  }
+}
+  

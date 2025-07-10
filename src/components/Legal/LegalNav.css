@@ -1,0 +1,71 @@
+.nav-tabs {
+  width: 100%;
+  max-width: 1200px;
+  margin: 60px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 0 20px;
+  position: relative;
+  z-index: 10;
+}
+
+.nav-tab {
+  padding: 8px 15px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  min-width: fit-content;
+}
+
+.nav-tab:hover {
+  transform: translateY(-2px);
+}
+
+.nav-tab-default {
+  background: #111111;
+}
+
+.nav-tab-active {
+  background: white;
+  outline: 1px #DBBA80 solid;
+  outline-offset: -1px;
+}
+
+.nav-tab-text {
+  text-align: center;
+  font-size: 16px;
+  font-family: 'Jost', sans-serif;
+  font-weight: 600;
+  line-height: 22.40px;
+  word-wrap: break-word;
+  white-space: nowrap;
+}
+
+.nav-tab-text-default {
+  color: #E7E7E7;
+}
+
+.nav-tab-text-active {
+  color: #111111;
+}
+
+/* Add margin to the content below the nav */
+.privacy-container {
+  margin-top: 20px;
+}
+
+/* Ensure content doesn't overlap with nav */
+.privacy-content {
+  position: relative;
+  z-index: 1;
+  margin-top: 20px;
+} 

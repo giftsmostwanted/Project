@@ -1,0 +1,13 @@
+.legal-document-container {
+  min-height: 100vh;
+  background-color: #ffffff;
+  padding: 20px;
+  margin-top: 80px; /* Add space for the header */
+}
+
+.document-not-found {
+  text-align: center;
+  padding: 40px;
+  font-size: 24px;
+  color: #666;
+} 

@@ -1,0 +1,141 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { ThemeProvider, createTheme } from '@mui/material';
+import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
+import { AuctionProvider } from './context/AuctionContext';
+import { AboutProvider } from './context/AboutContext';
+import { ContactsProvider } from './context/ContactsContext';
+import LandingPage2 from './components/LandingPage/LandingPage2/LandingPage2';
+import LandingPage1 from './components/LandingPage/LandingPage1/LandingPage1';
+import About from './components/About/About';
+import Contacts from './components/Contacts/Contacts';
+import Auction from './components/Auctions/Auction';
+import Blogs from './components/Blogs/Blogs';
+import Collections from './components/Collections/Collections';
+import Navbar from './components/Navbar/Navbar';
+import Login from './components/Auth/Login';
+import Signup from './components/Auth/Signup';
+import LegalDocument from './components/Legal/LegalDocument';
+import AdminLayout from './components/Admin/AdminLayout/adminLayout';
+import Buys from './components/Collections/Buys/Buys';
+import Profile from './components/Profile/Profile';
+import ProtectedRoute from './components/Auth/ProtectedRoute';
+import TestAuth from './components/TestAuth/TestAuth';
+import Checkout from './components/Cards/Checkout';
+import AuctionProduct from './components/Auctions/AuctionProduct/AuctionProduct';
+import BidderRegistration from './components/Auctions/Registration';
+
+const theme = createTheme({
+  palette: {
+    primary: {
+      main: '#667eea',
+    },
+    secondary: {
+      main: '#764ba2',
+    },
+  },
+  typography: {
+    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+    h1: {
+      fontWeight: 700,
+    },
+    h2: {
+      fontWeight: 600,
+    },
+    h3: {
+      fontWeight: 600,
+    },
+  },
+});
+
+function OrderSuccess() {
+  return (
+    <div style={{ textAlign: 'center', padding: '4rem' }}>
+      <h1>Thank you for your order!</h1>
+      <p>Your order has been placed successfully.</p>
+    </div>
+  );
+}
+
+// Create a wrapper component to handle conditional Navbar rendering
+const AppContent = () => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  return (
+    <>
+      {!isAdminRoute && <Navbar />}
+      <Routes>
+        <Route path="/" element={<LandingPage1 />} />
+        <Route path="/home" element={<LandingPage2 />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/landing1" element={<LandingPage1 />} />
+        <Route path="/contacts" element={<Contacts />} />
+        <Route path="/blogs" element={<Blogs/>}/>
+        <Route path="/auctions" element={<Auction />} />
+        <Route path="/auctions/:id" element={<AuctionProduct />} />
+        <Route path="/collections" element={<Collections />} />
+        <Route path="/buys" element={<Buys />} />
+        <Route path="/checkout" element={<Checkout />} />
+        
+        {/* Authentication routes */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        
+        {/* Protected routes */}
+        <Route 
+          path="/profile" 
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } 
+        />
+        
+        {/* Test route */}
+        <Route path="/test-auth" element={<TestAuth />} />
+        
+        {/* Legal routes */}
+        <Route path="/legal/terms" element={<LegalDocument />} />
+        <Route path="/legal/privacy" element={<LegalDocument />} />
+        <Route path="/legal/refund" element={<LegalDocument />} />
+        <Route path="/legal/auction-terms" element={<LegalDocument />} />
+        <Route path="/legal/shipping-return" element={<LegalDocument />} />
+        
+        {/* Admin routes */}
+        <Route path="/admin/*" element={<AdminLayout />} />
+        
+        {/* New route */}
+        <Route path="/order-success" element={<OrderSuccess />} />
+        
+        {/* Auction registration route */}
+        <Route path="/auction-registration" element={<BidderRegistration />} />
+      </Routes>
+    </>
+  );
+};
+
+function App() {
+  return (
+    <AuthProvider>
+      <CartProvider>
+        <AuctionProvider>
+          <AboutProvider>
+            <ContactsProvider>
+              <ThemeProvider theme={theme}>
+                <Router>
+                  <div className="App">
+                    <AppContent />
+                  </div>
+                </Router>
+              </ThemeProvider>
+            </ContactsProvider>
+          </AboutProvider>
+        </AuctionProvider>
+      </CartProvider>
+    </AuthProvider>
+  );
+}
+
+export default App; 

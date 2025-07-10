@@ -1,0 +1,337 @@
+.bestsellings-edit-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: #FFFEFB;
+  overflow: hidden;
+  padding: 20px;
+}
+
+.section-card {
+  padding: 10px;
+  background: white;
+  box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.05);
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  color: black;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 39.2px;
+  margin: 0;
+  margin-bottom: 32px;
+}
+
+.section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.input-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.input-header span {
+  color: #111111;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16.8px;
+}
+
+.char-count {
+  color: #606060 !important;
+}
+
+.input-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 50px;
+  outline: 1px solid #EAEAEA;
+}
+
+.input-field input {
+  flex: 1;
+  border: none;
+  outline: none;
+  color: #606060;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 22.4px;
+  background: transparent;
+}
+
+.edit-btn {
+  padding: 2px 5px;
+  background: #E3E3E3;
+  border-radius: 16px;
+  border: none;
+  color: #111111;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.carousel-images {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.carousel-image-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 110px;
+}
+
+.image-placeholder {
+  width: 110px;
+  height: 110px;
+  background: #E7E7E7;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.plus-icon {
+  width: 16px;
+  height: 16px;
+  background: #1F1F1F;
+}
+
+.carousel-image-item span {
+  color: #606060;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16.8px;
+  text-align: center;
+}
+
+/* Footer Section Styles (reused from LayoutEdit.css/AboutEdit.css) */
+.footer-content {
+  gap: 32px;
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  flex: 1;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  padding: 5px 10px;
+  background: #1B1B1B;
+  border-radius: 20px;
+  color: white;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tag-close {
+  width: 10.5px;
+  height: 10.5px;
+  background: white;
+}
+
+.footer-details {
+  display: flex;
+  gap: 18px;
+  width: 100%; /* Ensure footer details take full width */
+}
+
+.detail-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 10px 20px;
+  background: #4C4C4C;
+  border-radius: 12px;
+  border: none;
+  color: #E7E7E7;
+  font-family: 'Jost', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22.4px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.products-grid-title {
+  grid-column: 1 / -1;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #bfa76a;
+  margin: 16px 0 0 0;
+  letter-spacing: 0.5px;
+}
+
+.product-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(215, 187, 137, 0.07);
+  border: 1.5px solid #f5e6d3;
+  padding: 18px 16px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: box-shadow 0.2s, border 0.2s;
+  position: relative;
+}
+.product-card.best-selling {
+  border: 2px solid #ffae00;
+  box-shadow: 0 4px 24px rgba(255, 174, 0, 0.10);
+}
+.product-card-img {
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  border: 1px solid #eee;
+}
+.product-card-info {
+  text-align: center;
+  margin-bottom: 10px;
+}
+.product-card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 2px;
+}
+.product-card-sku {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 2px;
+}
+.product-card-price {
+  font-size: 1rem;
+  color: #bfa76a;
+  font-weight: 700;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  margin-bottom: 4px;
+}
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #ccc;
+  transition: .4s;
+  border-radius: 24px;
+}
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+input:checked + .slider {
+  background-color: #ffae00;
+}
+input:checked + .slider:before {
+  transform: translateX(20px);
+}
+.slider.round {
+  border-radius: 24px;
+}
+.toggle-label {
+  font-size: 0.95rem;
+  color: #888;
+  margin-top: 2px;
+  font-weight: 500;
+}
+.product-card.best-selling .toggle-label {
+  color: #ffae00;
+  font-weight: 700;
+}
+
+.snackbar {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  background: #222;
+  color: #fff;
+  padding: 12px 32px;
+  border-radius: 24px;
+  font-size: 1rem;
+  z-index: 1000;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.12);
+  animation: fadeInOut 2s;
+}
+@keyframes fadeInOut {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #ffae00;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  animation: spin 1s linear infinite;
+  margin: 40px auto;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+} 

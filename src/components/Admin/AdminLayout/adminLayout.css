@@ -1,0 +1,22 @@
+.admin-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+.admin-layout-sidebar {
+  width: 283px; /* Width of your sidebar based on Figma */
+  flex-shrink: 0;
+  box-shadow: 0px 15px 25px rgba(0, 0, 0, 0.05);
+  position: fixed;
+  height: 100vh;
+}
+
+.admin-layout-content {
+  flex-grow: 1;
+  margin-left: 283px; /* Same as sidebar width */
+  padding: 20px;
+  background-color: #F5F5F5;
+  min-height: 100vh;
+} 

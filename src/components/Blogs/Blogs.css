@@ -1,0 +1,1183 @@
+/* Blog Page Base */
+.blogs-page {
+  min-height: 100vh;
+  background: #fff;
+  font-family: 'Jost', 'Playfair Display', 'Cormorant Garamond', serif;
+  color: #1a1a1a;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Hero Section */
+.blog-hero {
+  position: relative;
+  width: 100%;
+  min-height: 340px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 80px; /* below sticky navbar */
+}
+.blog-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(0,0,0,0.18) 0%, rgba(215,187,137,0.12) 100%);
+  z-index: 1;
+}
+.blog-hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: #fff;
+  padding: 48px 24px;
+}
+.blog-hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0,0,0,0.18);
+  margin-bottom: 0.5rem;
+}
+.blog-hero-subtitle {
+  font-family: 'Jost', sans-serif;
+  font-size: 1.25rem;
+  color: #f5e6d3;
+  opacity: 0.95;
+}
+
+/* Main Layout */
+.blogs-main {
+  display: flex;
+  max-width: 1280px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 48px 24px 64px 24px;
+  gap: 48px;
+  flex: 1;
+}
+
+/* Sidebar */
+.blog-sidebar {
+  min-width: 220px;
+  max-width: 260px;
+  background: #faf8f3;
+  border-radius: 18px;
+  box-shadow: 0 2px 16px rgba(215,187,137,0.07);
+  padding: 32px 24px;
+  margin-top: 0;
+  align-self: flex-start;
+  border: 1px solid rgba(215,187,137,0.08);
+}
+.sidebar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #bfa76a;
+  margin-bottom: 1.5rem;
+  letter-spacing: 1px;
+}
+.sidebar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sidebar-item {
+  font-family: 'Jost', sans-serif;
+  font-size: 1rem;
+  color: #1a1a1a;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.sidebar-item.active, .sidebar-item:hover {
+  background: linear-gradient(90deg, #fffbe6 0%, #f5e6d3 100%);
+  color: #bfa76a;
+  font-weight: 600;
+}
+
+/* Blog Grid */
+.blogs-content {
+  flex: 1;
+  min-width: 0;
+}
+.blogs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 40px;
+}
+
+/* Blog Card */
+.blog-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 32px rgba(215,187,137,0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.3s, transform 0.3s;
+  border: 1px solid rgba(215,187,137,0.10);
+  position: relative;
+}
+.blog-card:hover {
+  box-shadow: 0 12px 40px rgba(215,187,137,0.18);
+  transform: translateY(-6px) scale(1.02);
+  border-color: #d7bb89;
+}
+.blog-card-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+}
+.blog-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(.4,1.4,.6,1);
+}
+.blog-card:hover .blog-card-image {
+  transform: scale(1.06);
+}
+.blog-card-category {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  background: linear-gradient(90deg, #d7bb89 0%, #fffbe6 100%);
+  color: #1a1a1a;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 4px 16px;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(215,187,137,0.10);
+  letter-spacing: 0.5px;
+}
+.blog-card-content {
+  padding: 28px 24px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.blog-card-date {
+  font-size: 0.95rem;
+  color: #bfa76a;
+  font-family: 'Jost', sans-serif;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+.blog-card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  color: #1a1a1a;
+  line-height: 1.2;
+}
+.blog-card-excerpt {
+  font-family: 'Jost', sans-serif;
+  font-size: 1.05rem;
+  color: #444;
+  margin-bottom: 1.5rem;
+  flex: 1;
+}
+.blog-card-readmore {
+  background: linear-gradient(90deg, #d7bb89 0%, #fffbe6 100%);
+  color: #1a1a1a;
+  font-family: 'Jost', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 24px;
+  padding: 10px 28px;
+  cursor: pointer;
+  align-self: flex-start;
+  box-shadow: 0 2px 8px rgba(215,187,137,0.10);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.blog-card-readmore:hover {
+  background: linear-gradient(90deg, #fffbe6 0%, #d7bb89 100%);
+  color: #bfa76a;
+  box-shadow: 0 4px 16px rgba(215,187,137,0.18);
+}
+
+/* Single Blog Post */
+.blog-single {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 32px rgba(215,187,137,0.08);
+  padding: 40px 32px 48px 32px;
+  max-width: 800px;
+  margin: 0 auto;
+  margin-bottom: 48px;
+  border: 1px solid rgba(215,187,137,0.10);
+  animation: fadeIn 0.5s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.blog-single-back {
+  background: none;
+  border: none;
+  color: #bfa76a;
+  font-family: 'Jost', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.blog-single-back:hover {
+  color: #1a1a1a;
+  text-decoration: underline;
+}
+.blog-single-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.blog-single-image {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 16px rgba(215,187,137,0.10);
+}
+.blog-single-meta {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 1rem;
+  color: #bfa76a;
+  font-family: 'Jost', sans-serif;
+  margin-bottom: 0.5rem;
+}
+.blog-single-category {
+  background: #fffbe6;
+  color: #bfa76a;
+  padding: 2px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.blog-single-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0.5rem 0 0 0;
+}
+.blog-single-content {
+  font-family: 'Jost', sans-serif;
+  font-size: 1.15rem;
+  color: #222;
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+}
+.blog-single-share {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.share-btn {
+  background: linear-gradient(90deg, #d7bb89 0%, #fffbe6 100%);
+  color: #1a1a1a;
+  border: none;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(215,187,137,0.10);
+  transition: background 0.2s, color 0.2s;
+}
+.share-btn:hover {
+  background: linear-gradient(90deg, #fffbe6 0%, #d7bb89 100%);
+  color: #bfa76a;
+}
+.blog-single-comments {
+  margin-top: 2.5rem;
+  background: #faf8f3;
+  border-radius: 12px;
+  padding: 32px 24px;
+  text-align: center;
+  color: #bfa76a;
+  font-family: 'Jost', sans-serif;
+  font-size: 1.1rem;
+}
+.comments-placeholder {
+  color: #bfa76a;
+  opacity: 0.8;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .blogs-main {
+    flex-direction: column;
+    gap: 32px;
+    padding: 32px 8px 48px 8px;
+  }
+  .blog-sidebar {
+    max-width: 100%;
+    min-width: 0;
+    margin-bottom: 24px;
+    padding: 24px 12px;
+  }
+}
+@media (max-width: 768px) {
+  .blogs-main {
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px 0 32px 0;
+  }
+  .blog-sidebar {
+    max-width: 100%;
+    min-width: 0;
+    margin-bottom: 18px;
+    padding: 18px 8px;
+  }
+  .blogs-grid {
+    gap: 24px;
+  }
+  .blog-card {
+    border-radius: 14px;
+  }
+  .blog-single {
+    padding: 24px 8px 32px 8px;
+    border-radius: 14px;
+  }
+}
+@media (max-width: 480px) {
+  .blog-hero-title {
+    font-size: 2rem;
+  }
+  .blog-hero-content {
+    padding: 32px 8px;
+  }
+  .blog-card-content {
+    padding: 18px 10px 16px 10px;
+  }
+  .blog-card-title {
+    font-size: 1.1rem;
+  }
+  .blog-single {
+    padding: 12px 2px 18px 2px;
+  }
+}
+
+/* Zodiac Section Styles */
+.zodiac-section {
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 4px 32px rgba(215,187,137,0.08);
+  margin: 48px auto 32px auto;
+  max-width: 1100px;
+  padding: 48px 32px 40px 32px;
+  position: relative;
+  border: 1px solid rgba(215,187,137,0.10);
+  animation: fadeIn 0.7s;
+}
+.zodiac-title-group {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.zodiac-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  color: #1a1a1a;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.zodiac-subtitle {
+  font-family: 'Jost', sans-serif;
+  color: #bfa76a;
+  font-size: 1.1rem;
+  margin-bottom: 0;
+}
+.zodiac-birthdate-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.zodiac-birthdate-label {
+  font-family: 'Jost', sans-serif;
+  color: #1a1a1a;
+  font-size: 1rem;
+}
+.zodiac-birthdate-input {
+  border: 1px solid #d7bb89;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 1rem;
+  font-family: 'Jost', sans-serif;
+  color: #1a1a1a;
+  background: #fffbe6;
+  transition: border 0.2s;
+}
+.zodiac-birthdate-input:focus {
+  outline: none;
+  border-color: #bfa76a;
+}
+.zodiac-autodetect {
+  color: #bfa76a;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-left: 6px;
+}
+.zodiac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 24px;
+  margin: 0 auto 32px auto;
+  max-width: 800px;
+  justify-items: center;
+  align-items: stretch;
+}
+.zodiac-card {
+  background: #faf8f3;
+  border-radius: 16px;
+  border: 1.5px solid rgba(215,187,137,0.10);
+  box-shadow: 0 2px 12px rgba(215,187,137,0.06);
+  padding: 18px 8px 14px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: box-shadow 0.3s, border 0.3s, background 0.3s, transform 0.3s;
+  position: relative;
+  animation: fadeInUp 0.5s both;
+}
+.zodiac-card.selected, .zodiac-card:hover {
+  background: #fffbe6;
+  border-color: #d7bb89;
+  box-shadow: 0 8px 32px rgba(215,187,137,0.18);
+  transform: translateY(-4px) scale(1.04);
+  z-index: 2;
+}
+.zodiac-icon {
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.zodiac-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: #1a1a1a;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.zodiac-date {
+  font-family: 'Jost', sans-serif;
+  color: #bfa76a;
+  font-size: 0.95rem;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.zodiac-suggestion {
+  max-width: 520px;
+  margin: 32px auto 0 auto;
+  background: #fffbe6;
+  border-radius: 18px;
+  box-shadow: 0 4px 24px rgba(215,187,137,0.10);
+  border: 1.5px solid #d7bb89;
+  padding: 32px 24px 28px 24px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(.4,1.4,.6,1);
+}
+.zodiac-suggestion.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.zodiac-suggestion-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.zodiac-suggestion-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.3rem;
+  font-family: 'Playfair Display', serif;
+  color: #bfa76a;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.zodiac-suggestion-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.zodiac-suggestion-sign {
+  font-size: 1.2rem;
+  color: #bfa76a;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+}
+.zodiac-suggestion-gem, .zodiac-suggestion-style {
+  font-family: 'Jost', sans-serif;
+  color: #1a1a1a;
+  font-size: 1.05rem;
+}
+.zodiac-suggestion-desc {
+  font-family: 'Jost', sans-serif;
+  color: #444;
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+}
+.zodiac-view-btn {
+  background: linear-gradient(90deg, #d7bb89 0%, #fffbe6 100%);
+  color: #1a1a1a;
+  font-family: 'Jost', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 24px;
+  padding: 10px 28px;
+  cursor: pointer;
+  margin-top: 10px;
+  box-shadow: 0 2px 8px rgba(215,187,137,0.10);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.zodiac-view-btn:hover {
+  background: linear-gradient(90deg, #fffbe6 0%, #d7bb89 100%);
+  color: #bfa76a;
+  box-shadow: 0 4px 16px rgba(215,187,137,0.18);
+}
+.zodiac-tip {
+  margin: 24px auto 0 auto;
+  background: #1a1a1a;
+  color: #fffbe6;
+  font-family: 'Jost', sans-serif;
+  font-size: 1.05rem;
+  border-radius: 12px;
+  padding: 12px 24px;
+  max-width: 420px;
+  box-shadow: 0 2px 12px rgba(215,187,137,0.10);
+  animation: fadeIn 0.5s;
+  opacity: 0.95;
+}
+@media (max-width: 900px) {
+  .zodiac-section {
+    padding: 32px 8px 28px 8px;
+  }
+  .zodiac-grid {
+    gap: 14px;
+  }
+  .zodiac-suggestion {
+    padding: 18px 6px 14px 6px;
+  }
+}
+@media (max-width: 600px) {
+  .zodiac-section {
+    padding: 18px 2px 10px 2px;
+    border-radius: 12px;
+  }
+  .zodiac-title {
+    font-size: 1.2rem;
+  }
+  .zodiac-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .zodiac-card {
+    border-radius: 8px;
+    padding: 10px 2px 8px 2px;
+  }
+  .zodiac-suggestion {
+    border-radius: 10px;
+    padding: 10px 2px 8px 2px;
+  }
+}
+
+/* Zodiac Discovery Advanced Styles */
+.zodiac-section-advanced {
+  background: #111;
+  border-radius: 28px;
+  box-shadow: 0 8px 40px rgba(215,187,137,0.10);
+  margin: 56px auto 40px auto;
+  max-width: 1200px;
+  padding: 56px 32px 48px 32px;
+  position: relative;
+  border: 1.5px solid #bfa76a;
+  animation: fadeIn 0.7s;
+  color: #fff;
+}
+.zodiac-title-group-advanced {
+  text-align: center;
+  margin-bottom: 36px;
+}
+.zodiac-title-advanced {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  color: #fffbe6;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  letter-spacing: 1px;
+}
+.zodiac-subtitle-advanced {
+  font-family: 'Jost', sans-serif;
+  color: #bfa76a;
+  font-size: 1.2rem;
+  margin-bottom: 0;
+}
+.zodiac-birthdate-row-advanced {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+.zodiac-birthdate-label-advanced {
+  font-family: 'Jost', sans-serif;
+  color: #fffbe6;
+  font-size: 1.05rem;
+}
+.zodiac-birthdate-input-advanced {
+  border: 1.5px solid #bfa76a;
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-size: 1.05rem;
+  font-family: 'Jost', sans-serif;
+  color: #fff;
+  background: #181818;
+  transition: border 0.2s;
+}
+.zodiac-birthdate-input-advanced:focus {
+  outline: none;
+  border-color: #fffbe6;
+}
+.zodiac-grid-advanced {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 28px;
+  margin: 0 auto 36px auto;
+  max-width: 900px;
+  justify-items: center;
+  align-items: stretch;
+}
+.zodiac-card-advanced {
+  background: #181818;
+  border-radius: 18px;
+  border: 1.5px solid rgba(215,187,137,0.18);
+  box-shadow: 0 2px 16px rgba(215,187,137,0.10);
+  padding: 22px 10px 16px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: box-shadow 0.3s, border 0.3s, background 0.3s, transform 0.3s;
+  position: relative;
+  animation: fadeInUp 0.5s both;
+  color: #fffbe6;
+  outline: none;
+}
+.zodiac-card-advanced.selected, .zodiac-card-advanced:hover {
+  background: linear-gradient(120deg, #181818 60%, #bfa76a 100%);
+  border-color: #d7bb89;
+  box-shadow: 0 12px 40px rgba(215,187,137,0.22);
+  transform: translateY(-6px) scale(1.05);
+  z-index: 2;
+  color: #fff;
+}
+.zodiac-icon-advanced {
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  filter: drop-shadow(0 0 6px #bfa76a44);
+}
+.zodiac-name-advanced {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  color: #fffbe6;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.zodiac-date-advanced {
+  font-family: 'Jost', sans-serif;
+  color: #bfa76a;
+  font-size: 0.98rem;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.zodiac-recommendation-panel {
+  max-width: 600px;
+  margin: 38px auto 0 auto;
+  background: #181818;
+  border-radius: 22px;
+  box-shadow: 0 6px 32px rgba(215,187,137,0.13);
+  border: 1.5px solid #bfa76a;
+  padding: 36px 28px 28px 28px;
+  text-align: center;
+  color: #fffbe6;
+  opacity: 1;
+  transition: opacity 0.5s cubic-bezier(.4,1.4,.6,1);
+  animation: fadeIn 0.7s;
+}
+.zodiac-recommendation-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 1.4rem;
+  font-family: 'Playfair Display', serif;
+  color: #bfa76a;
+  font-weight: 700;
+  margin-bottom: 10px;
+  justify-content: center;
+}
+.zodiac-recommendation-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.zodiac-recommendation-sign {
+  font-size: 1.2rem;
+  color: #bfa76a;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+}
+.zodiac-recommendation-dates {
+  font-size: 1.05rem;
+  color: #fffbe6;
+  font-family: 'Jost', sans-serif;
+  font-weight: 500;
+}
+.zodiac-recommendation-details {
+  font-family: 'Jost', sans-serif;
+  color: #fffbe6;
+  font-size: 1.08rem;
+  margin-bottom: 10px;
+  margin-top: 10px;
+}
+.zodiac-recommendation-blurb {
+  font-family: 'Jost', sans-serif;
+  color: #bfa76a;
+  font-size: 1.08rem;
+  margin: 10px 0 18px 0;
+}
+.zodiac-recommendation-products {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  margin: 18px 0 18px 0;
+  flex-wrap: wrap;
+}
+.zodiac-no-products {
+  color: #bfa76a;
+  font-size: 1.1rem;
+  margin: 18px 0;
+}
+.zodiac-product-card {
+  background: #222;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(215,187,137,0.10);
+  border: 1.5px solid #bfa76a44;
+  padding: 16px 12px 12px 12px;
+  text-align: center;
+  color: #fffbe6;
+  width: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: box-shadow 0.3s, border 0.3s, background 0.3s, transform 0.3s;
+  cursor: pointer;
+}
+.zodiac-product-card:hover {
+  background: #181818;
+  border-color: #d7bb89;
+  box-shadow: 0 8px 32px rgba(215,187,137,0.18);
+  transform: translateY(-4px) scale(1.04);
+  z-index: 2;
+}
+.zodiac-product-img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  background: #fffbe6;
+}
+.zodiac-product-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.zodiac-product-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  color: #fffbe6;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.zodiac-product-gem {
+  font-family: 'Jost', sans-serif;
+  color: #bfa76a;
+  font-size: 0.98rem;
+}
+.zodiac-product-price {
+  font-family: 'Jost', sans-serif;
+  color: #fffbe6;
+  font-size: 1.02rem;
+  margin-bottom: 4px;
+}
+.zodiac-product-btn {
+  background: linear-gradient(90deg, #d7bb89 0%, #fffbe6 100%);
+  color: #181818;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 18px;
+  padding: 7px 18px;
+  cursor: pointer;
+  margin-top: 4px;
+  box-shadow: 0 2px 8px rgba(215,187,137,0.10);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.zodiac-product-btn:hover {
+  background: linear-gradient(90deg, #fffbe6 0%, #d7bb89 100%);
+  color: #bfa76a;
+  box-shadow: 0 4px 16px rgba(215,187,137,0.18);
+}
+.zodiac-explore-btn {
+  background: linear-gradient(90deg, #bfa76a 0%, #fffbe6 100%);
+  color: #181818;
+  font-family: 'Jost', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 22px;
+  padding: 12px 32px;
+  cursor: pointer;
+  margin-top: 18px;
+  box-shadow: 0 2px 8px rgba(215,187,137,0.10);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.zodiac-explore-btn:hover {
+  background: linear-gradient(90deg, #fffbe6 0%, #bfa76a 100%);
+  color: #bfa76a;
+  box-shadow: 0 4px 16px rgba(215,187,137,0.18);
+}
+.zodiac-tip-advanced {
+  margin: 32px auto 0 auto;
+  background: #181818;
+  color: #fffbe6;
+  font-family: 'Jost', sans-serif;
+  font-size: 1.08rem;
+  border-radius: 14px;
+  padding: 16px 28px;
+  max-width: 420px;
+  box-shadow: 0 2px 12px rgba(215,187,137,0.10);
+  animation: fadeIn 0.5s;
+  opacity: 0.98;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: space-between;
+}
+.zodiac-tip-label {
+  color: #bfa76a;
+  font-weight: 700;
+  margin-right: 8px;
+}
+.zodiac-tip-btn {
+  background: linear-gradient(90deg, #d7bb89 0%, #fffbe6 100%);
+  color: #181818;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 18px;
+  padding: 7px 18px;
+  cursor: pointer;
+  margin-left: 18px;
+  box-shadow: 0 2px 8px rgba(215,187,137,0.10);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.zodiac-tip-btn:hover {
+  background: linear-gradient(90deg, #fffbe6 0%, #d7bb89 100%);
+  color: #bfa76a;
+  box-shadow: 0 4px 16px rgba(215,187,137,0.18);
+}
+@media (max-width: 900px) {
+  .zodiac-section-advanced {
+    padding: 32px 8px 28px 8px;
+  }
+  .zodiac-grid-advanced {
+    gap: 12px;
+  }
+  .zodiac-recommendation-panel {
+    padding: 18px 6px 14px 6px;
+  }
+}
+@media (max-width: 600px) {
+  .zodiac-section-advanced {
+    padding: 14px 2px 8px 2px;
+    border-radius: 12px;
+  }
+  .zodiac-title-advanced {
+    font-size: 1.2rem;
+  }
+  .zodiac-grid-advanced {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .zodiac-card-advanced {
+    border-radius: 8px;
+    padding: 8px 2px 6px 2px;
+  }
+  .zodiac-recommendation-panel {
+    border-radius: 10px;
+    padding: 8px 2px 6px 2px;
+  }
+  .zodiac-product-card {
+    width: 100px;
+    padding: 6px 2px 4px 2px;
+  }
+  .zodiac-product-img {
+    height: 60px;
+  }
+  .zodiac-tip-advanced {
+    padding: 8px 6px;
+    font-size: 0.98rem;
+    border-radius: 8px;
+  }
+}
+
+.zodiac-intro-advanced {
+  font-family: 'Playfair Display', serif;
+  color: #fffbe6;
+  font-size: 1.15rem;
+  margin: 18px auto 0 auto;
+  max-width: 700px;
+  line-height: 1.7;
+  letter-spacing: 0.2px;
+  text-align: center;
+  opacity: 0.92;
+}
+@media (max-width: 600px) {
+  .zodiac-intro-advanced {
+    font-size: 1rem;
+    padding: 0 4px;
+  }
+}
+
+/* --- Enhanced Luxury UI/UX for ZodiacDiscovery --- */
+
+/* Gold shimmer animation */
+@keyframes goldShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.zodiac-section-advanced {
+  position: relative;
+  overflow: hidden;
+  /* Add a subtle floating constellation background */
+}
+.zodiac-section-advanced::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  left: -80px;
+  width: 180%;
+  height: 180%;
+  background: repeating-radial-gradient(circle at 20% 30%, #bfa76a33 0, #fffbe600 40px, transparent 100px),
+              repeating-radial-gradient(circle at 80% 70%, #bfa76a22 0, #fffbe600 60px, transparent 120px);
+  opacity: 0.18;
+  z-index: 0;
+  pointer-events: none;
+  animation: fadeIn 2s;
+}
+
+.zodiac-title-advanced {
+  position: relative;
+  z-index: 2;
+}
+.zodiac-title-advanced::after {
+  content: '';
+  display: block;
+  margin: 18px auto 0 auto;
+  width: 80px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fffbe6 0%, #bfa76a 100%);
+  opacity: 0.7;
+}
+
+.zodiac-intro-advanced {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 18px;
+}
+
+.zodiac-grid-advanced {
+  z-index: 2;
+  position: relative;
+}
+.zodiac-card-advanced {
+  background: rgba(24, 24, 24, 0.92);
+  box-shadow: 0 2px 16px rgba(215,187,137,0.13), 0 0px 0px #fffbe6;
+  transition: box-shadow 0.4s, border 0.4s, background 0.4s, transform 0.4s, filter 0.4s;
+  border: 1.5px solid rgba(215,187,137,0.18);
+  filter: drop-shadow(0 0 0 #bfa76a00);
+}
+.zodiac-card-advanced.selected, .zodiac-card-advanced:hover {
+  background: linear-gradient(120deg, #181818 60%, #bfa76a 100%);
+  border-color: #d7bb89;
+  box-shadow: 0 12px 40px 0 #bfa76a55, 0 0 16px 2px #fffbe655;
+  transform: translateY(-8px) scale(1.07);
+  filter: drop-shadow(0 0 16px #bfa76a88);
+  animation: goldShimmer 1.2s linear infinite;
+  background-size: 400% 100%;
+  background-image: linear-gradient(90deg, #181818 0%, #bfa76a 50%, #fffbe6 100%, #181818 200%);
+}
+.zodiac-icon-advanced {
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  filter: drop-shadow(0 0 8px #bfa76a55);
+  transition: filter 0.3s;
+}
+.zodiac-card-advanced.selected .zodiac-icon-advanced, .zodiac-card-advanced:hover .zodiac-icon-advanced {
+  filter: drop-shadow(0 0 16px #fffbe6cc) drop-shadow(0 0 8px #bfa76a);
+}
+
+.zodiac-recommendation-panel {
+  background: rgba(24, 24, 24, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 40px 0 #bfa76a33, 0 0 0 #fffbe600;
+  border: 1.5px solid #bfa76a;
+  position: relative;
+  z-index: 2;
+  animation: fadeInUp 0.8s cubic-bezier(.4,1.4,.6,1);
+}
+.zodiac-recommendation-header {
+  margin-bottom: 18px;
+  position: relative;
+}
+.zodiac-recommendation-header::after {
+  content: '';
+  display: block;
+  margin: 12px auto 0 auto;
+  width: 48px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #fffbe6 0%, #bfa76a 100%);
+  opacity: 0.6;
+}
+.zodiac-recommendation-products {
+  gap: 28px;
+  margin: 28px 0 18px 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeIn 1.2s cubic-bezier(.4,1.4,.6,1);
+}
+.zodiac-product-card {
+  background: rgba(34, 34, 34, 0.98);
+  box-shadow: 0 2px 16px #bfa76a22, 0 0 0 #fffbe600;
+  border: 1.5px solid #bfa76a44;
+  transition: box-shadow 0.4s, border 0.4s, background 0.4s, transform 0.4s, filter 0.4s;
+  filter: drop-shadow(0 0 0 #bfa76a00);
+  animation: fadeInUp 0.7s cubic-bezier(.4,1.4,.6,1);
+}
+.zodiac-product-card:hover {
+  background: linear-gradient(120deg, #222 60%, #bfa76a 100%);
+  border-color: #d7bb89;
+  box-shadow: 0 8px 32px #bfa76a55, 0 0 16px 2px #fffbe655;
+  transform: translateY(-6px) scale(1.06);
+  filter: drop-shadow(0 0 12px #bfa76a88);
+  animation: goldShimmer 1.2s linear infinite;
+  background-size: 400% 100%;
+  background-image: linear-gradient(90deg, #222 0%, #bfa76a 50%, #fffbe6 100%, #222 200%);
+}
+.zodiac-product-img {
+  box-shadow: 0 2px 8px #bfa76a33;
+  border: 2px solid #fffbe6;
+  background: #fffbe6;
+  transition: box-shadow 0.3s, border 0.3s;
+}
+.zodiac-product-card:hover .zodiac-product-img {
+  box-shadow: 0 4px 16px #bfa76a88;
+  border-color: #bfa76a;
+}
+.zodiac-explore-btn, .zodiac-product-btn, .zodiac-tip-btn {
+  background: linear-gradient(90deg, #bfa76a 0%, #fffbe6 100%);
+  color: #181818;
+  font-family: 'Jost', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 22px;
+  padding: 12px 32px;
+  cursor: pointer;
+  margin-top: 18px;
+  box-shadow: 0 2px 8px rgba(215,187,137,0.10);
+  transition: background 0.3s, color 0.3s, box-shadow 0.3s, filter 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.zodiac-explore-btn::after, .zodiac-product-btn::after, .zodiac-tip-btn::after {
+  content: '';
+  position: absolute;
+  left: -100%;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(90deg, #fffbe6 0%, #bfa76a 100%, #fffbe6 200%);
+  opacity: 0.18;
+  z-index: 1;
+  transition: left 0.5s;
+}
+.zodiac-explore-btn:hover::after, .zodiac-product-btn:hover::after, .zodiac-tip-btn:hover::after {
+  left: 0;
+}
+.zodiac-explore-btn:hover, .zodiac-product-btn:hover, .zodiac-tip-btn:hover {
+  background: linear-gradient(90deg, #fffbe6 0%, #bfa76a 100%);
+  color: #bfa76a;
+  box-shadow: 0 4px 16px #bfa76a88;
+  filter: drop-shadow(0 0 8px #bfa76a88);
+}
+.zodiac-tip-advanced {
+  background: rgba(24, 24, 24, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 12px #bfa76a33;
+  border: 1.5px solid #bfa76a44;
+  margin: 32px auto 0 auto;
+  animation: fadeIn 0.7s;
+  z-index: 2;
+}
+.zodiac-tip-label {
+  color: #bfa76a;
+  font-weight: 700;
+  margin-right: 8px;
+}
+/* Gold accent divider for mobile */
+@media (max-width: 600px) {
+  .zodiac-title-advanced::after {
+    width: 40px;
+    height: 2px;
+  }
+  .zodiac-recommendation-header::after {
+    width: 24px;
+    height: 1px;
+  }
+}
