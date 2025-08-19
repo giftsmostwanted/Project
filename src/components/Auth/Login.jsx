@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import AuthModal from './AuthModal';
-import { useAuth } from '../../context/AuthContext';
-import './Login.css';
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import AuthModal from "./AuthModal";
+import { useAuth } from "../../context/AuthContext";
+import "./Login.css";
 
-const Login = () => {
+const Login = ({ isOpen = true, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    rememberMe: false
+    email: "",
+    password: "",
+    rememberMe: false,
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [isOpen, setIsOpen] = useState(true);
+  const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (location.state?.message) {
@@ -25,43 +25,39 @@ const Login = () => {
   }, [location]);
 
   const handleClose = () => {
-    console.log('Cancel button clicked');
-    console.log('Current location:', location.pathname);
-    console.log('Location state:', location.state);
-    
-    setIsOpen(false);
-    // Navigate to the intended destination or home page
-    const from = location.state?.from || '/';
-    console.log('Navigating to:', from);
-    navigate(from);
+    if (onClose) {
+      onClose();
+    } else {
+      window.location.replace('/#/');
+    }
   };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === "checkbox" ? checked : value,
     }));
     if (errors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: ''
+        [name]: "",
       }));
     }
     if (message) {
-      setMessage('');
+      setMessage("");
     }
   };
 
   const validateForm = () => {
     const newErrors = {};
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
+      newErrors.email = "Email is invalid";
     }
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = "Password is required";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -75,44 +71,36 @@ const Login = () => {
     try {
       await login({
         email: formData.email,
-        password: formData.password
+        password: formData.password,
       });
 
-      // Show success message
-      setMessage('Login successful!');
+      // Immediately redirect to home page with hash routing
+      window.location.replace('/#/');
       
-      // Redirect after a short delay
-      setTimeout(() => {
-        const from = location.state?.from || '/dashboard';
-        handleClose();
-        navigate(from);
-      }, 1500);
-
     } catch (error) {
-      console.error('Login error:', error);
-      
+      console.error("Login error:", error);
+
       if (error.response?.data?.message) {
-        setErrors(prev => ({
+        setErrors((prev) => ({
           ...prev,
-          submit: error.response.data.message
+          submit: error.response.data.message,
         }));
       } else if (error.response?.data?.errors) {
         // Handle validation errors from backend
         const backendErrors = {};
-        error.response.data.errors.forEach(err => {
+        error.response.data.errors.forEach((err) => {
           backendErrors[err.field] = err.message;
         });
-        setErrors(prev => ({
+        setErrors((prev) => ({
           ...prev,
-          ...backendErrors
+          ...backendErrors,
         }));
       } else {
-        setErrors(prev => ({
+        setErrors((prev) => ({
           ...prev,
-          submit: 'Failed to login. Please try again.'
+          submit: "Failed to login. Please try again.",
         }));
       }
-    } finally {
       setIsLoading(false);
     }
   };
@@ -124,52 +112,158 @@ const Login = () => {
           <div className="login-content">
             <div className="login-form-section">
               <div className="login-header">
-                <h1>Sign in</h1>
+                <div className="login-welcome-back">
+                  <h1>Welcome back</h1>
+                  <p className="login-subtitle">
+                    Sign in to your account to continue
+                  </p>
+                </div>
               </div>
 
               <form onSubmit={handleSubmit} className="login-form">
                 {errors.submit && (
-                  <div className="auth-error-message">
-                    {errors.submit}
+                  <div className="login-auth-error-message">
+                    <div className="login-error-icon">⚠️</div>
+                    <span>{errors.submit}</span>
                   </div>
                 )}
 
-                <div className="form-group">
-                  <label htmlFor="email">Email</label>
-                  <div className="input-wrapper">
+                {message && (
+                  <div className="login-auth-success-message">
+                    <div className="login-success-icon">✅</div>
+                    <span>{message}</span>
+                  </div>
+                )}
+
+                <div className="login-form-group">
+                  <label htmlFor="email">Email Address</label>
+                  <div className="login-input-wrapper">
+                    <div className="login-input-icon">
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M3 8L10.89 13.26C11.2187 13.4793 11.6049 13.5963 12 13.5963C12.3951 13.5963 12.7813 13.4793 13.11 13.26L21 8M5 19H19C20.1046 19 21 18.1046 21 17V7C21 5.89543 20.1046 5 19 5H5C3.89543 5 3 5.89543 3 7V17C3 18.1046 3.89543 19 5 19Z"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
                     <input
                       type="email"
                       id="email"
                       name="email"
                       value={formData.email}
                       onChange={handleChange}
-                      className={errors.email ? 'error' : ''}
-                      placeholder="Enter your email"
+                      className={errors.email ? "error" : ""}
+                      placeholder="Enter your email address"
                       autoComplete="email"
                     />
                   </div>
-                  {errors.email && <span className="error-message">{errors.email}</span>}
+                  {errors.email && (
+                    <span className="login-error-message">{errors.email}</span>
+                  )}
                 </div>
 
-                <div className="form-group">
+                <div className="login-form-group">
                   <label htmlFor="password">Password</label>
-                  <div className="input-wrapper">
+                  <div className="login-input-wrapper">
+                    <div className="login-input-icon">
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M19 11H5C3.89543 11 3 11.8954 3 13V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V13C21 11.8954 20.1046 11 19 11Z"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M7 11V7C7 5.67392 7.52678 4.40215 8.46447 3.46447C9.40215 2.52678 10.6739 2 12 2C13.3261 2 14.5979 2.52678 15.5355 3.46447C16.4732 4.40215 17 5.67392 17 7V11"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
                     <input
-                      type="password"
+                      type={showPassword ? "text" : "password"}
                       id="password"
                       name="password"
                       value={formData.password}
                       onChange={handleChange}
-                      className={errors.password ? 'error' : ''}
+                      className={errors.password ? "error" : ""}
                       placeholder="Enter your password"
                       autoComplete="current-password"
                     />
+                    <button
+                      type="button"
+                      className="login-password-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? (
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M1 12S5 4 12 4S23 12 23 12"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M12 5C13.657 5 15 6.343 15 8C15 9.657 13.657 11 12 11C10.343 11 9 9.657 9 8C9 6.343 10.343 5 12 5Z"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      ) : (
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M17.94 17.94C16.2306 19.243 14.1491 19.9649 12 20C5 20 1 12 1 12C2.24389 9.68192 3.96914 7.65661 6.06 6.06M9.9 4.24C10.5883 4.0789 11.2931 3.99836 12 4C19 4 23 12 23 12C22.393 13.1356 21.6691 14.2048 20.84 15.19M14.12 14.12C13.8454 14.4148 13.5141 14.6512 13.1462 14.8151C12.7782 14.9791 12.3809 15.0673 11.9781 15.0744C11.5753 15.0815 11.1747 15.0074 10.8019 14.8565C10.4291 14.7056 10.0927 14.4811 9.80385 14.1962C9.51497 13.9113 9.29039 13.5749 9.13951 13.2021C8.98863 12.8293 8.91454 12.4287 8.92163 12.0259C8.92872 11.6231 9.01691 11.2258 9.18088 10.8578C9.34484 10.4898 9.58124 10.1585 9.876 9.88M1 1L23 23"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                    </button>
                   </div>
-                  {errors.password && <span className="error-message">{errors.password}</span>}
+                  {errors.password && (
+                    <span className="login-error-message">
+                      {errors.password}
+                    </span>
+                  )}
                 </div>
 
                 <div className="login-options">
-                  <div className="remember-me">
+                  <div className="login-remember-me">
                     <input
                       type="checkbox"
                       id="rememberMe"
@@ -179,26 +273,43 @@ const Login = () => {
                     />
                     <label htmlFor="rememberMe">Remember me</label>
                   </div>
-                  <Link to="/forgot-password" className="forgot-password">
+                  <Link to="/forgot-password" className="login-forgot-password">
                     Forgot Password?
                   </Link>
                 </div>
 
-                <div className="button-group">
-                  <button 
-                    type="submit" 
-                    className="auth-button primary"
+                <div className="login-button-group">
+                  <button
+                    type="submit"
+                    className="login-auth-button primary"
                     disabled={isLoading}
                   >
                     {isLoading ? (
                       <div className="loading-spinner"></div>
                     ) : (
-                      'Sign In'
+                      <>
+                        <span>Sign In</span>
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M5 12H19M19 12L12 5M19 12L12 19"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </>
                     )}
                   </button>
-                  <button 
-                    type="button" 
-                    className="auth-button secondary"
+                  <button
+                    type="button"
+                    className="login-auth-button secondary"
                     onClick={handleClose}
                   >
                     Cancel
@@ -209,14 +320,37 @@ const Login = () => {
               <div className="login-footer">
                 <p>
                   <span>Don't have an account?</span>
-                  <Link to="/signup" className="signup-link">
+                  <Link to="/signup" className="login-signup-link">
                     Sign Up
                   </Link>
                 </p>
               </div>
             </div>
             <div className="login-image">
-              <img src="https://placehold.co/595x698" alt="Login" />
+              <div className="login-image-overlay">
+                <div className="login-welcome-content">
+                  <h2>Welcome to Our Platform</h2>
+                  <p>Discover amazing features and connect with others</p>
+                  <div className="login-feature-list">
+                    <div className="login-feature-item">
+                      <div className="login-feature-icon">🚀</div>
+                      <span>Fast & Secure</span>
+                    </div>
+                    <div className="login-feature-item">
+                      <div className="login-feature-icon">💎</div>
+                      <span>Premium Quality</span>
+                    </div>
+                    <div className="login-feature-item">
+                      <div className="login-feature-icon">🔒</div>
+                      <span>100% Safe</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <img
+                src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+                alt="Login"
+              />
             </div>
           </div>
         </div>
@@ -225,4 +359,4 @@ const Login = () => {
   );
 };
 
-export default Login; 
+export default Login;

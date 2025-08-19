@@ -12,7 +12,7 @@ const Checkout = () => {
   const { items, getTotalPrice, clearCart, updateQuantity, removeFromCart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -64,10 +64,33 @@ const Checkout = () => {
         name: 'Your Store Name',
         description: 'Order Payment',
         order_id: order.id,
-        handler: function (response) {
-          // 3. On payment success
-          clearCart();
-          navigate('/order-success');
+        handler: async function (response) {
+          try {
+            // 3. On payment success, save the order to our database
+            await api.post('/orders', {
+              userId: user?._id || user?.id,
+              items,
+              shipping_first_name: formData.firstName,
+              shipping_last_name: formData.lastName,
+              shipping_email: formData.email,
+              shipping_phone: formData.phone,
+              shipping_address: formData.address,
+              shipping_city: formData.city,
+              shipping_state: formData.state,
+              shipping_pincode: formData.pincode,
+              payment_method: 'online',
+              total: getTotalPrice(),
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+
+            clearCart();
+            navigate('/order-success');
+          } catch (err) {
+            alert('Failed to save your order after payment. Please contact support.');
+            console.error('Failed to save order:', err);
+          }
         },
         prefill: {
           name: formData.firstName + ' ' + formData.lastName,
@@ -102,8 +125,21 @@ const Checkout = () => {
         setIsProcessing(false);
         return;
       }
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // COD: Save order to backend
+      await api.post('/orders', {
+        userId: user?._id || user?.id,
+        items,
+        shipping_first_name: formData.firstName,
+        shipping_last_name: formData.lastName,
+        shipping_email: formData.email,
+        shipping_phone: formData.phone,
+        shipping_address: formData.address,
+        shipping_city: formData.city,
+        shipping_state: formData.state,
+        shipping_pincode: formData.pincode,
+        payment_method: 'cod',
+        total: getTotalPrice()
+      });
       clearCart();
       navigate('/order-success');
     } catch (error) {
@@ -268,10 +304,8 @@ const Checkout = () => {
                         value="cod"
                         checked={formData.paymentMethod === 'cod'}
                         onChange={handleInputChange}
-                        disabled={true}
                       />
                       <span className="payment-label">Cash on Delivery</span>
-                      <span style={{ color: 'red', marginLeft: 8 }}>Unavailable at this time</span>
                     </label>
                     <label className="payment-option">
                       <input

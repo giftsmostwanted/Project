@@ -17,24 +17,25 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const initializeAuth = async () => {
+    const initializeAuth = () => {
       const storedToken = localStorage.getItem('token');
       const storedUser = localStorage.getItem('user');
 
+  
       if (storedToken && storedUser) {
         try {
-          // Verify token is still valid by calling the API
-          const response = await authAPI.getCurrentUser();
-          setUser(response.user);
+          const parsedUser = JSON.parse(storedUser);
+          setUser(parsedUser);
           setToken(storedToken);
         } catch (error) {
-          // Token is invalid, clear storage
+          console.error('AuthContext - Error parsing stored user:', error);
+          // Invalid stored data, clear storage
           localStorage.removeItem('token');
           localStorage.removeItem('user');
           setUser(null);
           setToken(null);
         }
-      }
+      } 
       setLoading(false);
     };
 
@@ -74,6 +75,12 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const isAuthenticated = !!token && !!user;
+  
+  // Debug auth state changes
+  useEffect(() => {
+  }, [token, user, isAuthenticated]);
+
   const value = {
     user,
     token,
@@ -81,7 +88,7 @@ export const AuthProvider = ({ children }) => {
     login,
     signup,
     logout,
-    isAuthenticated: !!token
+    isAuthenticated
   };
 
   return (

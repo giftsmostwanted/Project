@@ -14,6 +14,125 @@ html, body {
   position: relative;
 }
 
+/* ========== Scroll Animation Base Classes ========== */
+.animate-section {
+  animation: slideInFromBottom 0.8s ease-out forwards;
+}
+
+.animate-title {
+  animation: slideInFromLeft 0.8s ease-out forwards;
+}
+
+.animate-text {
+  animation: slideInFromRight 0.8s ease-out 0.2s forwards;
+  opacity: 0;
+}
+
+.animate-image {
+  animation: slideInFromRight 0.8s ease-out forwards;
+}
+
+.animate-logos {
+  animation: slideInFromBottom 0.8s ease-out 0.3s forwards;
+  opacity: 0;
+}
+
+.animate-form {
+  animation: slideInFromBottom 0.8s ease-out 0.4s forwards;
+  opacity: 0;
+}
+
+.animate-bidders {
+  animation: slideInFromBottom 0.8s ease-out 0.2s forwards;
+  opacity: 0;
+}
+
+.animate-gallery {
+  animation: slideInFromBottom 0.8s ease-out forwards;
+}
+
+.animate-hero {
+  animation: slideInFromBottom 0.8s ease-out forwards;
+}
+
+/* ========== Animation Keyframes ========== */
+@keyframes slideInFromLeft {
+  0% {
+    transform: translateX(-100px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInFromRight {
+  0% {
+    transform: translateX(100px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInFromBottom {
+  0% {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInFromTop {
+  0% {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInScale {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInFromLeftStaggered {
+  0% {
+    transform: translateX(-100px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInFromRightStaggered {
+  0% {
+    transform: translateX(100px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 /* ========== Global Layout & Common Styles ========== */
 .landing-container {
   width: 100%;
@@ -355,8 +474,8 @@ html, body {
 .ribbons-container {
   width: 100vw;
   position: relative;
-  margin: 100px 0; /* Increased margin for more separation */
-  height: 160px; /* Increased height to accommodate design */
+  margin: 150px 0; /* Increased margin for more separation */
+  height: 260px; /* Increased height to accommodate design */
   overflow: hidden;
   pointer-events: none;
   left: 50%;
@@ -385,15 +504,15 @@ html, body {
 }
 
 .ribbon-top {
-  transform: rotate(-5deg) translateX(-50%); /* Less aggressive rotation */
+  transform: rotate(-8deg) translateX(-50%); /* Less aggressive rotation */
   top: 50%;
-  margin-top: -40px; /* Adjusted positioning */
+  margin-top: -30px; /* Adjusted positioning */
 }
 
 .ribbon-bottom {
-  transform: rotate(5deg) translateX(-50%); /* Less aggressive rotation */
+  transform: rotate(8deg) translateX(-50%); /* Less aggressive rotation */
   bottom: 50%;
-  margin-bottom: -40px; /* Adjusted positioning */
+  margin-bottom: -30px; /* Adjusted positioning */
 }
 
 .ribbon-content {
@@ -435,10 +554,11 @@ html, body {
 
 .ribbon-item:not(:last-child)::after {
   content: '\2726'; /* Star Unicode character */
-  font-size: 18px; /* Size of the star */
+  font-size: 28px; /* Size of the star */
   color: #D7BB89; /* Gold color for separator */
   position: absolute;
-  right: -50px; /* Adjusted position */
+  top: 13px;
+  right: -40px; /* Adjusted position */
   transform: translateY(-50%);
   opacity: 0.9; /* Slightly transparent */
 }
@@ -731,8 +851,8 @@ html, body {
   position: relative;
 }
 
-.bidders-section .section-content {
-  max-width: 1440px;
+.bidders-section .section-contents {
+  max-width: 1740px;
   margin: 0 auto;
   padding: 0 40px;
   overflow-x: hidden;
@@ -742,7 +862,7 @@ html, body {
 
 .bidders-section .section-title {
   font-size: 56px;
-  font-weight: 600;
+  font-weight: 900;
   color: #ffffff;
   text-align: center;
   margin-bottom: 24px;
@@ -760,18 +880,41 @@ html, body {
   font-family: 'Jost', sans-serif;
 }
 
-.bidders-section::after {
-  content: '→';
+.bidders-section::before {
+  content: '←';
   position: absolute;
-  top: 50%;
-  right: 20px;
+  top: 55%;
+  left: 8px;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(30, 30, 30, 0.7);
-  box-shadow: 0 0 15px rgba(215, 187, 137, 0.5);
+  background: rgba(30, 30, 30, 0.85);
+  box-shadow: 0 0 20px 4px rgba(215, 187, 137, 0.7);
   transform: translateY(-50%);
-  z-index: 5;
+  z-index: 100;
+  pointer-events: none;
+  animation: pulseRight 2s infinite;
+  backdrop-filter: blur(4px);
+  color: #D7BB89;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  border: 1px solid rgba(215, 187, 137, 0.3);
+}
+
+.bidders-section::after {
+  content: '→';
+  position: absolute;
+  top: 55%;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(30, 30, 30, 0.85);
+  box-shadow: 0 0 20px 4px rgba(215, 187, 137, 0.7);
+  transform: translateY(-50%);
+  z-index: 100;
   pointer-events: none;
   animation: pulseRight 2s infinite;
   backdrop-filter: blur(4px);
@@ -835,10 +978,10 @@ html, body {
   min-width: 100%;
   padding-right: 205px;
   margin: 0 auto;
-  height: 100%;
+  height: 400px; /* Increased from 400px to 430px for image hover scaling */
 }
 
-.bidders-section .bidder-item {
+.bidders-section .bidder-items {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -850,6 +993,7 @@ html, body {
 
 .bidders-section .bidder-photo {
   width: 100%;
+  margin-top: 15px;
   height: 255px;
   position: relative;
   align-self: stretch;
@@ -868,20 +1012,20 @@ html, body {
   transition: all 0.5s ease;
 }
 
-.bidders-section .bidder-item:hover .bidder-photo {
-  box-shadow: 0 0 25px rgba(215, 187, 137, 0.8);
+.bidders-section .bidder-items:hover .bidder-photo {
+  box-shadow: 0 0 35px rgba(215, 187, 137, 0.8);
 }
 
-.bidders-section .bidder-item:hover .bidder-photo img {
-  transform: scale(1.1);
+.bidders-section .bidder-items:hover .bidder-photo img {
+  transform: scale(1.2);
   border-color: #D7BB89;
 }
 
-.bidders-section .bidder-item {
+.bidders-section .bidder-items {
   transition: all 0.4s ease;
 }
 
-.bidders-section .bidder-item:hover {
+.bidders-section .bidder-items:hover {
   z-index: 10;
   transform: translateY(-5px);
 }
@@ -2906,45 +3050,44 @@ html, body {
 
 .best-selling-products.animate-products .best-selling-product-card {
   opacity: 0;
-  animation: fadeInCard 0.3s forwards;
+  animation: slideInFromBottom 0.6s ease-out forwards;
 }
 
 .best-selling-products.animate-products .best-selling-product-card:nth-child(1) { animation-delay: 0s; }
-.best-selling-products.animate-products .best-selling-product-card:nth-child(2) { animation-delay: 0.05s; }
-.best-selling-products.animate-products .best-selling-product-card:nth-child(3) { animation-delay: 0.1s; }
-.best-selling-products.animate-products .best-selling-product-card:nth-child(4) { animation-delay: 0.15s; }
-.best-selling-products.animate-products .best-selling-product-card:nth-child(5) { animation-delay: 0.2s; }
-.best-selling-products.animate-products .best-selling-product-card:nth-child(6) { animation-delay: 0.25s; }
+.best-selling-products.animate-products .best-selling-product-card:nth-child(2) { animation-delay: 0.1s; }
+.best-selling-products.animate-products .best-selling-product-card:nth-child(3) { animation-delay: 0.2s; }
+.best-selling-products.animate-products .best-selling-product-card:nth-child(4) { animation-delay: 0.3s; }
+.best-selling-products.animate-products .best-selling-product-card:nth-child(5) { animation-delay: 0.4s; }
+.best-selling-products.animate-products .best-selling-product-card:nth-child(6) { animation-delay: 0.5s; }
 
 .auction-cards-wrapper.animate-in .auction-card {
   opacity: 0;
-  animation: fadeInCard 0.3s forwards;
+  animation: slideInFromLeft 0.6s ease-out forwards;
 }
 .auction-cards-wrapper.animate-in .auction-card:nth-child(1) { animation-delay: 0s; }
-.auction-cards-wrapper.animate-in .auction-card:nth-child(2) { animation-delay: 0.05s; }
-.auction-cards-wrapper.animate-in .auction-card:nth-child(3) { animation-delay: 0.1s; }
-.auction-cards-wrapper.animate-in .auction-card:nth-child(4) { animation-delay: 0.15s; }
-.auction-cards-wrapper.animate-in .auction-card:nth-child(5) { animation-delay: 0.2s; }
-.auction-cards-wrapper.animate-in .auction-card:nth-child(6) { animation-delay: 0.25s; }
+.auction-cards-wrapper.animate-in .auction-card:nth-child(2) { animation-delay: 0.1s; }
+.auction-cards-wrapper.animate-in .auction-card:nth-child(3) { animation-delay: 0.2s; }
+.auction-cards-wrapper.animate-in .auction-card:nth-child(4) { animation-delay: 0.3s; }
+.auction-cards-wrapper.animate-in .auction-card:nth-child(5) { animation-delay: 0.4s; }
+.auction-cards-wrapper.animate-in .auction-card:nth-child(6) { animation-delay: 0.5s; }
 
 @keyframes fadeInCard {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .lp2-section-title {
   font-size: 56px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: #d7bb89;
   text-align: center;
-  margin-bottom: 60px;
+  margin: 0 auto 60px;
   letter-spacing: -0.5px;
   font-family: 'Cormorant Garamond', serif;
   position: relative;
-  display: inline-block;
-  left: 50%;
-  transform: translateX(-50%);
+  display: block;
   padding-bottom: 15px;
+  /* Removed left and transform for proper centering */
 }
 
 .lp2-section-title::after {
@@ -3478,7 +3621,7 @@ html, body {
 /* Category cards entrance animation - MATCH AUCTION PAGE */
 .category-showcase-cards-row.animate-cards .category-card {
   opacity: 0;
-  animation: auctionCardSlideInLeft 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+  animation: slideInFromLeft 0.6s ease-out both;
 }
 .category-showcase-cards-row.animate-cards .category-card:nth-child(1) { animation-delay: 0ms; }
 .category-showcase-cards-row.animate-cards .category-card:nth-child(2) { animation-delay: 80ms; }
@@ -3502,7 +3645,7 @@ html, body {
 .category-showcase-cards-row.animate-cards .category-card {
   opacity: 0;
   z-index: 1;
-  animation: dominoPushIn 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slideInFromLeft 0.8s ease-out both;
 }
 .category-showcase-cards-row.animate-cards .category-card:nth-child(1) { animation-delay: 0ms; }
 .category-showcase-cards-row.animate-cards .category-card:nth-child(2) { animation-delay: 60ms; }

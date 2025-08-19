@@ -69,6 +69,8 @@ const Collections = () => {
   const [products, setProducts] = useState([]);
   const [selectedSort, setSelectedSort] = useState('');
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // Extract unique filter options from products
   const variantTypes = Array.from(new Set(products.map(p => p.variant_type).filter(Boolean)));
@@ -88,10 +90,24 @@ const Collections = () => {
   const [selectedStones, setSelectedStones] = useState('All');
   const [priceRange, setPriceRange] = useState([0, 100000]); // [min, max]
 
-  // Filter products based on selected filters and audience tab
+  // Filter products based on selected filters, audience tab, and search
   const filteredProducts = products.filter(product => {
     const productPrice = Number(product.price);
+    const searchLower = searchTerm.toLowerCase().trim();
+    
+    // Enhanced search across multiple fields
+    const matchesSearch = searchTerm.trim() === '' || 
+      (product.name && product.name.toLowerCase().includes(searchLower)) ||
+      (product.title && product.title.toLowerCase().includes(searchLower)) ||
+      (product.category && product.category.toLowerCase().includes(searchLower)) ||
+      (product.variant_type && product.variant_type.toLowerCase().includes(searchLower)) ||
+      (product.plating && product.plating.toLowerCase().includes(searchLower)) ||
+      (product.stones && product.stones.toLowerCase().includes(searchLower)) ||
+      (product.description && product.description.toLowerCase().includes(searchLower)) ||
+      (product.audience && product.audience.toLowerCase().includes(searchLower));
+    
     return (
+      matchesSearch &&
       (activeTab === 'All' || (product.audience && product.audience.trim().toLowerCase() === activeTab.trim().toLowerCase())) &&
       (selectedVariant === 'All' || product.variant_type === selectedVariant) &&
       (selectedCategory === 'All' || product.category === selectedCategory) &&
@@ -149,12 +165,50 @@ const Collections = () => {
   // Add a shake state for Clear Filters
   const [shakeClear, setShakeClear] = useState(false);
 
+  // Mobile sidebar handlers
+  const openMobileSidebar = () => setIsMobileSidebarOpen(true);
+  const closeMobileSidebar = () => setIsMobileSidebarOpen(false);
+
+  // Close sidebar when clicking overlay
+  const handleOverlayClick = (e) => {
+    if (e.target === e.currentTarget) {
+      closeMobileSidebar();
+    }
+  };
+
+  // Close sidebar on escape key
+  useEffect(() => {
+    const handleEscapeKey = (e) => {
+      if (e.key === 'Escape' && isMobileSidebarOpen) {
+        closeMobileSidebar();
+      }
+    };
+    document.addEventListener('keydown', handleEscapeKey);
+    return () => document.removeEventListener('keydown', handleEscapeKey);
+  }, [isMobileSidebarOpen]);
+
+  // Prevent body scroll when sidebar is open
+  useEffect(() => {
+    if (isMobileSidebarOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMobileSidebarOpen]);
+
   useEffect(() => {
     async function fetchProducts() {
       try {
         setLoading(true);
         const data = await productAPI.getAllProducts();
         setProducts(data);
+        // Debug: Log first product to see structure
+        if (data && data.length > 0) {
+          console.log('First product structure:', data[0]);
+        }
       } catch (error) {
         console.error('Error fetching products:', error);
       } finally {
@@ -366,7 +420,36 @@ const Collections = () => {
               </div>
             ))}
           </div>
+          
+          {/* Products count */}
+          <div className={styles.productsFoundSearchLine}>
+            <span className={styles.productsCount}>
+              {searchTerm ? `${sortedFilteredProducts.length} results for "${searchTerm}"` : `${sortedFilteredProducts.length} products found`}
+            </span>
+          </div>
+          
+          {/* Search bar and sort dropdown together */}
           <div className={styles.filterSort}>
+            <span className={styles.productsSearchBar}>
+              <span className={styles.searchIcon}>🔍</span>
+              <input
+                type="text"
+                className={styles.searchPlaceholder}
+                placeholder="Search products, categories, or types..."
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: '16px', width: '160px', fontFamily: 'Jost, sans-serif' }}
+              />
+              {searchTerm && (
+                <span 
+                  className={styles.clearSearchIcon}
+                  onClick={() => setSearchTerm('')}
+                  style={{ cursor: 'pointer', fontSize: '16px', color: '#888', marginLeft: '8px' }}
+                >
+                  ✕
+                </span>
+              )}
+            </span>
             <div className={styles.dropdown}>
               <span className={styles.dropdownText}>Sort</span>
               <select
@@ -385,7 +468,32 @@ const Collections = () => {
         </div>
 
         <div className={styles.mainContent}>
-          <div className={styles.sidebar}>
+          {/* Mobile Filter Toggle Button */}
+          <button 
+            className={styles.mobileFilterToggle}
+            onClick={openMobileSidebar}
+            aria-label="Open filters"
+          >
+            🔍 Filter & Sort
+          </button>
+
+          {/* Mobile Sidebar Overlay */}
+          <div 
+            className={`${styles.sidebarMobileOverlay} ${isMobileSidebarOpen ? styles.open : ''}`}
+            onClick={handleOverlayClick}
+          />
+
+          <div className={`${styles.sidebar} ${isMobileSidebarOpen ? styles.open : ''}`}>
+            {/* Mobile Close Button */}
+            <button 
+              className={styles.sidebarCloseBtn}
+              onClick={closeMobileSidebar}
+              aria-label="Close filters"
+              style={{ display: 'none' }}
+            >
+              ✕
+            </button>
+            
             <div className={styles.sidebarContent}>
               <div className={styles.sidebarInfo}>
                 <h3 className={styles.sidebarTitle}>Refine Your Search</h3>
@@ -473,8 +581,13 @@ const Collections = () => {
                     setSelectedCategory('All');
                     setSelectedPlating('All');
                     setSelectedStones('All');
+                    setPriceRange([minPrice, maxPrice]);
                     setShakeClear(true);
                     setTimeout(() => setShakeClear(false), 500);
+                    // Close mobile sidebar after clearing filters
+                    if (window.innerWidth <= 768) {
+                      setTimeout(() => closeMobileSidebar(), 600);
+                    }
                   }}
                   tabIndex={0}
                 >
@@ -533,7 +646,13 @@ const Collections = () => {
                         className={styles.productCard}
                         variants={cardVariants}
                         tabIndex={0}
-                        onClick={() => navigate('/buys', { state: { product } })}
+                        onClick={() => {
+                          // Close mobile sidebar if open
+                          if (isMobileSidebarOpen) {
+                            closeMobileSidebar();
+                          }
+                          navigate('/buys', { state: { product } });
+                        }}
                         style={{ cursor: 'pointer' }}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -562,6 +681,10 @@ const Collections = () => {
                             transition={{ duration: 0.5, type: 'tween' }}
                             onClick={(e) => {
                               e.stopPropagation();
+                              // Close mobile sidebar if open
+                              if (isMobileSidebarOpen) {
+                                closeMobileSidebar();
+                              }
                               addToCart({
                                 ...product,
                                 image: product.image || (Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : undefined),

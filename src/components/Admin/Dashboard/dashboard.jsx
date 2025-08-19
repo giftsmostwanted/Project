@@ -1,5 +1,6 @@
 import React from 'react';
 import './dashboard.css';
+import { getUserGrowth } from '../../../services/api';
 
 // SVG Icons
 const IconHammer = () => (
@@ -160,6 +161,29 @@ const AuctionItemCard = ({ image, title, reserve, time, highestBid }) => (
 );
 
 const Dashboard = () => {
+  const [userGrowth, setUserGrowth] = React.useState({ total: null, lastMonth: null });
+  const [userGrowthLoading, setUserGrowthLoading] = React.useState(true);
+  const [userGrowthError, setUserGrowthError] = React.useState(null);
+
+  React.useEffect(() => {
+    let isMounted = true;
+    setUserGrowthLoading(true);
+    getUserGrowth()
+      .then(data => {
+        if (isMounted) {
+          setUserGrowth(data);
+          setUserGrowthLoading(false);
+        }
+      })
+      .catch(err => {
+        if (isMounted) {
+          setUserGrowthError('Failed to fetch user growth');
+          setUserGrowthLoading(false);
+        }
+      });
+    return () => { isMounted = false; };
+  }, []);
+
   const stats = [
     {
       title: 'Total Auctions Live',
@@ -170,8 +194,14 @@ const Dashboard = () => {
     },
     {
       title: 'Registered Users',
-      subtitle: '854+ from last month',
-      value: '12.57K',
+      subtitle: userGrowthLoading
+        ? 'Loading...'
+        : userGrowthError
+        ? userGrowthError
+        : (userGrowth.lastMonth !== null ? `${userGrowth.lastMonth.toLocaleString()} from last month` : ''),
+      value: userGrowthLoading
+        ? '...'
+        : (userGrowth.total !== null ? userGrowth.total.toLocaleString() : 'N/A'),
       icon: IconUsers,
       showGrowth: true
     },

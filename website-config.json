@@ -1,0 +1,28 @@
+{
+  "IndexDocument": {
+    "Suffix": "index.html"
+  },
+  "ErrorDocument": {
+    "Key": "index.html"
+  },
+  "RoutingRules": [
+    {
+      "Condition": {
+        "KeyPrefixEquals": "admin/"
+      },
+      "Redirect": {
+        "ReplaceKeyWith": "index.html",
+        "HttpRedirectCode": "200"
+      }
+    },
+    {
+      "Condition": {
+        "KeyPrefixEquals": "admin"
+      },
+      "Redirect": {
+        "ReplaceKeyWith": "index.html",
+        "HttpRedirectCode": "200"
+      }
+    }
+  ]
+}

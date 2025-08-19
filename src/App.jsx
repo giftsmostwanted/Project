@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { HashRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -22,9 +22,12 @@ import Buys from './components/Collections/Buys/Buys';
 import Profile from './components/Profile/Profile';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
 import TestAuth from './components/TestAuth/TestAuth';
+import AuthTest from './components/TestAuth/AuthTest';
 import Checkout from './components/Cards/Checkout';
 import AuctionProduct from './components/Auctions/AuctionProduct/AuctionProduct';
 import BidderRegistration from './components/Auctions/Registration';
+import LandingPageContainer from './components/LandingPage/LandingPageContainer';
+import OrderHistory from './components/Profile/OrderHistory';
 
 const theme = createTheme({
   palette: {
@@ -54,6 +57,26 @@ function OrderSuccess() {
     <div style={{ textAlign: 'center', padding: '4rem' }}>
       <h1>Thank you for your order!</h1>
       <p>Your order has been placed successfully.</p>
+      <a href="#/order-history" style={{
+        display: 'inline-block',
+        marginTop: '2rem',
+        padding: '0.75rem 2rem',
+        background: 'linear-gradient(135deg, #D7BB89 0%, #F5E6D3 100%)',
+        color: '#1a1a1a',
+        border: 'none',
+        borderRadius: '50px',
+        fontFamily: 'Open Sans, sans-serif',
+        fontSize: '1rem',
+        fontWeight: 600,
+        textDecoration: 'none',
+        textTransform: 'uppercase',
+        letterSpacing: '0.5px',
+        boxShadow: '0 8px 25px rgba(215, 187, 137, 0.15)',
+        transition: 'all 0.3s ease',
+        cursor: 'pointer'
+      }}>
+        View Your Order History
+      </a>
     </div>
   );
 }
@@ -61,13 +84,23 @@ function OrderSuccess() {
 // Create a wrapper component to handle conditional Navbar rendering
 const AppContent = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const isAdminRoute = location.pathname.startsWith('/admin');
+
+  useEffect(() => {
+    // Check if the browser URL contains /admin but React Router is at /
+    const browserPath = window.location.pathname;
+    
+    if (browserPath.includes('/admin') && !location.pathname.startsWith('/admin')) {
+      navigate('/admin', { replace: true });
+    }
+  }, [navigate, location.pathname]);
 
   return (
     <>
       {!isAdminRoute && <Navbar />}
       <Routes>
-        <Route path="/" element={<LandingPage1 />} />
+        <Route path="/" element={<LandingPageContainer />} />
         <Route path="/home" element={<LandingPage2 />} />
         <Route path="/about" element={<About />} />
         <Route path="/landing1" element={<LandingPage1 />} />
@@ -94,7 +127,8 @@ const AppContent = () => {
         />
         
         {/* Test route */}
-        <Route path="/test-auth" element={<TestAuth />} />
+        <Route path="/test-auth" element={<AuthTest />} />
+        <Route path="/auth-test" element={<AuthTest />} />
         
         {/* Legal routes */}
         <Route path="/legal/terms" element={<LegalDocument />} />
@@ -110,7 +144,10 @@ const AppContent = () => {
         <Route path="/order-success" element={<OrderSuccess />} />
         
         {/* Auction registration route */}
-        <Route path="/auction-registration" element={<BidderRegistration />} />
+        <Route path="/auction-registration/:auctionId" element={<BidderRegistration />} />
+
+        <Route path="/order-history" element={<OrderHistory />} />
+        <Route path="/orders" element={<OrderHistory />} />
       </Routes>
     </>
   );

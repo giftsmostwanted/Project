@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import Cart from '../Cards/Cart';
+import Login from '../Auth/Login';
+import Signup from '../Auth/Signup';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -10,12 +12,19 @@ const Navbar = () => {
   const location = useLocation();
   const { user, isAuthenticated, logout } = useAuth();
   const { getTotalItems } = useCart();
+  
+  // Debug auth state
+  useEffect(() => {
+    console.log('Navbar - Auth state changed:', { isAuthenticated, user });
+  }, [isAuthenticated, user]);
   const [activeLink, setActiveLink] = useState('Home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchActive, setSearchActive] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showSignupModal, setShowSignupModal] = useState(false);
   const searchInputRef = useRef(null);
   const dropdownRef = useRef(null);
 
@@ -113,24 +122,24 @@ const Navbar = () => {
     setCartOpen(false);
   };
 
-  const handleLogin = () => {
+  const handleLogin = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     setShowDropdown(false);
-    navigate('/login', { 
-      state: { 
-        from: location.pathname,
-        message: 'Please login to continue'
-      }
-    });
+    setMobileMenuOpen(false);
+    setTimeout(() => {
+      setShowLoginModal(true);
+    }, 100);
   };
 
-  const handleSignup = () => {
+  const handleSignup = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     setShowDropdown(false);
-    navigate('/signup', { 
-      state: { 
-        from: location.pathname,
-        message: 'Create your account'
-      }
-    });
+    setMobileMenuOpen(false);
+    setTimeout(() => {
+      setShowSignupModal(true);
+    }, 100);
   };
 
   const handleLogout = () => {
@@ -142,6 +151,11 @@ const Navbar = () => {
   const handleProfile = () => {
     setShowDropdown(false);
     navigate('/profile');
+  };
+
+  const handleGoHome = () => {
+    window.dispatchEvent(new Event('goHome'));
+    navigate('/');
   };
 
   // Generate user initials for avatar
@@ -159,7 +173,7 @@ const Navbar = () => {
     <>
       <div className={`navbar ${scrolled ? 'scrolled' : ''}`}>
         <div className="navbar-content">
-          <div className="logo-container" onClick={() => navigate('/')}>
+          <div className="logo-container" onClick={handleGoHome}>
             <div className="logo">LUXE</div>
             <div className="logo-subtitle">Luxury Collection</div>
           </div>
@@ -169,7 +183,13 @@ const Navbar = () => {
               <div 
                 key={link}
                 className={`nav-item ${activeLink === link ? 'active' : ''}`} 
-                onClick={() => handleNavClick(link)}
+                onClick={() => {
+                  if (link === 'Home') {
+                    handleGoHome();
+                  } else {
+                    handleNavClick(link);
+                  }
+                }}
               >
                 <div className={`nav-text ${activeLink === link ? 'nav-text-bold' : ''}`}>
                   <span className="nav-text-inner">{link}</span>
@@ -180,7 +200,7 @@ const Navbar = () => {
           
           <div className="nav-icons">
             <div className={`search-container ${searchActive ? 'active' : ''}`} ref={searchInputRef}>
-              <div className="icon-container" onClick={toggleSearch}>
+              <div className="nav-icon-container" onClick={toggleSearch}>
                 <div className="icon search-icon"></div>
               </div>
               {searchActive && (
@@ -193,7 +213,7 @@ const Navbar = () => {
               )}
             </div>
             
-            <div className="icon-container cart-icon-container" onClick={toggleCart}>
+            <div className="nav-icon-container cart-icon-container" onClick={toggleCart}>
               <div className="icon cart-icon"></div>
               {getTotalItems() > 0 && (
                 <span className="cart-badge">
@@ -203,7 +223,7 @@ const Navbar = () => {
               )}
             </div>
             
-            <div className="icon-container user-icon-container" ref={dropdownRef}>
+            <div className="nav-icon-container user-icon-container" ref={dropdownRef}>
               <div className="icon user-icon" onClick={toggleDropdown}></div>
               <div className={`user-dropdown ${showDropdown ? 'show' : ''}`}>
                 {isAuthenticated ? (
@@ -270,6 +290,26 @@ const Navbar = () => {
 
       {/* Cart Component */}
       <Cart isOpen={cartOpen} onClose={() => setCartOpen(false)} />
+      
+      {/* Auth Modals */}
+      {showLoginModal && (
+        <Login 
+          isOpen={showLoginModal} 
+          onClose={() => {
+            setShowLoginModal(false);
+            setMobileMenuOpen(false);
+          }} 
+        />
+      )}
+      {showSignupModal && (
+        <Signup 
+          isOpen={showSignupModal} 
+          onClose={() => {
+            setShowSignupModal(false);
+            setMobileMenuOpen(false);
+          }} 
+        />
+      )}
     </>
   );
 };

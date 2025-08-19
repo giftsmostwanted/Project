@@ -372,6 +372,17 @@
   padding-left: 8px;
 }
 
+@media (hover: none) {
+  .footer-links a:hover {
+    padding-left: 0;
+  }
+  
+  .footer-links a:active {
+    color: rgba(212, 175, 55, 0.9);
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
 .footer-links a::before {
   content: '';
   position: absolute;
@@ -719,39 +730,732 @@
   );
 }
 
-/* Responsive Styles */
+/* Responsive Design */
+
+/* Large Desktop */
+@media (max-width: 1400px) {
+  .footer-content {
+    max-width: 1200px;
+    padding: 0 30px;
+  }
+  
+  .footer-logo {
+    font-size: 58px;
+    letter-spacing: 5px;
+  }
+  
+  .footer-tagline {
+    font-size: 20px;
+  }
+}
+
+/* Desktop/Laptop */
+@media (max-width: 1200px) {
+  .footer-content {
+    max-width: 1000px;
+    padding: 0 25px;
+  }
+  
+  .footer-logo {
+    font-size: 52px;
+    letter-spacing: 4px;
+  }
+  
+  .footer-tagline {
+    font-size: 19px;
+  }
+  
+  .footer-nav {
+    gap: 35px;
+    padding: 35px;
+  }
+  
+  .footer-heading {
+    font-size: 22px;
+  }
+  
+  .footer-links a {
+    font-size: 17px;
+  }
+}
+
+/* Tablet Portrait */
 @media (max-width: 1024px) {
+  .footer {
+    padding: 60px 0 0;
+  }
+  
+  .footer-content {
+    padding: 0 20px;
+  }
+  
+  .footer-logo-section {
+    padding: 50px 30px;
+    margin-bottom: 60px;
+  }
+  
+  .footer-logo {
+    font-size: 48px;
+    letter-spacing: 3px;
+  }
+  
+  .footer-tagline {
+    font-size: 18px;
+    margin-bottom: 35px;
+  }
+  
+  .footer-social-icons {
+    gap: 25px;
+    margin-bottom: 40px;
+  }
+  
+  .social-icon-wrapper {
+    width: 45px;
+    height: 45px;
+  }
+  
+  .social-logo {
+    width: 25px;
+    height: 25px;
+  }
+  
+  .newsletter-title {
+    font-size: 24px;
+  }
+  
+  .newsletter-description {
+    font-size: 16px;
+  }
+  
   .footer-nav {
     grid-template-columns: repeat(2, 1fr);
     gap: 30px;
+    padding: 30px;
+  }
+  
+  .footer-heading {
+    font-size: 21px;
+  }
+  
+  .footer-links a {
+    font-size: 16px;
+  }
+  
+  .contact-icon {
+    font-size: 18px;
+  }
+  
+  .contact-label {
+    font-size: 17px;
+  }
+  
+  .contact-value {
+    font-size: 15px;
   }
   
   .footer-certifications {
     flex-wrap: wrap;
     gap: 20px;
+    padding: 35px 0;
   }
   
   .certification-item {
     flex: 1 0 45%;
-    justify-content: center;
+    width: 45%;
+    padding: 15px;
+  }
+  
+  .certification-icon {
+    width: 55px;
+    height: 55px;
+    font-size: 26px;
+  }
+  
+  .certification-item span {
+    font-size: 15px;
+  }
+  
+  .footer-frame .frame {
+    padding: 40px;
+  }
+  
+  .footer-frame .vector {
+    font-size: 28px;
+  }
+  
+  .footer-frame .explore-our-success {
+    font-size: 25px;
   }
 }
 
+/* Tablet Landscape / Large Mobile */
 @media (max-width: 768px) {
   .footer {
-    padding-top: 60px;
+    padding: 50px 0 0;
   }
   
-  .footer-nav {
-    grid-template-columns: 1fr;
-    gap: 40px;
+  .footer-content {
+    padding: 0 15px;
+  }
+  
+  .footer-decorative-elements {
+    margin-bottom: 40px;
+  }
+  
+  .diamond-separator {
+    width: 150px;
+  }
+  
+  .footer-logo-section {
+    padding: 40px 25px;
+    margin-bottom: 50px;
+  }
+  
+  .footer-logo {
+    font-size: 42px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+  }
+  
+  .footer-tagline {
+    font-size: 17px;
+    margin-bottom: 30px;
+  }
+  
+  .footer-social-icons {
+    gap: 20px;
+    margin-bottom: 35px;
+  }
+  
+  .social-icon-wrapper {
+    width: 42px;
+    height: 42px;
+  }
+  
+  .social-logo {
+    width: 22px;
+    height: 22px;
+  }
+  
+  .newsletter-signup {
+    max-width: 100%;
+  }
+  
+  .newsletter-title {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  
+  .newsletter-description {
+    font-size: 15px;
+    margin-bottom: 20px;
   }
   
   .newsletter-form {
     flex-direction: column;
+    gap: 15px;
+  }
+  
+  .newsletter-input {
+    padding: 12px 15px;
+    font-size: 15px;
+  }
+  
+  .newsletter-button {
+    padding: 12px 20px;
+    font-size: 15px;
+  }
+  
+  .footer-nav {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 25px;
+  }
+  
+  .footer-heading {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  
+  .gold-accent {
+    width: 35px;
+    margin-bottom: 20px;
+  }
+  
+  .footer-links li {
+    margin-bottom: 14px;
+  }
+  
+  .footer-links a {
+    font-size: 15px;
+  }
+  
+  .contact-info {
+    gap: 20px;
+  }
+  
+  .contact-item {
+    padding: 8px;
+  }
+  
+  .contact-icon {
+    font-size: 17px;
+  }
+  
+  .contact-label {
+    font-size: 16px;
+  }
+  
+  .contact-value {
+    font-size: 14px;
+  }
+  
+  .footer-certifications {
+    flex-direction: column;
+    padding: 30px 0;
+    gap: 15px;
   }
   
   .certification-item {
     flex: 1 0 100%;
+    width: 100%;
+    padding: 12px;
+    flex-direction: row;
+    text-align: left;
+    gap: 20px;
+  }
+  
+  .certification-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  
+  .certification-item span {
+    font-size: 14px;
+    text-align: left;
+  }
+  
+  .footer-frame {
+    padding-bottom: 50px;
+  }
+  
+  .footer-frame .frame {
+    padding: 35px 25px;
+  }
+  
+  .footer-frame .vector {
+    font-size: 26px;
+    margin-bottom: 20px;
+  }
+  
+  .footer-frame .explore-our-success {
+    font-size: 22px;
+  }
+  
+  .copyright {
+    font-size: 15px;
+  }
+  
+  .footer-disclaimer {
+    font-size: 13px;
+    padding: 8px 15px;
+  }
+}
+
+/* Mobile Portrait */
+@media (max-width: 480px) {
+  .footer {
+    padding: 40px 0 0;
+  }
+  
+  .footer-content {
+    padding: 0 12px;
+  }
+  
+  .footer-decorative-elements {
+    margin-bottom: 30px;
+  }
+  
+  .diamond-separator {
+    width: 120px;
+  }
+  
+  .diamond-separator::before {
+    font-size: 14px;
+    top: -8px;
+  }
+  
+  .footer-logo-section {
+    padding: 30px 20px;
+    margin-bottom: 40px;
+  }
+  
+  .footer-logo {
+    font-size: 36px;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+  }
+  
+  .footer-tagline {
+    font-size: 15px;
+    margin-bottom: 25px;
+    letter-spacing: 1px;
+  }
+  
+  .footer-social-icons {
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+  
+  .social-icon-wrapper {
+    width: 38px;
+    height: 38px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  
+  .social-logo {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .newsletter-title {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  
+  .newsletter-description {
+    font-size: 14px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  
+  .newsletter-input {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  
+  .newsletter-button {
+    padding: 10px 18px;
+    font-size: 14px;
+    min-height: 44px;
+  }
+  
+  .footer-nav {
+    gap: 30px;
+    padding: 20px 15px;
+  }
+  
+  .footer-heading {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  
+  .gold-accent {
+    width: 30px;
+    margin-bottom: 18px;
+  }
+  
+  .footer-links li {
+    margin-bottom: 12px;
+  }
+  
+  .footer-links a {
+    font-size: 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  
+  .contact-info {
+    gap: 18px;
+  }
+  
+  .contact-item {
+    padding: 6px;
+    min-height: 44px;
+    align-items: center;
+  }
+  
+  .contact-icon {
+    font-size: 16px;
+    margin-top: 0;
+  }
+  
+  .contact-label {
+    font-size: 15px;
+  }
+  
+  .contact-value {
+    font-size: 13px;
+  }
+  
+  .footer-certifications {
+    padding: 25px 0;
+    gap: 12px;
+  }
+  
+  .certification-item {
+    padding: 10px 15px;
+    gap: 15px;
+    min-height: 44px;
+    align-items: center;
+  }
+  
+  .certification-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+  
+  .certification-item span {
+    font-size: 13px;
+  }
+  
+  .footer-divider {
+    margin: 30px 0;
+  }
+  
+  .divider-diamond {
+    font-size: 16px;
+    margin: 0 15px;
+  }
+  
+  .footer-bottom {
+    gap: 12px;
+    padding: 25px 0 30px;
+  }
+  
+  .copyright {
+    font-size: 14px;
+  }
+  
+  .footer-disclaimer {
+    font-size: 12px;
+    padding: 6px 12px;
+    line-height: 1.4;
+  }
+  
+  .footer-frame {
+    padding-bottom: 40px;
+  }
+  
+  .footer-frame .frame {
+    padding: 25px 20px;
+  }
+  
+  .footer-frame .vector {
+    font-size: 24px;
+    margin-bottom: 15px;
+  }
+  
+  .footer-frame .explore-our-success {
+    font-size: 19px;
+    line-height: 1.3;
+  }
+  
+  .footer-frame .line-top,
+  .footer-frame .line-bottom {
+    height: 40px;
+  }
+}
+
+/* Extra Small Mobile */
+@media (max-width: 360px) {
+  .footer {
+    padding: 30px 0 0;
+  }
+  
+  .footer-content {
+    padding: 0 10px;
+  }
+  
+  .footer-logo-section {
+    padding: 25px 15px;
+    margin-bottom: 30px;
+  }
+  
+  .footer-logo {
+    font-size: 32px;
+    letter-spacing: 1px;
+  }
+  
+  .footer-tagline {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  
+  .footer-social-icons {
+    gap: 12px;
+    margin-bottom: 25px;
+  }
+  
+  .social-icon-wrapper {
+    width: 36px;
+    height: 36px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  
+  .social-logo {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .newsletter-title {
+    font-size: 18px;
+  }
+  
+  .newsletter-description {
+    font-size: 13px;
+    margin-bottom: 15px;
+  }
+  
+  .newsletter-input {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  
+  .newsletter-button {
+    padding: 9px 15px;
+    font-size: 13px;
+  }
+  
+  .footer-nav {
+    gap: 25px;
+    padding: 15px 10px;
+  }
+  
+  .footer-heading {
+    font-size: 17px;
+  }
+  
+  .footer-links a {
+    font-size: 13px;
+  }
+  
+  .contact-label {
+    font-size: 14px;
+  }
+  
+  .contact-value {
+    font-size: 12px;
+  }
+  
+  .certification-item {
+    padding: 8px 12px;
+    gap: 12px;
+  }
+  
+  .certification-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+  
+  .certification-item span {
+    font-size: 12px;
+  }
+  
+  .footer-frame .frame {
+    padding: 20px 15px;
+  }
+  
+  .footer-frame .vector {
+    font-size: 22px;
+  }
+  
+  .footer-frame .explore-our-success {
+    font-size: 17px;
+  }
+  
+  .copyright {
+    font-size: 13px;
+  }
+  
+  .footer-disclaimer {
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+}
+
+/* Landscape orientation adjustments */
+@media (max-height: 500px) and (orientation: landscape) {
+  .footer {
+    padding: 20px 0 0;
+  }
+  
+  .footer-logo-section {
+    padding: 20px;
+    margin-bottom: 25px;
+  }
+  
+  .footer-logo {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  
+  .footer-tagline {
+    font-size: 13px;
+    margin-bottom: 15px;
+  }
+  
+  .footer-social-icons {
+    margin-bottom: 20px;
+  }
+  
+  .newsletter-title {
+    font-size: 16px;
+  }
+  
+  .footer-nav {
+    gap: 20px;
+    padding: 15px;
+  }
+  
+  .footer-certifications {
+    padding: 15px 0;
+  }
+  
+  .footer-frame {
+    padding-bottom: 25px;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .social-icon-wrapper {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
+  }
+  
+  .footer-links a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+  }
+  
+  .contact-item {
+    min-height: 44px;
+    padding: 8px;
+  }
+  
+  .certification-item {
+    min-height: 44px;
+    padding: 12px;
+  }
+  
+  .newsletter-button {
+    min-height: 44px;
+    padding: 12px 20px;
+  }
+  
+  .newsletter-input {
+    min-height: 44px;
+    padding: 12px 15px;
   }
 }

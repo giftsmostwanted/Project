@@ -1,3 +1,113 @@
+/* Highly Specific Admin Contacts Edit Styles */
+.admin-contacts-edit-container {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative !important;
+  background: #FFFEFB !important;
+  overflow: hidden !important;
+  padding: 20px !important;
+}
+
+.admin-contacts-section-card {
+  padding: 10px !important;
+  background: white !important;
+  box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.05) !important;
+  border-radius: 16px !important;
+  margin-bottom: 20px !important;
+}
+
+.admin-contacts-section-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 20px !important;
+}
+
+.admin-contacts-section-title {
+  color: black !important;
+  font-family: 'Bricolage Grotesque', sans-serif !important;
+  font-size: 28px !important;
+  font-weight: 600 !important;
+  line-height: 39.2px !important;
+  margin: 0 !important;
+}
+
+.admin-contacts-section-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+}
+
+.admin-contacts-input-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+.admin-contacts-input-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  padding: 0 10px !important;
+}
+
+.admin-contacts-input-header span {
+  color: #111111 !important;
+  font-family: 'Open Sans', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16.8px !important;
+}
+
+.admin-contacts-char-count {
+  color: #606060 !important;
+}
+
+.admin-contacts-input-field {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px !important;
+  border-radius: 50px !important;
+  outline: 1px solid #EAEAEA !important;
+}
+
+.admin-contacts-input-field input,
+.admin-contacts-input-field textarea {
+  flex: 1 !important;
+  border: none !important;
+  outline: none !important;
+  color: #606060 !important;
+  font-family: 'Open Sans', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 22.4px !important;
+  background: transparent !important;
+  resize: vertical !important;
+}
+
+.admin-contacts-input-field textarea {
+  min-height: 80px !important;
+  resize: vertical !important;
+}
+
+.admin-contacts-edit-btn {
+  padding: 8px 16px !important;
+  background: #DBBA80 !important;
+  border-radius: 6px !important;
+  border: none !important;
+  color: white !important;
+  font-family: 'Open Sans', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: background-color 0.3s ease !important;
+}
+
+.admin-contacts-edit-btn:hover {
+  background: #c4a56f !important;
+}
+
+/* Legacy styles for backward compatibility */
 .contacts-edit-container {
   width: 100%;
   height: 100%;
@@ -361,7 +471,34 @@
   font-weight: 600;
 }
 
-/* Contact Details Section */
+/* Admin Contacts Contact Details Section - Highly Specific */
+.admin-contacts-contact-details-section {
+  margin-top: 30px !important;
+  padding: 20px !important;
+  background: #f8f9fa !important;
+  border-radius: 12px !important;
+  border: 1px solid #e9ecef !important;
+}
+
+.admin-contacts-contact-details-section h3 {
+  margin-bottom: 20px !important;
+  color: #333 !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+}
+
+.admin-contacts-detail-group {
+  margin-bottom: 25px !important;
+}
+
+.admin-contacts-detail-group h4 {
+  margin-bottom: 10px !important;
+  color: #666 !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+}
+
+/* Legacy Contact Details Section */
 .contact-details-section {
   margin-top: 30px;
   padding: 20px;

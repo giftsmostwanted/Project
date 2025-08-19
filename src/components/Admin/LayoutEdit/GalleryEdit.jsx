@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import './LayoutEdit.css';
 
 const MAX_IMAGES = 10;
@@ -10,6 +10,29 @@ const GalleryEdit = () => {
   const [images, setImages] = useState([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Load existing gallery images on component mount
+  useEffect(() => {
+    const loadGalleryImages = async () => {
+      try {
+        const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/gallery-images`);
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data) && data.length > 0) {
+            setImages(data);
+            console.log('Loaded existing gallery images:', data);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading gallery images:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    loadGalleryImages();
+  }, []);
 
   const handleImageUpload = (file) => {
     if (!file) return;
@@ -83,7 +106,7 @@ const GalleryEdit = () => {
   const handleUpdateGallery = async () => {
     if (images.length === 0) return;
     try {
-      const res = await fetch('/api/gallery-images', {
+      const res = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/gallery-images`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ images })
@@ -103,11 +126,16 @@ const GalleryEdit = () => {
     <div className="section-card">
       <h2 className="section-title">Gallery Content Editor</h2>
       <div className="section-content">
-        <div className="input-group">
-          <div className="input-header">
-            <span>Gallery Images (max {MAX_IMAGES})</span>
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '20px' }}>
+            <p>Loading gallery images...</p>
           </div>
-          <div className="image-upload-area">
+        ) : (
+          <div className="input-group">
+            <div className="input-header">
+              <span>Gallery Images (max {MAX_IMAGES})</span>
+            </div>
+            <div className="image-upload-area">
             {images.length > 0 ? (
               <div className="image-preview-container">
                 <img src={images[selectedImageIndex]} alt="Preview" className="image-preview" />
@@ -172,29 +200,30 @@ const GalleryEdit = () => {
               ))}
             </div>
           )}
+          {/* Update Button */}
+          <div style={{ marginTop: '32px', textAlign: 'center' }}>
+            <button
+              className="update-gallery-btn"
+              disabled={images.length === 0}
+              onClick={handleUpdateGallery}
+              style={{
+                padding: '12px 32px',
+                fontSize: '1.1rem',
+                fontWeight: 600,
+                background: images.length === 0 ? '#ccc' : 'linear-gradient(135deg, #D7BB89 0%, #F5E6D3 100%)',
+                color: images.length === 0 ? '#888' : '#1a1a1a',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: images.length === 0 ? 'not-allowed' : 'pointer',
+                transition: 'all 0.3s ease',
+                boxShadow: images.length === 0 ? 'none' : '0 5px 20px rgba(215, 187, 137, 0.15)'
+              }}
+            >
+              Update Gallery
+            </button>
+          </div>
         </div>
-        {/* Update Button */}
-        <div style={{ marginTop: '32px', textAlign: 'center' }}>
-          <button
-            className="update-gallery-btn"
-            disabled={images.length === 0}
-            onClick={handleUpdateGallery}
-            style={{
-              padding: '12px 32px',
-              fontSize: '1.1rem',
-              fontWeight: 600,
-              background: images.length === 0 ? '#ccc' : 'linear-gradient(135deg, #D7BB89 0%, #F5E6D3 100%)',
-              color: images.length === 0 ? '#888' : '#1a1a1a',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: images.length === 0 ? 'not-allowed' : 'pointer',
-              transition: 'all 0.3s ease',
-              boxShadow: images.length === 0 ? 'none' : '0 5px 20px rgba(215, 187, 137, 0.15)'
-            }}
-          >
-            Update Gallery
-          </button>
-        </div>
+        )}
       </div>
     </div>
   );

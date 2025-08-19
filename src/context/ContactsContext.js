@@ -2,6 +2,9 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const ContactsContext = createContext();
 
+// Use environment variable for API URL
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8081/api';
+
 export const useContacts = () => {
   const context = useContext(ContactsContext);
   if (!context) {
@@ -20,13 +23,13 @@ export const ContactsProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       
-      const response = await fetch('http://localhost:5001/api/contacts');
+      const response = await fetch(`${API_BASE_URL}/contacts`);
       if (!response.ok) {
         throw new Error('Failed to fetch contacts data');
       }
       
       const data = await response.json();
-      setContactsData(data);
+      setContactsData(data.data || data);
     } catch (err) {
       console.error('Error fetching contacts data:', err);
       setError(err.message);
@@ -37,7 +40,7 @@ export const ContactsProvider = ({ children }) => {
 
   const saveContactsData = async (data) => {
     try {
-      const response = await fetch('http://localhost:5001/api/contacts', {
+      const response = await fetch(`${API_BASE_URL}/contacts`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'
@@ -49,16 +52,15 @@ export const ContactsProvider = ({ children }) => {
         throw new Error('Failed to save contacts data');
       }
 
-      const savedData = await response.json();
-      setContactsData(savedData);
-      return savedData;
+      const result = await response.json();
+      setContactsData(result);
+      return result;
     } catch (err) {
       console.error('Error saving contacts data:', err);
       throw err;
     }
   };
 
-  // Add a refresh function that can be called manually
   const refreshContactsData = () => {
     fetchContactsData();
   };
@@ -71,7 +73,6 @@ export const ContactsProvider = ({ children }) => {
     contactsData,
     loading,
     error,
-    fetchContactsData,
     saveContactsData,
     refreshContactsData
   };
@@ -81,4 +82,6 @@ export const ContactsProvider = ({ children }) => {
       {children}
     </ContactsContext.Provider>
   );
-}; 
+};
+
+export default ContactsContext;

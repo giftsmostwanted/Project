@@ -53,9 +53,15 @@ const ContactsEdit = () => {
           contactsDescription: contactsData.contacts_description || "",
           contactFormDescription: contactsData.contact_form_description || "",
           contactImage: contactsData.contact_image || "",
-          location: contactsData.location || { title: "", address: "", subtext: "" },
-          phone: contactsData.phone || { title: "", number: "", subtext: "" },
-          email: contactsData.email || { title: "", address: "", subtext: "" }
+          location: contactsData.location && typeof contactsData.location === 'object' 
+            ? contactsData.location 
+            : { title: "Location", address: contactsData.address || "", subtext: "" },
+          phone: contactsData.phone && typeof contactsData.phone === 'object' 
+            ? contactsData.phone 
+            : { title: "Phone", number: contactsData.phone || "", subtext: "" },
+          email: contactsData.email && typeof contactsData.email === 'object' 
+            ? contactsData.email 
+            : { title: "Email", address: contactsData.email || "", subtext: "" }
         };
         setFormData(data);
         setOriginalData(data);
@@ -241,13 +247,12 @@ const ContactsEdit = () => {
     
     try {
       const dataToSave = {
-        contacts_description: formData.contactsDescription,
-        contact_form_description: formData.contactFormDescription,
-        contact_image: contactImages[0] || "",
-        contact_images: contactImages,
-        location: formData.location,
-        phone: formData.phone,
-        email: formData.email
+        phone: formData.phone?.number || '',
+        email: formData.email?.address || '',
+        address: formData.location?.address || '',
+        hours: 'Mon-Sat 10AM-8PM',
+        // Persist contact images as an array of URLs
+        contact_images: Array.isArray(contactImages) ? contactImages : []
       };
       
       await saveContactsData(dataToSave);
@@ -284,64 +289,25 @@ const ContactsEdit = () => {
   }
 
   return (
-    <div className="contacts-edit-container">
-      <div className="section-card">
-        <div className="section-header">
-        <h2 className="section-title">Contacts Page</h2>
+    <div className="admin-contacts-edit-container">
+      <div className="admin-contacts-section-card">
+        <div className="admin-contacts-section-header">
+        <h2 className="admin-contacts-section-title">Contacts Page</h2>
           {!editMode && (
-            <button className="edit-btn" onClick={handleEdit} style={{ marginLeft: 'auto' }}>
+            <button className="admin-contacts-edit-btn" onClick={handleEdit} style={{ marginLeft: 'auto' }}>
               Edit Contacts
             </button>
           )}
         </div>
         
-        <div className="section-content">
+        <div className="admin-contacts-section-content">
           {success && <div style={{ color: 'green', marginBottom: 10 }}>{success}</div>}
           {error && <div style={{ color: 'red', marginBottom: 10 }}>{error}</div>}
           
-          {/* Contacts Description */}
-          <div className="input-group">
-            <div className="input-header">
-              <span>Main Description</span>
-              <span className="char-count">{formData.contactsDescription.length}/500</span>
-            </div>
-            <div className="input-field">
-              {editMode ? (
-                <textarea
-                  value={formData.contactsDescription}
-                  onChange={(e) => handleInputChange('contactsDescription', e.target.value)}
-                  rows="3"
-                  maxLength="500"
-                />
-              ) : (
-                <textarea value={formData.contactsDescription} readOnly rows="3" />
-              )}
-            </div>
-          </div>
-
-          {/* Contact Form Description */}
-          <div className="input-group">
-            <div className="input-header">
-              <span>Form Description</span>
-              <span className="char-count">{formData.contactFormDescription.length}/500</span>
-            </div>
-            <div className="input-field">
-              {editMode ? (
-                <textarea
-                  value={formData.contactFormDescription}
-                  onChange={(e) => handleInputChange('contactFormDescription', e.target.value)}
-                  rows="3"
-                  maxLength="500"
-                />
-              ) : (
-                <textarea value={formData.contactFormDescription} readOnly rows="3" />
-              )}
-            </div>
-          </div>
 
           {/* Contact Images Upload Section - Product Showcase Style */}
-          <div className="input-group">
-            <div className="input-header">
+          <div className="admin-contacts-input-group">
+            <div className="admin-contacts-input-header">
               <span>Contact Images</span>
               <span className="char-count">{contactImages.length}/6 images</span>
             </div>
@@ -474,27 +440,27 @@ const ContactsEdit = () => {
           )}
 
           {/* Contact Details Section */}
-          <div className="contact-details-section">
+          <div className="admin-contacts-contact-details-section">
             <h3 style={{ marginBottom: '20px', color: '#333', fontSize: '18px' }}>Contact Details</h3>
             
             {/* Location */}
-            <div className="detail-group">
+            <div className="admin-contacts-detail-group">
               <h4 style={{ marginBottom: '10px', color: '#666' }}>Location</h4>
           <div className="input-group">
             <div className="input-header">
                   <span>Title</span>
-                  <span className="char-count">{formData.location.title.length}/100</span>
+                  <span className="char-count">{(formData.location?.title || '').length}/100</span>
             </div>
             <div className="input-field">
                   {editMode ? (
                     <input
                       type="text"
-                      value={formData.location.title}
+                      value={formData.location?.title || ''}
                       onChange={(e) => handleContactDetailChange('location', 'title', e.target.value)}
                       maxLength="100"
                     />
                   ) : (
-                    <input type="text" value={formData.location.title} readOnly />
+                    <input type="text" value={formData.location?.title || ''} readOnly />
                   )}
             </div>
           </div>
@@ -502,18 +468,18 @@ const ContactsEdit = () => {
           <div className="input-group">
             <div className="input-header">
                   <span>Address</span>
-                  <span className="char-count">{formData.location.address.length}/200</span>
+                  <span className="char-count">{(formData.location?.address || '').length}/200</span>
             </div>
             <div className="input-field">
                   {editMode ? (
                     <input
                       type="text"
-                      value={formData.location.address}
+                      value={formData.location?.address || ''}
                       onChange={(e) => handleContactDetailChange('location', 'address', e.target.value)}
                       maxLength="200"
                     />
                   ) : (
-                    <input type="text" value={formData.location.address} readOnly />
+                    <input type="text" value={formData.location?.address || ''} readOnly />
                   )}
             </div>
           </div>
@@ -521,41 +487,41 @@ const ContactsEdit = () => {
           <div className="input-group">
             <div className="input-header">
                   <span>Subtext</span>
-                  <span className="char-count">{formData.location.subtext.length}/100</span>
+                  <span className="char-count">{(formData.location?.subtext || '').length}/100</span>
             </div>
             <div className="input-field">
                   {editMode ? (
                     <input
                       type="text"
-                      value={formData.location.subtext}
+                      value={formData.location?.subtext || ''}
                       onChange={(e) => handleContactDetailChange('location', 'subtext', e.target.value)}
                       maxLength="100"
                     />
                   ) : (
-                    <input type="text" value={formData.location.subtext} readOnly />
+                    <input type="text" value={formData.location?.subtext || ''} readOnly />
                   )}
                 </div>
               </div>
             </div>
 
             {/* Phone */}
-            <div className="detail-group">
+            <div className="admin-contacts-detail-group">
               <h4 style={{ marginBottom: '10px', color: '#666' }}>Phone</h4>
               <div className="input-group">
                 <div className="input-header">
                   <span>Title</span>
-                  <span className="char-count">{formData.phone.title.length}/100</span>
+                  <span className="char-count">{(formData.phone?.title || '').length}/100</span>
                 </div>
                 <div className="input-field">
                   {editMode ? (
                     <input
                       type="text"
-                      value={formData.phone.title}
+                      value={formData.phone?.title || ''}
                       onChange={(e) => handleContactDetailChange('phone', 'title', e.target.value)}
                       maxLength="100"
                     />
                   ) : (
-                    <input type="text" value={formData.phone.title} readOnly />
+                    <input type="text" value={formData.phone?.title || ''} readOnly />
                   )}
                 </div>
               </div>
@@ -563,18 +529,18 @@ const ContactsEdit = () => {
               <div className="input-group">
                 <div className="input-header">
                   <span>Phone Number</span>
-                  <span className="char-count">{formData.phone.number.length}/50</span>
+                  <span className="char-count">{(formData.phone?.number || '').length}/50</span>
                 </div>
                 <div className="input-field">
                   {editMode ? (
                     <input
                       type="tel"
-                      value={formData.phone.number}
+                      value={formData.phone?.number || ''}
                       onChange={(e) => handleContactDetailChange('phone', 'number', e.target.value)}
                       maxLength="50"
                     />
                   ) : (
-                    <input type="tel" value={formData.phone.number} readOnly />
+                    <input type="tel" value={formData.phone?.number || ''} readOnly />
                   )}
             </div>
           </div>
@@ -582,41 +548,41 @@ const ContactsEdit = () => {
           <div className="input-group">
             <div className="input-header">
                   <span>Subtext</span>
-                  <span className="char-count">{formData.phone.subtext.length}/100</span>
+                  <span className="char-count">{(formData.phone?.subtext || '').length}/100</span>
                 </div>
                 <div className="input-field">
                   {editMode ? (
                     <input
                       type="text"
-                      value={formData.phone.subtext}
+                      value={formData.phone?.subtext || ''}
                       onChange={(e) => handleContactDetailChange('phone', 'subtext', e.target.value)}
                       maxLength="100"
                     />
                   ) : (
-                    <input type="text" value={formData.phone.subtext} readOnly />
+                    <input type="text" value={formData.phone?.subtext || ''} readOnly />
                   )}
                 </div>
               </div>
             </div>
 
             {/* Email */}
-            <div className="detail-group">
+            <div className="admin-contacts-detail-group">
               <h4 style={{ marginBottom: '10px', color: '#666' }}>Email</h4>
               <div className="input-group">
                 <div className="input-header">
                   <span>Title</span>
-                  <span className="char-count">{formData.email.title.length}/100</span>
+                  <span className="char-count">{(formData.email?.title || '').length}/100</span>
                 </div>
                 <div className="input-field">
                   {editMode ? (
                     <input
                       type="text"
-                      value={formData.email.title}
+                      value={formData.email?.title || ''}
                       onChange={(e) => handleContactDetailChange('email', 'title', e.target.value)}
                       maxLength="100"
                     />
                   ) : (
-                    <input type="text" value={formData.email.title} readOnly />
+                    <input type="text" value={formData.email?.title || ''} readOnly />
                   )}
                 </div>
               </div>
@@ -624,18 +590,18 @@ const ContactsEdit = () => {
               <div className="input-group">
                 <div className="input-header">
                   <span>Email Address</span>
-                  <span className="char-count">{formData.email.address.length}/100</span>
+                  <span className="char-count">{(formData.email?.address || '').length}/100</span>
                 </div>
                 <div className="input-field">
                   {editMode ? (
                     <input
                       type="email"
-                      value={formData.email.address}
+                      value={formData.email?.address || ''}
                       onChange={(e) => handleContactDetailChange('email', 'address', e.target.value)}
                       maxLength="100"
                     />
                   ) : (
-                    <input type="email" value={formData.email.address} readOnly />
+                    <input type="email" value={formData.email?.address || ''} readOnly />
                   )}
                 </div>
               </div>
@@ -643,18 +609,18 @@ const ContactsEdit = () => {
               <div className="input-group">
                 <div className="input-header">
                   <span>Subtext</span>
-                  <span className="char-count">{formData.email.subtext.length}/100</span>
+                  <span className="char-count">{(formData.email?.subtext || '').length}/100</span>
             </div>
             <div className="input-field">
                   {editMode ? (
                     <input
                       type="text"
-                      value={formData.email.subtext}
+                      value={formData.email?.subtext || ''}
                       onChange={(e) => handleContactDetailChange('email', 'subtext', e.target.value)}
                       maxLength="100"
                     />
                   ) : (
-                    <input type="text" value={formData.email.subtext} readOnly />
+                    <input type="text" value={formData.email?.subtext || ''} readOnly />
                   )}
                 </div>
               </div>

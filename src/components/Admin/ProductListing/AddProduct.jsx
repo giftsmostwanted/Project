@@ -29,6 +29,19 @@ const AddProduct = () => {
   
   // Auto-incrementing Product ID
   const [nextProductId, setNextProductId] = useState(1);
+  const [productId, setProductId] = useState("");
+  
+  // Initialize product ID on component mount
+  useEffect(() => {
+    getNextProductId();
+  }, []);
+
+  // Ensure productId is set when nextProductId changes
+  useEffect(() => {
+    if (!productId && nextProductId) {
+      setProductId(String(nextProductId).padStart(5, '0'));
+    }
+  }, [productId, nextProductId]);
   
   const sizeOptions = [
     { size: "2", diameter: "50.8mm (Diameter)" },
@@ -74,7 +87,6 @@ const AddProduct = () => {
     "Pearl": "P",
     "White": "W"
   };
-  const [productId, setProductId] = useState("");
   const [productTitle, setProductTitle] = useState("");
   const [description, setDescription] = useState("");
   const [productDetails, setProductDetails] = useState("");
@@ -96,16 +108,39 @@ const AddProduct = () => {
     getNextProductId();
   }, []);
 
+  // Ensure productId is set if it's empty
+  useEffect(() => {
+    if (!productId && nextProductId) {
+      setProductId(String(nextProductId).padStart(5, '0'));
+    }
+  }, [productId, nextProductId]);
+
   // Function to get the next available Product ID
   const getNextProductId = async () => {
     try {
+      console.log('Fetching products for next ID...');
       // Get all products to find the highest Product ID
       const products = await productAPI.getAllProducts();
+      console.log('Products fetched:', products);
+      
       if (products && products.length > 0) {
-        const maxId = Math.max(...products.map(p => p.productId || 0));
-        setNextProductId(maxId + 1);
-        setProductId(String(maxId + 1).padStart(5, '0')); // Format as 00001, 00002, etc.
+        const productCodes = products.map(p => {
+          const code = p.product_code || p.productId || 0;
+          console.log('Product code:', code, 'Type:', typeof code);
+          return Number(code);
+        }).filter(code => !isNaN(code) && code > 0);
+        
+        console.log('Valid product codes:', productCodes);
+        
+        const maxId = productCodes.length > 0 ? Math.max(...productCodes) : 0;
+        console.log('Max ID found:', maxId);
+        
+        const nextId = maxId + 1;
+        setNextProductId(nextId);
+        setProductId(String(nextId).padStart(5, '0'));
+        console.log('Set next product ID:', nextId, 'Formatted:', String(nextId).padStart(5, '0'));
       } else {
+        console.log('No products found, starting from 1');
         setNextProductId(1);
         setProductId('00001');
       }
@@ -301,6 +336,7 @@ const AddProduct = () => {
 
   useEffect(() => {
     fetchProducts();
+    fetchDeletedProducts(); // Load deleted products on component mount
   }, []);
 
   // Fetch deleted products
@@ -348,20 +384,41 @@ const AddProduct = () => {
     setSuccessMsg('');
     setErrorMsg('');
     
-    if (
-      !productTitle.trim() ||
-      !selectedVariantType || selectedVariantType === 'Select' ||
-      !selectedVariant || selectedVariant === 'Select' ||
-      !selectedCategory || selectedCategory === 'Select' ||
-      !selectedPlating || selectedPlating === 'Select' ||
-      !selectedStone || selectedStone === 'Select' ||
-      !selectedSize || selectedSize === 'Select' ||
-      !selectedAudience || selectedAudience === 'Select' ||
-      !weight.trim() ||
-      !price ||
-      !productId.trim()
-    ) {
-      setErrorMsg('Please fill all required fields.');
+    // Debug logging to identify which field is missing
+    const validationChecks = {
+      productTitle: !productTitle.trim(),
+      selectedVariantType: !selectedVariantType || selectedVariantType === 'Select',
+      selectedVariant: !selectedVariant || selectedVariant === 'Select',
+      selectedCategory: !selectedCategory || selectedCategory === 'Select',
+      selectedPlating: !selectedPlating || selectedPlating === 'Select',
+      selectedStone: !selectedStone || selectedStone === 'Select',
+      selectedSize: !selectedSize || selectedSize === 'Select',
+      selectedAudience: !selectedAudience || selectedAudience === 'Select',
+      weight: !weight.trim(),
+      price: !price,
+      productId: !productId.trim()
+    };
+    
+    console.log('Form validation checks:', validationChecks);
+    console.log('Current form values:', {
+      productTitle,
+      selectedVariantType,
+      selectedVariant,
+      selectedCategory,
+      selectedPlating,
+      selectedStone,
+      selectedSize,
+      selectedAudience,
+      weight,
+      price,
+      productId
+    });
+    
+    const failedFields = Object.keys(validationChecks).filter(key => validationChecks[key]);
+    
+    if (failedFields.length > 0) {
+      console.log('Failed validation fields:', failedFields);
+      setErrorMsg(`Please fill all required fields. Missing: ${failedFields.join(', ')}`);
       return;
     }
     setLoading(true);
@@ -492,6 +549,7 @@ const AddProduct = () => {
     try {
       await productAPI.deleteProduct(id);
       fetchProducts();
+      fetchDeletedProducts(); // Refresh deleted products list
     } catch (err) {
       alert('Failed to delete product.');
     }
@@ -540,7 +598,7 @@ const AddProduct = () => {
   };
 
   // Extract unique filter options from products and deletedProducts
-  const getUniqueOptions = (arr, key) => Array.from(new Set(arr.map(p => p[key]).filter(Boolean)));
+  const getUniqueOptions = (arr, key) => Array.from(new Set((Array.isArray(arr) ? arr : []).map(p => p[key]).filter(Boolean)));
   const storedCategories = getUniqueOptions(products, 'category');
   const storedVariants = getUniqueOptions(products, 'variant_type');
   const storedPlatings = getUniqueOptions(products, 'plating');
@@ -557,14 +615,14 @@ const AddProduct = () => {
   const [deletedFilter, setDeletedFilter] = useState({ category: 'All', variant: 'All', plating: 'All', stones: 'All', audience: 'All' });
 
   // Filtered data
-  const filteredStoredProducts = products.filter(p =>
+  const filteredStoredProducts = (Array.isArray(products) ? products : []).filter(p =>
     (storedFilter.category === 'All' || p.category === storedFilter.category) &&
     (storedFilter.variant === 'All' || p.variant_type === storedFilter.variant) &&
     (storedFilter.plating === 'All' || p.plating === storedFilter.plating) &&
     (storedFilter.stones === 'All' || p.stones === storedFilter.stones) &&
     (storedFilter.audience === 'All' || p.audience === storedFilter.audience)
   );
-  const filteredDeletedProducts = deletedProducts.filter(p =>
+  const filteredDeletedProducts = (Array.isArray(deletedProducts) ? deletedProducts : []).filter(p =>
     (deletedFilter.category === 'All' || p.category === deletedFilter.category) &&
     (deletedFilter.variant === 'All' || p.variant_type === deletedFilter.variant) &&
     (deletedFilter.plating === 'All' || p.plating === deletedFilter.plating) &&

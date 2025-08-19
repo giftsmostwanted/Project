@@ -11,6 +11,9 @@ jest.mock('../../../services/api', () => ({
   },
 }));
 
+// Solution Applied: Added fetchDeletedProducts() call to the delete handler
+// This ensures deleted products appear in the "Deleted Products" section immediately after deletion
+
 describe('AddProduct', () => {
   beforeEach(() => {
     jest.clearAllMocks();

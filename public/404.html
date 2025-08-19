@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Redirecting...</title>
+    <script>
+        // Handle S3 SPA routing
+        var path = window.location.pathname;
+        var hash = window.location.hash;
+        
+        // Store the current path for React Router to handle
+        sessionStorage.redirect = path + hash;
+        
+        // Special handling for admin route
+        if (path === '/admin' || path === '/admin.html') {
+            window.location.replace('/index.html#/admin');
+        } else {
+            // For other routes, redirect to index.html and let React Router handle it
+            window.location.replace('/index.html');
+        }
+    </script>
+</head>
+<body>
+    <p>Redirecting...</p>
+</body>
+</html>

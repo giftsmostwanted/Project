@@ -11,7 +11,11 @@ const AboutEdit = () => {
     about_description: '',
     main_image: '',
     what_we_do_image: '',
-    team_description: ''
+    team_description: '',
+    our_story: '',
+    overlay_text: '',
+    what_we_do: '',
+    mission_values: ''
   });
   
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,7 +46,11 @@ const AboutEdit = () => {
         about_description: aboutData.about_description || '',
         main_image: aboutData.main_image || '',
         what_we_do_image: aboutData.what_we_do_image || '',
-        team_description: aboutData.team_description || ''
+        team_description: aboutData.team_description || '',
+        our_story: aboutData.our_story || '',
+        overlay_text: aboutData.overlay_text || '',
+        what_we_do: aboutData.what_we_do || '',
+        mission_values: aboutData.mission_values || ''
       });
       
       // Initialize main images from existing data
@@ -76,10 +84,10 @@ const AboutEdit = () => {
 
   const fetchTeamMembers = async () => {
     try {
-      const response = await fetch('http://localhost:5001/api/about/team');
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/about/team`);
       if (response.ok) {
         const data = await response.json();
-        setTeamMembers(data);
+        setTeamMembers(data.data || data);
       }
     } catch (error) {
       console.error('Error fetching team members:', error);
@@ -377,8 +385,8 @@ const AboutEdit = () => {
 
     try {
       const url = isAddingTeamMember 
-        ? 'http://localhost:5001/api/about/team' 
-        : `http://localhost:5001/api/about/team/${editingTeamMember.id}`;
+        ? `${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/about/team` 
+        : `${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/about/team/${editingTeamMember.id}`;
       
       const method = isAddingTeamMember ? 'POST' : 'PUT';
       
@@ -416,7 +424,7 @@ const AboutEdit = () => {
     }
 
     try {
-      const response = await fetch(`http://localhost:5001/api/about/team/${id}`, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/about/team/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -600,6 +608,29 @@ const AboutEdit = () => {
                   style={{ 
                     width: '100%', 
                     minHeight: '80px', 
+                    resize: 'vertical',
+                    border: 'none',
+                    outline: 'none',
+                    fontFamily: 'inherit',
+                    fontSize: 'inherit'
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="input-group">
+              <div className="input-header">
+                <span>Our Story</span>
+                <span className="char-count">{formData.our_story.length}/1000</span>
+              </div>
+              <div className="input-field">
+                <textarea 
+                  value={formData.our_story}
+                  onChange={(e) => handleInputChange('our_story', e.target.value)}
+                  placeholder="Enter our story content... (Use \n for line breaks)"
+                  style={{ 
+                    width: '100%', 
+                    minHeight: '120px', 
                     resize: 'vertical',
                     border: 'none',
                     outline: 'none',

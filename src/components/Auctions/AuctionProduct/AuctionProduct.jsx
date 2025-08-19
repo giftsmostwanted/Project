@@ -16,6 +16,7 @@ const AuctionProduct = (props) => {
   const [error, setError] = useState('');
   const [mainImageIndex, setMainImageIndex] = useState(0);
   const [userBid, setUserBid] = useState(0);
+  const [activeTab, setActiveTab] = useState('details'); // Add activeTab state
 
   useEffect(() => {
     if (!auctionId) return;
@@ -60,7 +61,7 @@ const AuctionProduct = (props) => {
     // Placeholder registration check (replace with your real logic)
     const isRegistered = localStorage.getItem('auctionRegistered') === 'true';
     if (!isRegistered) {
-      navigate('/auction-registration');
+      navigate(`/auction-registration/${auction.id}`);
       return;
     }
     // Proceed with bid logic (placeholder)
@@ -131,18 +132,43 @@ const AuctionProduct = (props) => {
           </div>
           <div className="ap-auction-product__section ap-auction-product__section--tabs">
             <div className="ap-auction-product__tabs">
-              <button className="ap-auction-product__tab ap-auction-product__tab--active">Product Details</button>
-              <button className="ap-auction-product__tab">Description</button>
+              <button
+                className={`ap-auction-product__tab${activeTab === 'details' ? ' ap-auction-product__tab--active' : ''}`}
+                onClick={() => setActiveTab('details')}
+              >
+                Product Details
+              </button>
+              <button
+                className={`ap-auction-product__tab${activeTab === 'description' ? ' ap-auction-product__tab--active' : ''}`}
+                onClick={() => setActiveTab('description')}
+              >
+                Description
+              </button>
             </div>
             <div className="ap-auction-product__tab-content">
-              <div className="ap-auction-product__details-list">
-                <div><strong>Stone:</strong> {auction.stones || 'N/A'}</div>
-                <div><strong>CLASP:</strong> {auction.plating || 'N/A'}</div>
-                <div><strong>SIZE:</strong> {auction.size || 'N/A'}</div>
-              </div>
-              <div className="ap-auction-product__description">
-                {auction.description || 'No description available.'}
-              </div>
+              {activeTab === 'details' ? (
+                <div className="ap-auction-product__details-list">
+                  <div><strong>Stone:</strong> {auction.stones || 'N/A'}</div>
+                  <div><strong>CLASP:</strong> {auction.plating || 'N/A'}</div>
+                  <div><strong>SIZE:</strong> {auction.size || 'N/A'}</div>
+                  {auction.material && (
+                    <div><strong>Material:</strong> {auction.material}</div>
+                  )}
+                  {auction.weight && (
+                    <div><strong>Weight:</strong> {auction.weight}</div>
+                  )}
+                  {auction.category && (
+                    <div><strong>Category:</strong> {auction.category}</div>
+                  )}
+                  {auction.variant_type && (
+                    <div><strong>Variant:</strong> {auction.variant_type}</div>
+                  )}
+                </div>
+              ) : (
+                <div className="ap-auction-product__description">
+                  {auction.description || 'No description available.'}
+                </div>
+              )}
             </div>
           </div>
         </div>

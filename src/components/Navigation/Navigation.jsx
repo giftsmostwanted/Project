@@ -7,6 +7,7 @@ const Navigation = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
 
+
   const handleLogout = () => {
     logout();
     navigate('/');

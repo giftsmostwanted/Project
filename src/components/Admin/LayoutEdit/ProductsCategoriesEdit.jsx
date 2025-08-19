@@ -18,7 +18,7 @@ const MAX_IMAGES = 6;
 const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
 const maxSize = 5 * 1024 * 1024;
 
-const API_URL = '/api/category-images';
+const API_URL = `${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/category-images`;
 
 const ProductsCategoriesEdit = () => {
   // State: images and selected index per category
@@ -51,20 +51,33 @@ const ProductsCategoriesEdit = () => {
     setLoading(true);
     fetch(API_URL)
       .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data)) {
-          const imgMap = {};
-          data.forEach(row => {
-            if (row.category && Array.isArray(row.images)) {
-              imgMap[row.category] = row.images;
-            }
-          });
-          setCategoryImages(prev => ({ ...prev, ...imgMap }));
-          setOriginalImages(imgMap); // Save for cancel
+      .then(response => {
+        let data = response;
+        
+        // Handle both response formats: {success: true, data: [...]} or direct array
+        if (response.success && Array.isArray(response.data)) {
+          data = response.data;
+        } else if (Array.isArray(response)) {
+          data = response;
+        } else {
+          console.error('Invalid API response:', response);
+          setError('Invalid response format from server');
+          setLoading(false);
+          return;
         }
+
+        const imgMap = {};
+        data.forEach(row => {
+          if (row.category && Array.isArray(row.images)) {
+            imgMap[row.category] = row.images;
+          }
+        });
+        setCategoryImages(prev => ({ ...prev, ...imgMap }));
+        setOriginalImages(imgMap); // Save for cancel
         setLoading(false);
       })
       .catch(err => {
+        console.error('API Error:', err);
         setError('Failed to load category images');
         setLoading(false);
       });

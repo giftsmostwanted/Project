@@ -90,10 +90,31 @@ export const CartProvider = ({ children }) => {
   // Load cart from backend after login
   useEffect(() => {
     if (isAuthenticated) {
-      cartAPI.getCart().then(items => {
-        dispatch({ type: CART_ACTIONS.LOAD_CART, payload: items });
-        setCartLoaded(true);
-      }).catch(() => setCartLoaded(true));
+      // Add small delay to ensure token is properly set in localStorage
+      setTimeout(() => {
+        const token = localStorage.getItem('token');
+        if (token) {
+          cartAPI.getCart().then(items => {
+            dispatch({ type: CART_ACTIONS.LOAD_CART, payload: items });
+            setCartLoaded(true);
+          }).catch((error) => {
+            console.log('Cart load failed:', error);
+            // Fallback to localStorage if backend fails
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) {
+              try {
+                const cartItems = JSON.parse(savedCart);
+                dispatch({ type: CART_ACTIONS.LOAD_CART, payload: cartItems });
+              } catch (parseError) {
+                console.log('Failed to parse saved cart:', parseError);
+              }
+            }
+            setCartLoaded(true);
+          });
+        } else {
+          setCartLoaded(true);
+        }
+      }, 100);
     } else {
       setCartLoaded(true);
     }
@@ -101,8 +122,15 @@ export const CartProvider = ({ children }) => {
 
   // Save cart to backend whenever it changes (if logged in and cart has been loaded)
   useEffect(() => {
-    if (isAuthenticated && cartLoaded) {
-      cartAPI.saveCart(state.items).catch(() => {});
+    if (isAuthenticated && cartLoaded && state.items.length > 0) {
+      // Save to backend with localStorage fallback
+      cartAPI.saveCart(state.items).catch((error) => {
+        console.log('Cart save to backend failed, saving to localStorage:', error);
+        localStorage.setItem('cart', JSON.stringify(state.items));
+      });
+    } else if (isAuthenticated && cartLoaded) {
+      // Always save to localStorage as backup
+      localStorage.setItem('cart', JSON.stringify(state.items));
     }
   }, [state.items, isAuthenticated, cartLoaded]);
 

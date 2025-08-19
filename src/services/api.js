@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
+// Base URL for API calls
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://production-api-v4.eba-defumizg.ap-south-1.elasticbeanstalk.com/api';
 
 // Create axios instance
 const api = axios.create({
@@ -29,10 +30,18 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Token expired or invalid
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = '/login';
+      // Only logout if this is an auth-related endpoint failure
+      const isAuthEndpoint = error.config?.url?.includes('/auth/');
+      const currentPath = window.location.hash || window.location.pathname;
+      const hasToken = localStorage.getItem('token');
+      
+      // Don't redirect if we're already on login/signup or if it's not an auth endpoint
+      if (hasToken && !currentPath.includes('/login') && !currentPath.includes('/signup') && isAuthEndpoint) {
+        console.log('Auth endpoint 401 error - logging out user');
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/#/login';
+      }
     }
     return Promise.reject(error);
   }
@@ -70,7 +79,7 @@ export const auctionAPI = {
   // Get all auctions
   getAllAuctions: async () => {
     const response = await api.get('/auctions');
-    return response.data;
+    return response.data.data || response.data;
   },
 
   // Get auction by ID
@@ -102,16 +111,24 @@ export const auctionAPI = {
     const response = await api.delete('/auctions');
     return response.data;
   },
+
+  // Get all auctions for landing page (show_on_landing_page = true and status = 'live')
+  getLandingLiveAuctions: async () => {
+    const response = await api.get('/auctions/landing/live');
+    return response.data;
+  },
+  // Toggle show_on_landing_page for a specific auction
+  setLandingVisibility: async (id, show) => {
+    const response = await api.patch(`/auctions/${id}/landing-visibility`, { show_on_landing_page: show });
+    return response.data;
+  },
 };
 
 // Deleted Auctions API functions
 export const getDeletedAuctions = async () => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auctions/deleted/all`);
-    if (!response.ok) {
-      throw new Error('Failed to fetch deleted auctions');
-    }
-    return await response.json();
+    const response = await api.get('/auctions/deleted/all');
+    return response.data;
   } catch (error) {
     console.error('Error fetching deleted auctions:', error);
     throw error;
@@ -120,16 +137,8 @@ export const getDeletedAuctions = async () => {
 
 export const restoreDeletedAuction = async (id) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auctions/deleted/${id}/restore`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-    if (!response.ok) {
-      throw new Error('Failed to restore auction');
-    }
-    return await response.json();
+    const response = await api.post(`/auctions/deleted/${id}/restore`);
+    return response.data;
   } catch (error) {
     console.error('Error restoring auction:', error);
     throw error;
@@ -138,13 +147,8 @@ export const restoreDeletedAuction = async (id) => {
 
 export const permanentlyDeleteAuction = async (id) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auctions/deleted/${id}`, {
-      method: 'DELETE',
-    });
-    if (!response.ok) {
-      throw new Error('Failed to permanently delete auction');
-    }
-    return await response.json();
+    const response = await api.delete(`/auctions/deleted/${id}`);
+    return response.data;
   } catch (error) {
     console.error('Error permanently deleting auction:', error);
     throw error;
@@ -153,13 +157,8 @@ export const permanentlyDeleteAuction = async (id) => {
 
 export const clearAllDeletedAuctions = async () => {
   try {
-    const response = await fetch(`${API_BASE_URL}/auctions/deleted/clear-all`, {
-      method: 'DELETE',
-    });
-    if (!response.ok) {
-      throw new Error('Failed to clear all deleted auctions');
-    }
-    return await response.json();
+    const response = await api.delete('/auctions/deleted/clear-all');
+    return response.data;
   } catch (error) {
     console.error('Error clearing all deleted auctions:', error);
     throw error;
@@ -171,7 +170,7 @@ export const aboutAPI = {
   // Get about page data
   getAboutData: async () => {
     const response = await api.get('/about');
-    return response.data;
+    return response.data.data || response.data;
   },
 
   // Create or update about page data
@@ -192,7 +191,7 @@ export const productAPI = {
   // Get all products
   getAllProducts: async () => {
     const response = await api.get('/products');
-    return response.data;
+    return response.data.data || response.data;
   },
 
   // Get product by ID
@@ -221,13 +220,13 @@ export const productAPI = {
 
   // Get all deleted products
   getDeletedProducts: async () => {
-    const response = await api.get('/products/deleted/all');
-    return response.data;
+    const response = await api.get('/products/deleted');
+    return response.data.data || response.data;
   },
 
   // Restore deleted product
   restoreDeletedProduct: async (id) => {
-    const response = await api.post(`/products/deleted/${id}/restore`);
+    const response = await api.put(`/products/${id}/restore`);
     return response.data;
   },
 
@@ -249,7 +248,7 @@ export const bestSellingAPI = {
   // Get all best selling products
   getAllBestSelling: async () => {
     const response = await api.get('/products/best-selling');
-    return response.data;
+    return response.data.data || response.data;
   },
   // Mark a product as best selling
   addBestSelling: async (productId) => {
@@ -272,6 +271,100 @@ export const cartAPI = {
     const response = await api.post('/cart', { items });
     return response.data;
   }
+};
+
+// Landing Hero Section API
+export const landingHeroSectionAPI = {
+  get: async () => {
+    const response = await api.get('/landing-hero');
+    return response.data.data || response.data;
+  },
+  save: async (data) => {
+    const response = await api.post('/landing-hero-section', data);
+    return response.data;
+  },
+};
+
+// Fetch user count for dashboard
+export const getUserCount = async () => {
+  try {
+    const response = await api.get('/auth/user-count');
+    return response.data.count;
+  } catch (error) {
+    console.error('Error fetching user count:', error);
+    throw error;
+  }
+};
+
+// Fetch user growth for dashboard
+export const getUserGrowth = async () => {
+  try {
+    const response = await api.get('/auth/user-growth');
+    return response.data.data || response.data;
+  } catch (error) {
+    console.error('Error fetching user growth:', error);
+    throw error;
+  }
+};
+
+// Footer API
+export const footerAPI = {
+  get: async () => {
+    const response = await api.get('/footer');
+    return response.data.data || response.data;
+  },
+  save: async (data) => {
+    const response = await api.post('/footer', data);
+    return response.data;
+  },
+};
+
+// Contacts API
+export const contactsAPI = {
+  get: async () => {
+    const response = await api.get('/contacts');
+    return response.data.data || response.data;
+  },
+  save: async (data) => {
+    const response = await api.post('/contacts', data);
+    return response.data;
+  },
+};
+
+// Team API
+export const teamAPI = {
+  get: async () => {
+    const response = await api.get('/team');
+    return response.data.data || response.data;
+  },
+  save: async (data) => {
+    const response = await api.post('/team', data);
+    return response.data;
+  },
+};
+
+// Gallery API
+export const galleryAPI = {
+  get: async () => {
+    const response = await api.get('/gallery');
+    return response.data.data || response.data;
+  },
+  save: async (data) => {
+    const response = await api.post('/gallery', data);
+    return response.data;
+  },
+};
+
+// Subscribe API
+export const subscribeAPI = {
+  get: async () => {
+    const response = await api.get('/subscribe');
+    return response.data.data || response.data;
+  },
+  save: async (data) => {
+    const response = await api.post('/subscribe', data);
+    return response.data;
+  },
 };
 
 export default api; 

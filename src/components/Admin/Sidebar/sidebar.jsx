@@ -6,6 +6,7 @@ import {
   faLayerGroup, 
   faGavel, 
   faBox, 
+  faShoppingCart,
   faNewspaper 
 } from '@fortawesome/free-solid-svg-icons';
 import './sidebar.css';
@@ -81,6 +82,18 @@ const Sidebar = () => {
               <FontAwesomeIcon icon={faBox} className="icon-bg" />
             </div>
             <span className="admin-sidebar-nav-text">Product Listing</span>
+          </div>
+        </div>
+
+        <div 
+          className={`admin-sidebar-nav-item ${isActive('customer-orders') ? 'active' : ''}`}
+          onClick={() => handleNavigation('customer-orders')}
+        >
+          <div className="admin-sidebar-nav-content">
+            <div className="admin-sidebar-nav-icon">
+              <FontAwesomeIcon icon={faShoppingCart} className="icon-bg" />
+            </div>
+            <span className="admin-sidebar-nav-text">Customer Orders</span>
           </div>
         </div>
 

@@ -1,15 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../context/AuthContext';
 
 const steps = [
   'Personal Info',
   'Address',
   'Document Upload',
   'Payment Summary',
-  'Payment Method',
+  'Verification Review',
 ];
 
 const BidderRegistration = () => {
+  const { auctionId } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
   const [step, setStep] = useState(1);
+  const [reserveAmount, setReserveAmount] = useState(0);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [form, setForm] = useState({
     firstName: '',
     email: '',
@@ -29,22 +37,6 @@ const BidderRegistration = () => {
   });
   const [errors, setErrors] = useState({});
   const [showSuccess, setShowSuccess] = useState(false);
-  const [showNetBanking, setShowNetBanking] = useState(false);
-  const [netBanking, setNetBanking] = useState({
-    account: '',
-    ifsc: '',
-    branch: '',
-  });
-  const [showUPI, setShowUPI] = useState(false);
-  const [upiId, setUpiId] = useState('');
-  const [showCard, setShowCard] = useState(false);
-  const [card, setCard] = useState({
-    name: '',
-    expiryMonth: '',
-    expiryYear: '',
-    number: '',
-    cvv: '',
-  });
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -73,15 +65,8 @@ const BidderRegistration = () => {
     else if (step === 2) setStep(3);
     else if (step === 3) setStep(4);
     else if (step === 4) setStep(5);
-    else if (step === 5) {
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 4000);
-      // Final submit (for now, just log)
-      console.log('Registration:', form);
-    }
   };
 
-  // Validation for each step
   const validateStep = () => {
     let newErrors = {};
     if (step === 1) {
@@ -105,646 +90,1986 @@ const BidderRegistration = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Add handler for Net Banking input
-  const handleNetBankingChange = (e) => {
-    const { name, value } = e.target;
-    setNetBanking((prev) => ({ ...prev, [name]: value }));
+
+
+  const handleRazorpayPayment = async () => {
+    if (!isAuthenticated) {
+      alert('Please login to complete the registration.');
+      navigate('/login');
+      return;
+    }
+
+    try {
+      setIsProcessing(true);
+      
+      // 1. Create order on backend
+      const orderRes = await axios.post('/api/payment/create-order', {
+        amount: Math.round(reserveAmount + 499 - 400),
+        currency: 'INR',
+        receipt: `auction_reg_${auctionId}_${Date.now()}`
+      });
+      const order = orderRes.data;
+
+      // 2. Open Razorpay modal
+      const key = process.env.REACT_APP_RAZORPAY_KEY_ID;
+      if (!key) {
+        alert('Razorpay key is missing! Please check your .env file and restart the dev server.');
+        return;
+      }
+
+      const options = {
+        key: key,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Auction Registration',
+        description: `Bidder Registration for Auction ${auctionId}`,
+        order_id: order.id,
+        handler: async function (response) {
+          try {
+            // 3. On payment success, save the registration to our database
+            await axios.post('/api/auction-registrations', {
+              userId: user?._id || user?.id,
+              auctionId: auctionId,
+              firstName: form.firstName,
+              email: form.email,
+              mobile: form.mobile,
+              dob: form.dob,
+              gender: form.gender,
+              address: form.address,
+              city: form.city,
+              state: form.state,
+              country: form.country,
+              postalCode: form.postalCode,
+              idProof: form.idProof,
+              addressProof: form.addressProof,
+              panCard: form.panCard,
+              selfieWithId: form.selfieWithId,
+              payment_method: 'online',
+              total: Math.round(reserveAmount + 499 - 400),
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+
+            // Set registration as complete
+            localStorage.setItem('auctionRegistered', 'true');
+            
+            // Show success and redirect
+            setShowSuccess(true);
+            setTimeout(() => {
+              navigate('/auctions');
+            }, 2000);
+          } catch (err) {
+            alert('Failed to save your registration after payment. Please contact support.');
+            console.error('Failed to save registration:', err);
+          }
+        },
+        prefill: {
+          name: form.firstName,
+          email: form.email,
+          contact: form.mobile,
+        },
+        theme: { color: '#D7BB89' },
+      };
+      
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      alert('Payment failed: ' + (err?.response?.data?.error || err.message));
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
-  // Handler for UPI input
-  const handleUpiChange = (e) => setUpiId(e.target.value);
+  useEffect(() => {
+    if (!auctionId) {
+      console.error('No auction ID provided');
+      setReserveAmount(0);
+      return;
+    }
 
-  // Handler for Card input
-  const handleCardChange = (e) => {
-    const { name, value } = e.target;
-    setCard((prev) => ({ ...prev, [name]: value }));
-  };
+    const fetchAuctionData = async () => {
+      try {
+        console.log('Fetching auction data for ID:', auctionId);
+        const response = await axios.get(`/api/auctions/${auctionId}`);
+        console.log('API Response:', response.data);
+        const auction = response.data;
+        
+        // Set the reserve amount from the auction data
+        if (auction && auction.reserve_price) {
+          console.log('Setting reserve amount:', auction.reserve_price);
+          setReserveAmount(Number(auction.reserve_price));
+        } else {
+          console.error('Invalid auction data or no reserve price set:', auction);
+          setReserveAmount(0);
+        }
+      } catch (error) {
+        console.error('Error fetching auction data:', error);
+        setReserveAmount(0); // Fallback to 0 if API fails
+      }
+    };
+    fetchAuctionData();
+  }, [auctionId]);
 
-  // Progress text
-  let progressText = 'Form 21%  Completed';
-  if (step === 2) progressText = 'Form 50%  Completed';
-  if (step === 3) progressText = 'Form 75%  Completed';
-  if (step === 4) progressText = 'Form 100%  Completed';
-  if (step === 5) progressText = 'Payment Method';
-
-  // Step progress bar
-  const progressPercent = (step - 1) / (steps.length - 1) * 100;
+  let progressText = 'Form 25% Completed';
+  if (step === 2) progressText = 'Form 50% Completed';
+  if (step === 3) progressText = 'Form 75% Completed';
+  if (step === 4) progressText = 'Payment Summary';
 
   return (
-    <div style={{width: '100%', height: '100%', position: 'relative', background: 'white', boxShadow: '5px 0px 134px rgba(0, 0, 0, 0.05)', overflow: 'hidden', minHeight: 800, marginTop: 80}}>
-      {/* Step Progress Indicator */}
-      <div style={{width: 494, margin: '0 auto', marginTop: 32, marginBottom: 16}}>
-        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8}}>
-          {steps.map((label, idx) => (
-            <div key={label} style={{flex: 1, textAlign: 'center', color: idx + 1 === step ? '#D7BB89' : '#929292', fontWeight: idx + 1 === step ? 700 : 400, fontFamily: 'Jost', fontSize: 14}}>
-              {label}
-            </div>
-          ))}
-        </div>
-        <div style={{width: '100%', height: 6, background: '#F0F0F0', borderRadius: 3, overflow: 'hidden'}}>
-          <div style={{width: `${progressPercent}%`, height: 6, background: '#D7BB89', borderRadius: 3, transition: 'width 0.4s'}} />
-        </div>
-      </div>
-      <form onSubmit={handleContinue} style={{width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-        <div style={{width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', transition: 'all 0.4s'}}>
-          <div style={{width: 494, left: 41, top: 40, position: 'absolute', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 24, display: 'inline-flex'}}>
-            <div style={{alignSelf: 'stretch', height: 67, position: 'relative'}}>
-              <div style={{width: 378, height: 67, left: 0, top: 0, position: 'absolute', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                <div style={{alignSelf: 'stretch', color: 'black', fontSize: 32, fontFamily: 'Bricolage Grotesque', fontWeight: '600', lineHeight: '44.8px', wordWrap: 'break-word'}}>Bidders Registration</div>
-                <div style={{alignSelf: 'stretch', color: '#929292', fontSize: 16, fontFamily: 'Open Sans', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>{progressText}</div>
-              </div>
-            </div>
-            {step === 1 && (
-              <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 24, display: 'flex'}}>
-                {/* Name */}
-                <div style={{alignSelf: 'stretch', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 32, display: 'inline-flex'}}>
-                  <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                    <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                      <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Full name</div>
-                      <input
-                        name="firstName"
-                        value={form.firstName}
-                        onChange={handleChange}
-                        placeholder="First name"
-                        style={{alignSelf: 'stretch', paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.firstName ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', marginTop: 6, border: 'none'}}
-                      />
-                      {errors.firstName && <div style={{color: '#c53030', fontSize: 13, marginTop: 2}}>{errors.firstName}</div>}
-                    </div>
-                  </div>
+    <div className="registration-container" style={{ marginTop: '50px' }}> 
+      <div className="registration-layout">
+        {/* Left Side - Vertical Steps */}
+        <div className="steps-sidebar">
+          {/* Progress Text Above Steps */}
+          <div className="progress-text-above">
+            Registration Form {Math.round((step / steps.length) * 100)}% Completed
+          </div>
+          <div className="step-indicators">
+            {steps.map((label, idx) => (
+              <div key={label} className="step-item">
+              <div 
+                  className={`step-indicator ${idx + 1 === step ? 'active' : step > idx + 1 ? 'completed' : ''}`}
+                onClick={() => setStep(idx + 1)}
+              >
+                <div className="step-number">{idx + 1}</div>
+                <div className="step-label">{label}</div>
+                {idx + 1 === step && <div className="active-indicator"></div>}
                 </div>
+                {idx < steps.length - 1 && (
+                  <div className="step-divider"></div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Side - Form Content */}
+        <div className="form-content-side">
+          <form onSubmit={handleContinue} className="registration-form">
+            <div className="form-header">
+          
+            </div>
+
+            {step === 1 && (
+              <div className="personal-info-form">
+                <div className="form-header">
+                  <h3>Personal Information</h3>
+                  <p>Please provide your basic details for auction registration</p>
+                </div>
+                
+                <div className="form-content">
+                {/* Name */}
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">Full Name</span>
+                      <span className="label-required">*</span>
+                    </label>
+                  <input
+                    name="firstName"
+                    value={form.firstName}
+                    onChange={handleChange}
+                      placeholder="Enter your full name"
+                      className={`form-input ${errors.firstName ? 'error' : ''}`}
+                  />
+                  {errors.firstName && <span className="error-message">{errors.firstName}</span>}
+                </div>
+                
                 {/* Email */}
-                <div style={{alignSelf: 'stretch', flexDirection: 'column', gap: 6, display: 'flex'}}>
-                  <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Email</div>
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">Email Address</span>
+                      <span className="label-required">*</span>
+                    </label>
                   <input
                     name="email"
                     value={form.email}
                     onChange={handleChange}
-                    placeholder="you@company.com"
-                    style={{alignSelf: 'stretch', paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.email ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
+                      placeholder="your.email@example.com"
+                      className={`form-input ${errors.email ? 'error' : ''}`}
                   />
-                  {errors.email && <div style={{color: '#c53030', fontSize: 13, marginTop: 2}}>{errors.email}</div>}
+                  {errors.email && <span className="error-message">{errors.email}</span>}
                 </div>
+                
                 {/* Mobile */}
-                <div style={{alignSelf: 'stretch', flexDirection: 'column', gap: 6, display: 'flex'}}>
-                  <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Mobile no</div>
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">Mobile Number</span>
+                      <span className="label-required">*</span>
+                    </label>
                   <input
                     name="mobile"
                     value={form.mobile}
                     onChange={handleChange}
-                    placeholder="+91 (555) 000-0000"
-                    style={{alignSelf: 'stretch', paddingLeft: 10, paddingRight: 10, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.mobile ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
+                      placeholder="+91 98765 43210"
+                      className={`form-input ${errors.mobile ? 'error' : ''}`}
                   />
-                  {errors.mobile && <div style={{color: '#c53030', fontSize: 13, marginTop: 2}}>{errors.mobile}</div>}
+                  {errors.mobile && <span className="error-message">{errors.mobile}</span>}
                 </div>
+                
                 {/* DOB */}
-                <div style={{alignSelf: 'stretch', flexDirection: 'column', gap: 6, display: 'flex'}}>
-                  <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Date of Birth</div>
-                  <div style={{display: 'flex', gap: 20}}>
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">Date of Birth</span>
+                      <span className="label-required">*</span>
+                    </label>
+                  <div className="dob-inputs">
                     <input
                       name="day"
                       value={form.dob.day}
                       onChange={handleChange}
                       placeholder="DD"
-                      style={{width: 72, paddingLeft: 10, paddingRight: 10, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.dob ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none', textAlign: 'center'}}
+                        className={`form-input dob-input ${errors.dob ? 'error' : ''}`}
                     />
-                    {errors.dob && <div style={{color: '#c53030', fontSize: 13, marginTop: 2}}>{errors.dob}</div>}
                     <input
                       name="month"
                       value={form.dob.month}
                       onChange={handleChange}
                       placeholder="MM"
-                      style={{width: 72, paddingLeft: 10, paddingRight: 10, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.dob ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none', textAlign: 'center'}}
+                        className={`form-input dob-input ${errors.dob ? 'error' : ''}`}
                     />
                     <input
                       name="year"
                       value={form.dob.year}
                       onChange={handleChange}
                       placeholder="YYYY"
-                      style={{width: 99, paddingLeft: 10, paddingRight: 10, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.dob ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none', textAlign: 'center'}}
+                        className={`form-input dob-input ${errors.dob ? 'error' : ''}`}
                     />
                   </div>
+                  {errors.dob && <span className="error-message">{errors.dob}</span>}
                 </div>
+                
                 {/* Gender */}
-                <div style={{alignSelf: 'stretch', flexDirection: 'column', gap: 10, display: 'flex'}}>
-                  <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Gender</div>
-                  <div style={{display: 'flex', gap: 46}}>
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">Gender</span>
+                      <span className="label-required">*</span>
+                    </label>
+                  <div className="gender-options">
                     {['Male', 'Female', 'Others'].map((g) => (
-                      <label key={g} style={{display: 'flex', alignItems: 'center', cursor: 'pointer'}}>
+                      <label key={g} className="gender-option">
                         <input
                           type="radio"
                           name="gender"
                           checked={form.gender === g}
                           onChange={() => handleGender(g)}
-                          style={{marginRight: 8, accentColor: g === 'Male' ? '#0066FF' : '#D8DAE5'}}
+                          className="gender-radio"
                         />
-                        <span style={{color: '#474D66', fontSize: 12, fontFamily: 'Inter', fontWeight: '400', lineHeight: '20px'}}>{g}</span>
+                        <span className="gender-label">{g}</span>
                       </label>
                     ))}
                   </div>
                 </div>
+                
                 {/* Privacy Policy */}
-                <div style={{alignSelf: 'stretch', display: 'flex', alignItems: 'center', gap: 12, marginTop: 16}}>
-                  <input
-                    type="checkbox"
-                    name="agree"
-                    checked={form.agree}
-                    onChange={handleChange}
-                    style={{width: 20, height: 20, borderRadius: 6, border: '1px #D0D5DD solid', marginRight: 8}}
-                  />
-                  <span style={{color: '#667085', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px'}}>You agree to our friendly </span>
-                  <span style={{color: '#4C4C4C', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', textDecoration: 'underline', lineHeight: '22.4px', cursor: 'pointer'}}>privacy policy.</span>
+                <div className="privacy-agreement">
+                  <label className="checkbox-container">
+                    <input
+                      type="checkbox"
+                      name="agree"
+                      checked={form.agree}
+                      onChange={handleChange}
+                      className="privacy-checkbox"
+                    />
+                    <span className="checkmark"></span>
+                  </label>
+                    <div className="privacy-text">
+                      <span>I agree to the </span>
+                      <a href="#" className="privacy-link">Terms & Conditions</a>
+                      <span> and </span>
+                      <a href="#" className="privacy-link">Privacy Policy</a>
+                    </div>
+                  {errors.agree && <span className="error-message">{errors.agree}</span>}
+                  </div>
                 </div>
               </div>
             )}
+
             {step === 2 && (
-              <div style={{width: 494, height: 444, background: 'white', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 127, display: 'flex'}}>
-                <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 24, display: 'flex'}}>
-                  {/* Address */}
-                  <div style={{alignSelf: 'stretch', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 32, display: 'inline-flex'}}>
-                    <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                      <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                        <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Current Residential Address</div>
-                        <input
-                          name="address"
-                          value={form.address}
-                          onChange={handleChange}
-                          placeholder="Address"
-                          style={{alignSelf: 'stretch', paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.address ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
-                        />
-                      </div>
-                    </div>
+              <div className="address-form">
+                <div className="form-header">
+                  <h3>Address Information</h3>
+                  <p>Please provide your current residential address</p>
+                </div>
+                
+                <div className="form-content">
+                {/* Address */}
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">Current Residential Address</span>
+                      <span className="label-required">*</span>
+                    </label>
+                    <textarea
+                    name="address"
+                    value={form.address}
+                    onChange={handleChange}
+                      placeholder="Enter your complete residential address"
+                      className={`form-input form-textarea ${errors.address ? 'error' : ''}`}
+                      rows="3"
+                  />
+                  {errors.address && <span className="error-message">{errors.address}</span>}
+                </div>
+                
+                {/* City & State */}
+                <div className="form-row">
+                  <div className="form-group half-width">
+                      <label className="form-label">
+                        <span className="label-text">City</span>
+                        <span className="label-required">*</span>
+                      </label>
+                    <input
+                      name="city"
+                      value={form.city}
+                      onChange={handleChange}
+                        placeholder="e.g., Mumbai"
+                        className={`form-input ${errors.city ? 'error' : ''}`}
+                    />
+                    {errors.city && <span className="error-message">{errors.city}</span>}
                   </div>
-                  {/* City & State */}
-                  <div style={{alignSelf: 'stretch', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 24, display: 'inline-flex'}}>
-                    <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'inline-flex'}}>
-                      <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>City</div>
-                      <input
-                        name="city"
-                        value={form.city}
-                        onChange={handleChange}
-                        placeholder="New Delhi"
-                        style={{alignSelf: 'stretch', paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.city ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
-                      />
-                    </div>
-                    <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'inline-flex'}}>
-                      <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>State</div>
-                      <input
-                        name="state"
-                        value={form.state}
-                        onChange={handleChange}
-                        placeholder="Delhi"
-                        style={{alignSelf: 'stretch', paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.state ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
-                      />
-                    </div>
+                  <div className="form-group half-width">
+                      <label className="form-label">
+                        <span className="label-text">State</span>
+                        <span className="label-required">*</span>
+                      </label>
+                    <input
+                      name="state"
+                      value={form.state}
+                      onChange={handleChange}
+                        placeholder="e.g., Maharashtra"
+                        className={`form-input ${errors.state ? 'error' : ''}`}
+                    />
+                    {errors.state && <span className="error-message">{errors.state}</span>}
                   </div>
-                  {/* Country & Postal Code */}
-                  <div style={{justifyContent: 'flex-start', alignItems: 'flex-start', gap: 24, display: 'inline-flex'}}>
-                    <div style={{width: 235, flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'flex'}}>
-                      <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'inline-flex'}}>
-                        <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Country</div>
-                        <input
-                          name="country"
-                          value={form.country}
-                          onChange={handleChange}
-                          placeholder="India"
-                          style={{alignSelf: 'stretch', paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.country ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
-                        />
-                      </div>
-                    </div>
-                    <div style={{width: 235, flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'flex'}}>
-                      <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'inline-flex'}}>
-                        <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Postal Code</div>
-                        <input
-                          name="postalCode"
-                          value={form.postalCode}
-                          onChange={handleChange}
-                          placeholder="110001"
-                          style={{alignSelf: 'stretch', paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: errors.postalCode ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
-                        />
-                      </div>
+                </div>
+                
+                {/* Country & Postal Code */}
+                <div className="form-row">
+                  <div className="form-group half-width">
+                      <label className="form-label">
+                        <span className="label-text">Country</span>
+                        <span className="label-required">*</span>
+                      </label>
+                    <input
+                      name="country"
+                      value={form.country}
+                      onChange={handleChange}
+                        placeholder="e.g., India"
+                        className={`form-input ${errors.country ? 'error' : ''}`}
+                    />
+                    {errors.country && <span className="error-message">{errors.country}</span>}
+                  </div>
+                  <div className="form-group half-width">
+                      <label className="form-label">
+                        <span className="label-text">Postal Code</span>
+                        <span className="label-required">*</span>
+                      </label>
+                    <input
+                      name="postalCode"
+                      value={form.postalCode}
+                      onChange={handleChange}
+                        placeholder="e.g., 400001"
+                        className={`form-input ${errors.postalCode ? 'error' : ''}`}
+                    />
+                    {errors.postalCode && <span className="error-message">{errors.postalCode}</span>}
                     </div>
                   </div>
                 </div>
               </div>
             )}
+
             {step === 3 && (
-              <div style={{width: 494, height: 444, background: 'white', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 24, display: 'flex'}}>
-                {/* Upload ID Proof */}
-                <div style={{alignSelf: 'stretch', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 32, display: 'inline-flex'}}>
-                  <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                    <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                      <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Upload id Proof</div>
-                      <label data-property-1="Default" style={{width: 494, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'inline-flex', cursor: 'pointer'}}>
-                        <input type="file" name="idProof" accept="image/*,application/pdf" onChange={handleFileChange} style={{display:'none'}} />
-                        <div style={{flex: '1 1 0', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'flex'}}>
-                          <div style={{flex: '1 1 0', color: '#667085', fontSize: 16, fontFamily: 'Open Sans', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>{form.idProof ? form.idProof.name : 'Upload ID Proof (Aadhar, Passport, DL. etc)'}</div>
-                        </div>
-                        <div style={{width: 24, height: 24, position: 'relative', overflow: 'hidden'}}>
-                          <div style={{width: 16, height: 16, left: 4, top: 4, position: 'absolute', background: '#1F1F1F'}} />
-                        </div>
-                      </label>
-                    </div>
-                  </div>
+              <div className="document-upload-form">
+                <div className="form-header">
+                  <h3>Document Upload</h3>
+                  <p>Please upload the required documents for verification</p>
                 </div>
-                {/* Upload Address Proof */}
-                <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                  <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Upload Address Proof</div>
-                  <label data-property-1="Default" style={{width: 494, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'inline-flex', cursor: 'pointer'}}>
-                    <input type="file" name="addressProof" accept="image/*,application/pdf" onChange={handleFileChange} style={{display:'none'}} />
-                    <div style={{flex: '1 1 0', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'flex'}}>
-                      <div style={{flex: '1 1 0', color: '#667085', fontSize: 16, fontFamily: 'Open Sans', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>{form.addressProof ? form.addressProof.name : 'Upload Address Proof (If Different)'}</div>
-                    </div>
-                    <div style={{width: 24, height: 24, position: 'relative', overflow: 'hidden'}}>
-                      <div style={{width: 16, height: 16, left: 4, top: 4, position: 'absolute', background: '#1F1F1F'}} />
+                
+                <div className="form-content">
+                {/* Upload ID Proof */}
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">ID Proof</span>
+                      <span className="label-required">*</span>
+                    </label>
+                  <label className="file-upload">
+                    <input 
+                      type="file" 
+                      name="idProof" 
+                      accept="image/*,application/pdf" 
+                      onChange={handleFileChange} 
+                    />
+                    <div className="file-upload-content">
+                        <div className="upload-icon">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2L12 16M12 2L8 6M12 2L16 6M4 20H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                        </div>
+                        <div className="upload-text">
+                          {form.idProof ? (
+                            <span className="file-name">{form.idProof.name}</span>
+                          ) : (
+                            <>
+                              <span className="upload-title">Upload ID Proof</span>
+                              <span className="upload-subtitle">Aadhar, Passport, Driving License, etc.</span>
+                            </>
+                          )}
+                        </div>
                     </div>
                   </label>
+                  {errors.idProof && <span className="error-message">{errors.idProof}</span>}
                 </div>
+                
+                {/* Upload Address Proof */}
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">Address Proof</span>
+                      <span className="label-required">*</span>
+                    </label>
+                  <label className="file-upload">
+                    <input 
+                      type="file" 
+                      name="addressProof" 
+                      accept="image/*,application/pdf" 
+                      onChange={handleFileChange} 
+                    />
+                    <div className="file-upload-content">
+                        <div className="upload-icon">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2L12 16M12 2L8 6M12 2L16 6M4 20H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                        </div>
+                        <div className="upload-text">
+                          {form.addressProof ? (
+                            <span className="file-name">{form.addressProof.name}</span>
+                          ) : (
+                            <>
+                              <span className="upload-title">Upload Address Proof</span>
+                              <span className="upload-subtitle">Utility bill, Bank statement, etc.</span>
+                            </>
+                          )}
+                        </div>
+                    </div>
+                  </label>
+                  {errors.addressProof && <span className="error-message">{errors.addressProof}</span>}
+                </div>
+                
                 {/* Pan Card Number */}
-                <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                  <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Pan Card Number  (India Specific - Optional)</div>
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">PAN Card Number</span>
+                      <span className="label-optional">(Optional)</span>
+                    </label>
                   <input
                     name="panCard"
                     value={form.panCard}
                     onChange={handleChange}
-                    placeholder="EMR PP1365218"
-                    style={{alignSelf: 'stretch', paddingLeft: 10, paddingRight: 10, background: 'white', boxShadow: errors.panCard ? '0 0 0 2px #ffb3b3' : undefined, borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none', paddingTop: 12, paddingBottom: 12}}
+                      placeholder="e.g., ABCDE1234F"
+                      className="form-input"
                   />
                 </div>
+                
                 {/* Selfie With ID */}
-                <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                  <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>Selfie WIth ID</div>
-                  <label data-property-1="Default" style={{width: 494, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'inline-flex', cursor: 'pointer'}}>
-                    <input type="file" name="selfieWithId" accept="image/*" onChange={handleFileChange} style={{display:'none'}} />
-                    <div style={{flex: '1 1 0', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'flex'}}>
-                      <div style={{flex: '1 1 0', color: '#667085', fontSize: 16, fontFamily: 'Open Sans', fontWeight: '400', lineHeight: '22.4px', wordWrap: 'break-word'}}>{form.selfieWithId ? form.selfieWithId.name : 'Upload Selfie with iD'}</div>
-                    </div>
-                    <div style={{width: 24, height: 24, position: 'relative', overflow: 'hidden'}}>
-                      <div style={{width: 16, height: 16, left: 4, top: 4, position: 'absolute', background: '#1F1F1F'}} />
+                <div className="form-group">
+                    <label className="form-label">
+                      <span className="label-text">Selfie with ID</span>
+                      <span className="label-required">*</span>
+                    </label>
+                  <label className="file-upload">
+                    <input 
+                      type="file" 
+                      name="selfieWithId" 
+                      accept="image/*" 
+                      onChange={handleFileChange} 
+                    />
+                    <div className="file-upload-content">
+                        <div className="upload-icon">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2L12 16M12 2L8 6M12 2L16 6M4 20H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                        </div>
+                        <div className="upload-text">
+                          {form.selfieWithId ? (
+                            <span className="file-name">{form.selfieWithId.name}</span>
+                          ) : (
+                            <>
+                              <span className="upload-title">Upload Selfie with ID</span>
+                              <span className="upload-subtitle">Hold your ID next to your face</span>
+                            </>
+                          )}
+                        </div>
                     </div>
                   </label>
+                  {errors.selfieWithId && <span className="error-message">{errors.selfieWithId}</span>}
+                  </div>
                 </div>
               </div>
             )}
+
             {step === 4 && (
-              <div style={{width: '100%', minHeight: 800, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', background: 'white'}}>
-                <div style={{width: 494, background: 'white', boxShadow: '5px 0px 134px rgba(0, 0, 0, 0.05)', borderRadius: 16, padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 24}}>
-                  {/* Header */}
-                  <div style={{width: '100%', height: 67, position: 'relative', marginBottom: 8}}>
-                    <div style={{width: 378, height: 67, position: 'absolute', left: 0, top: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start'}}>
-                      <div style={{color: 'black', fontSize: 32, fontFamily: 'Bricolage Grotesque', fontWeight: 600, lineHeight: '44.8px'}}>Bidders Registration</div>
-                      <div style={{color: '#929292', fontSize: 16, fontFamily: 'Open Sans', fontWeight: 400, lineHeight: '22.4px'}}>Form 100%  Completed</div>
-                    </div>
-                    <div style={{width: 24, height: 24, position: 'absolute', left: 470, top: 11, overflow: 'hidden'}}>
-                      <div style={{width: 16, height: 16, left: 4, top: 4, position: 'absolute', background: '#1F1F1F'}} />
-                    </div>
+              <div className="payment-summary">
+                <div className="summary-card">
+                  <div className="summary-header">
+                    <h3>Payment Summary</h3>
+                    <div className="summary-subtitle">Complete your auction registration</div>
                   </div>
-                  {/* Summary Card */}
-                  <div style={{width: '100%', background: 'white', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 24, display: 'flex', padding: 0}}>
-                    {/* Row 1 */}
-                    <div style={{width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 28, position: 'relative'}}>
-                      <div style={{color: '#111111', fontSize: 20, fontFamily: 'Jost', fontWeight: 400, lineHeight: '28px'}}>Reserve Amount</div>
-                      <div style={{color: '#111111', fontSize: 20, fontFamily: 'Jost', fontWeight: 400, lineHeight: '28px'}}>₹20,000</div>
-                    </div>
-                    {/* Row 2 */}
-                    <div style={{width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 28, position: 'relative'}}>
-                      <div style={{color: '#111111', fontSize: 20, fontFamily: 'Jost', fontWeight: 400, lineHeight: '28px'}}>Platform Charges</div>
-                      <div style={{color: '#111111', fontSize: 20, fontFamily: 'Jost', fontWeight: 400, lineHeight: '28px'}}>₹499</div>
-                    </div>
-                    {/* Row 3 */}
-                    <div style={{width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 28, position: 'relative'}}>
-                      <div style={{color: '#111111', fontSize: 20, fontFamily: 'Jost', fontWeight: 400, lineHeight: '28px'}}>Discount</div>
-                      <div style={{color: '#111111', fontSize: 20, fontFamily: 'Jost', fontWeight: 400, lineHeight: '28px'}}>-₹400</div>
-                    </div>
-                    {/* Net Payable */}
-                    <div style={{width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 54, borderTop: '1px #414141 solid', marginTop: 8, paddingTop: 13}}>
-                      <div style={{color: 'black', fontSize: 20, fontFamily: 'Jost', fontWeight: 600, lineHeight: '28px'}}>Net Payble</div>
-                      <div style={{color: 'black', fontSize: 20, fontFamily: 'Jost', fontWeight: 600, lineHeight: '28px'}}>₹20,099</div>
-                    </div>
-                    {/* Info Note */}
-                    <div style={{width: '100%', display: 'flex', alignItems: 'flex-start', marginTop: 8, position: 'relative'}}>
-                      <div style={{width: 14, height: 14, marginRight: 8, marginTop: 2, position: 'relative', flexShrink: 0}}>
-                        <div style={{width: 11.67, height: 11.67, left: 1.17, top: 1.17, position: 'absolute', background: '#1F1F1F'}} />
-                      </div>
-                      <div style={{color: '#414141', fontSize: 12, fontFamily: 'Open Sans', fontWeight: 400, lineHeight: '16.8px', width: 477}}>
-                        In the event of a successful bid, the reserve amount of ₹20,000 will be refunded to your account within 7 working days.
-                      </div>
-                    </div>
+                  
+                  <div className="summary-content">
+                  {/* Row 1 */}
+                  <div className="summary-row">
+                      <div className="summary-label">
+                        <span className="label-text">Reserve Amount</span>
+                        <span className="label-description">Required for bidding</span>
                   </div>
-                </div>
-              </div>
-            )}
-            {step === 5 && !showNetBanking && !showUPI && !showCard && (
-              <div style={{width: '100%', minHeight: 800, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', background: 'white'}}>
-                <div style={{width: 494, height: 547, background: 'white', boxShadow: '5px 0px 134px rgba(0, 0, 0, 0.05)', borderRadius: 16, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 24, padding: 0}}>
-                  {/* Header */}
-                  <div style={{width: '100%', height: 67, position: 'relative'}}>
-                    <div style={{width: 378, height: 67, position: 'absolute', left: 0, top: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start'}}>
-                      <div style={{color: 'black', fontSize: 32, fontFamily: 'Bricolage Grotesque', fontWeight: 600, lineHeight: '44.8px'}}>Bidders Registration</div>
+                      <span className="summary-value">₹{Math.round(reserveAmount).toLocaleString()}</span>
                     </div>
-                    <div style={{width: 24, height: 24, position: 'absolute', left: 470, top: 11, overflow: 'hidden'}}>
-                      <div style={{width: 16, height: 16, left: 4, top: 4, position: 'absolute', background: '#1F1F1F'}} />
-                    </div>
+                    
+                  {/* Row 2 */}
+                  <div className="summary-row">
+                      <div className="summary-label">
+                        <span className="label-text">Platform Charges</span>
+                        <span className="label-description">Registration fee</span>
                   </div>
-                  {/* Preferred Methods */}
-                  <div style={{width: 494, flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                    <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 400, lineHeight: '22.4px'}}>Preferred Methods</div>
-                    <div style={{width: 494, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', justifyContent: 'flex-start', alignItems: 'center', gap: 16, display: 'inline-flex', cursor: 'pointer'}}
-                      onClick={() => setShowCard(true)}
-                    >
-                      <img style={{width: 44, height: 44}} src="https://placehold.co/44x44" alt="Debit/Credit Card" />
-                      <div style={{flex: '1 1 0', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'flex'}}>
-                        <div style={{flex: '1 1 0', color: '#111111', fontSize: 16, fontFamily: 'Open Sans', fontWeight: 400, lineHeight: '22.4px'}}>Debit Card/Credit Card</div>
-                      </div>
+                      <span className="summary-value">₹499</span>
                     </div>
+                    
+                  {/* Row 3 */}
+                    <div className="summary-row discount-row">
+                      <div className="summary-label">
+                        <span className="label-text">Discount</span>
+                        <span className="label-description">Special offer</span>
                   </div>
-                  {/* All Payment Methods */}
-                  <div style={{width: 494, flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                    <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 400, lineHeight: '22.4px'}}>All Payment methods</div>
-                    <div style={{width: 494, height: 129, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'inline-flex'}}>
-                      <div style={{flex: '1 1 0', justifyContent: 'space-between', alignItems: 'center', display: 'flex', width: '100%'}}>
-                        {/* Gpay */}
-                        <div data-property-1="Default" style={{width: 80, paddingTop: 10, paddingBottom: 10, background: 'white', borderRadius: 12, flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 17, display: 'inline-flex', cursor: 'pointer'}} onClick={() => setShowUPI(true)}>
-                          <div style={{width: 44, height: 44, position: 'relative', overflow: 'hidden'}}>
-                            <div style={{width: 22.39, height: 24.41, left: 20.69, top: 9.81, position: 'absolute', background: '#E64A19'}} />
-                            <div style={{width: 24.06, height: 29.39, left: 10.42, top: 10.60, position: 'absolute', background: '#FBC02D'}} />
-                            <div style={{width: 31.23, height: 27.26, left: 8.11, top: 4.02, position: 'absolute', background: '#43A047'}} />
-                            <div style={{width: 18.74, height: 29.51, left: 0.92, top: 9.52, position: 'absolute', background: '#1E88E5'}} />
-                          </div>
-                          <div style={{alignSelf: 'stretch', textAlign: 'center', color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 600, lineHeight: '22.4px'}}>Gpay</div>
-                        </div>
-                        {/* PhonePe */}
-                        <div data-property-1="Default" style={{width: 80, height: 103, position: 'relative', background: 'white', overflow: 'hidden', borderRadius: 12, cursor: 'pointer'}} onClick={() => setShowUPI(true)}>
-                          <div style={{width: 80, left: 0, top: 71, position: 'absolute', textAlign: 'center', color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 600, lineHeight: '22.4px'}}>PhonePe</div>
-                          <div style={{width: 42, height: 42, left: 19, top: 13, position: 'absolute', background: '#4527A0'}} />
-                          <div style={{width: 22, height: 32, left: 29, top: 18, position: 'absolute', background: 'white'}} />
-                        </div>
-                        {/* Paytm */}
-                        <div data-property-1="Default" style={{width: 80, height: 103, position: 'relative', background: 'white', overflow: 'hidden', borderRadius: 12, cursor: 'pointer'}} onClick={() => setShowUPI(true)}>
-                          <div style={{width: 80, left: 0, top: 71, position: 'absolute', textAlign: 'center', color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 600, lineHeight: '22.4px'}}>Paytm</div>
-                          <div style={{width: 44, height: 44, left: 18, top: 7, position: 'absolute', overflow: 'hidden'}}>
-                            <div style={{width: 23.83, height: 11.92, left: 0, top: 16.50, position: 'absolute', background: '#0D47A1'}} />
-                            <div style={{width: 19.21, height: 13.76, left: 24.78, top: 14.65, position: 'absolute', background: '#00ADEE'}} />
-                          </div>
-                        </div>
-                        {/* BHIM UPI */}
-                        <div data-property-1="Default" style={{width: 80, height: 103, position: 'relative', background: 'white', overflow: 'hidden', borderRadius: 12, cursor: 'pointer'}} onClick={() => setShowUPI(true)}>
-                          <div style={{width: 80, left: 0, top: 71, position: 'absolute', textAlign: 'center', color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 600, lineHeight: '22.4px'}}>BHIM UPI</div>
-                          <div style={{width: 44, height: 44, left: 18, top: 10, position: 'absolute', overflow: 'hidden'}}>
-                            <div style={{width: 20.17, height: 37.58, left: 16.50, top: 3.67, position: 'absolute', background: '#388E3C'}} />
-                            <div style={{width: 20.17, height: 37.58, left: 9.17, top: 2.75, position: 'absolute', background: '#F57C00'}} />
-                          </div>
-                        </div>
-                      </div>
+                      <span className="summary-value discount">-₹400</span>
                     </div>
-                  </div>
-                  {/* Net Banking (Preferred) */}
-                  <div style={{width: 494, flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                    <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 400, lineHeight: '22.4px'}}>Preferred Methods</div>
-                    <div style={{width: 494, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', justifyContent: 'flex-start', alignItems: 'center', gap: 16, display: 'inline-flex', cursor: 'pointer'}}
-                      onClick={() => setShowNetBanking(true)}
-                    >
-                      <img style={{width: 44, height: 44}} src="https://placehold.co/44x44" alt="Net Banking" />
-                      <div style={{flex: '1 1 0', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'flex'}}>
-                        <div style={{flex: '1 1 0', color: '#111111', fontSize: 16, fontFamily: 'Open Sans', fontWeight: 400, lineHeight: '22.4px'}}>Net Banking</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-            {/* Card Payment Step */}
-            {step === 5 && showCard && (
-              <div style={{width: '100%', height: '100%', position: 'relative', background: 'white', boxShadow: '5px 0px 134px rgba(0, 0, 0, 0.05)', overflow: 'hidden'}}>
-                <div style={{width: 494, height: 578, margin: '40px auto 0', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'center', gap: 24, background: 'white', borderRadius: 16, boxShadow: '5px 0px 134px rgba(0, 0, 0, 0.05)'}}>
-                  {/* Header */}
-                  <div style={{alignSelf: 'stretch', height: 67, position: 'relative'}}>
-                    <div style={{width: 378, height: 67, left: 0, top: 0, position: 'absolute', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                      <div style={{alignSelf: 'stretch', color: 'black', fontSize: 32, fontFamily: 'Bricolage Grotesque', fontWeight: '600', lineHeight: 44.80, wordWrap: 'break-word'}}>Bidders Registration</div>
-                    </div>
-                    <div style={{width: 24, height: 24, left: 470, top: 11, position: 'absolute', overflow: 'hidden'}}>
-                      <div style={{width: 16, height: 16, left: 4, top: 4, position: 'absolute', background: '#1F1F1F'}} />
-                    </div>
-                  </div>
-                  {/* Card Form */}
-                  <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-end', gap: 16, display: 'flex'}}>
-                    <div style={{alignSelf: 'stretch', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 16, display: 'inline-flex'}}>
-                      <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                        <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                          <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                            <div style={{color: '#344054', fontSize: 14, fontFamily: 'Inter', fontWeight: '500', lineHeight: 20, wordWrap: 'break-word'}}>Name on card</div>
-                            <input
-                              name="name"
-                              value={card.name}
-                              onChange={handleCardChange}
-                              placeholder="Name on card"
-                              style={{alignSelf: 'stretch', paddingLeft: 14, paddingRight: 14, paddingTop: 10, paddingBottom: 10, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Inter', color: '#101828', border: 'none'}}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{width: 112, height: 70, flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                        <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                          <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                            <div style={{color: '#344054', fontSize: 14, fontFamily: 'Inter', fontWeight: '500', lineHeight: 20, wordWrap: 'break-word'}}>Expiry</div>
-                            <div style={{alignSelf: 'stretch', paddingLeft: 14, paddingRight: 14, paddingTop: 10, paddingBottom: 10, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', justifyContent: 'flex-start', alignItems: 'center', gap: 8, display: 'inline-flex'}}>
-                              <input
-                                name="expiryMonth"
-                                value={card.expiryMonth}
-                                onChange={handleCardChange}
-                                placeholder="MM"
-                                style={{width: 30, border: 'none', outline: 'none', fontSize: 16, color: '#101828', background: 'transparent'}}
-                              />
-                              <span style={{color: '#D0D5DD', fontSize: 16, fontFamily: 'Inter', fontWeight: '400', lineHeight: 24, wordWrap: 'break-word'}}> / </span>
-                              <input
-                                name="expiryYear"
-                                value={card.expiryYear}
-                                onChange={handleCardChange}
-                                placeholder="YYYY"
-                                style={{width: 50, border: 'none', outline: 'none', fontSize: 16, color: '#101828', background: 'transparent'}}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div style={{alignSelf: 'stretch', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 16, display: 'inline-flex'}}>
-                      <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                        <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                          <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                            <div style={{color: '#344054', fontSize: 14, fontFamily: 'Inter', fontWeight: '500', lineHeight: 20, wordWrap: 'break-word'}}>Card number</div>
-                            <input
-                              name="number"
-                              value={card.number}
-                              onChange={handleCardChange}
-                              placeholder="1234 1234 1234 1234"
-                              style={{alignSelf: 'stretch', paddingTop: 10, paddingBottom: 10, paddingLeft: 10, paddingRight: 14, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Inter', color: '#101828', border: 'none'}}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{width: 112, height: 70, flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                        <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                          <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                            <div style={{color: '#344054', fontSize: 14, fontFamily: 'Inter', fontWeight: '500', lineHeight: 20, wordWrap: 'break-word'}}>CVV</div>
-                            <input
-                              name="cvv"
-                              value={card.cvv}
-                              onChange={handleCardChange}
-                              placeholder="•••"
-                              style={{alignSelf: 'stretch', paddingLeft: 14, paddingRight: 14, paddingTop: 10, paddingBottom: 10, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Inter', color: '#101828', border: 'none'}}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                    
+                    {/* Divider */}
+                    <div className="summary-divider"></div>
+                    
                   {/* Net Payable */}
-                  <div style={{alignSelf: 'stretch', height: 28, position: 'relative'}}>
-                    <div style={{left: 0, top: 0, position: 'absolute', color: 'black', fontSize: 20, fontFamily: 'Jost', fontWeight: '600', lineHeight: 28, wordWrap: 'break-word'}}>Net Payble</div>
-                    <div style={{left: 456, top: 0, position: 'absolute', color: 'black', fontSize: 20, fontFamily: 'Jost', fontWeight: '600', lineHeight: 28, wordWrap: 'break-word'}}>₹99</div>
+                  <div className="summary-total">
+                      <div className="summary-label">
+                        <span className="label-text">Net Payable</span>
+                        <span className="label-description">Total amount to pay</span>
                   </div>
-                  {/* Pay Now Button */}
-                  <div style={{width: 494, paddingLeft: 20, paddingRight: 20, paddingTop: 12, paddingBottom: 12, position: 'absolute', left: 0, bottom: 0, background: '#D7BB89', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, justifyContent: 'center', alignItems: 'center', gap: 8, display: 'inline-flex', cursor: 'pointer'}}>
-                    <div style={{color: 'black', fontSize: 16, fontFamily: 'Inter', fontWeight: 500, lineHeight: 24, wordWrap: 'break-word'}}>Pay now</div>
+                      <span className="total-value">₹{Math.round(reserveAmount + 499 - 400).toLocaleString()}</span>
+                    </div>
+                  </div>
+                  
+                  {/* Info Note */}
+                  <div className="summary-note">
+                    <div className="note-icon">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M8 0C3.582 0 0 3.582 0 8C0 12.418 3.582 16 8 16C12.418 16 16 12.418 16 8C16 3.582 12.418 0 8 0ZM8 14C4.686 14 2 11.314 2 8C2 4.686 4.686 2 8 2C11.314 2 14 4.686 14 8C14 11.314 11.314 14 8 14Z" fill="#D7BB89"/>
+                        <path d="M7 6H9V8H7V6ZM7 10H9V12H7V10Z" fill="#D7BB89"/>
+                    </svg>
+                    </div>
+                    <div className="note-content">
+                      <p>
+                        {reserveAmount > 0 ? (
+                          `In the event of a successful bid, the reserve amount of ₹${reserveAmount.toLocaleString()} will be refunded to your account within 7 working days.`
+                        ) : (
+                          'No reserve amount is set for this auction. You can bid without any reserve amount requirement.'
+                        )}
+                    </p>
+                  </div>
+                </div>
+              </div>
+                
+                {/* Pay Now Button - Outside the card */}
+                <div className="payment-action">
+                  <button 
+                    type="button" 
+                    className="pay-now-btn"
+                    onClick={handleRazorpayPayment}
+                    disabled={isProcessing}
+                  >
+                    <div className="btn-content">
+                      {isProcessing ? (
+                        <>
+                          <div className="loading-spinner"></div>
+                          <span>Processing Payment...</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM8 15L3 10L4.41 8.59L8 12.17L15.59 4.58L17 6L8 15Z" fill="currentColor"/>
+                      </svg>
+                          <span>Pay ₹{Math.round(reserveAmount + 499 - 400).toLocaleString()}</span>
+                        </>
+                      )}
+                    </div>
+                  </button>
+                  
+                  <div className="payment-security">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M8 1L14 4V8C14 12.418 11.314 16 8 16C4.686 16 2 12.418 2 8V4L8 1Z" fill="#D7BB89"/>
+                      <path d="M6 8L8 10L10 6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    <span>Secure payment powered by Razorpay</span>
+                      </div>
+                    </div>
+                      </div>
+            )}
+            
+            {step === 5 && (
+              <div className="verification-review">
+                <div className="verification-card">
+                  <div className="verification-header">
+                    <h3>Document Verification Review</h3>
+                    <p>Please wait while we review your submitted documents</p>
+                    </div>
+                    
+                  <div className="verification-content">
+                    <div className="loading-animation">
+                      <div className="verification-illustration">
+                        <svg width="200" height="200" viewBox="0 0 200 200" fill="none">
+                          {/* Background */}
+                          <rect width="200" height="200" fill="white"/>
+                          
+                          {/* Ground line */}
+                          <path d="M0 180 Q50 175 100 180 Q150 185 200 180" stroke="#E3F2FD" strokeWidth="3" fill="none"/>
+                          
+                          {/* Chair */}
+                          <rect x="60" y="120" width="40" height="30" fill="#26A69A" rx="5"/>
+                          <rect x="65" y="125" width="30" height="5" fill="#26A69A"/>
+                          <rect x="70" y="150" width="20" height="5" fill="#26A69A"/>
+                          
+                          {/* Desk */}
+                          <rect x="50" y="100" width="80" height="8" fill="#FFD54F" rx="2"/>
+                          <rect x="55" y="108" width="70" height="4" fill="#FFD54F"/>
+                          
+                          {/* Laptop */}
+                          <rect x="65" y="85" width="50" height="30" fill="#424242" rx="3"/>
+                          <rect x="67" y="87" width="46" height="26" fill="#212121" rx="1"/>
+                          <rect x="70" y="90" width="40" height="20" fill="#4CAF50"/>
+                          
+                          {/* Plant */}
+                          <rect x="20" y="110" width="15" height="15" fill="#FFD54F" rx="2"/>
+                          <ellipse cx="27" cy="105" rx="8" ry="12" fill="#4CAF50"/>
+                          <ellipse cx="32" cy="100" rx="6" ry="10" fill="#4CAF50"/>
+                          
+                          {/* Character Body */}
+                          <ellipse cx="100" cy="110" rx="25" ry="30" fill="#E91E63"/>
+                          
+                          {/* Character Head */}
+                          <circle cx="100" cy="75" r="12" fill="#F44336"/>
+                          <circle cx="98" cy="73" r="2" fill="white"/>
+                          <circle cx="102" cy="73" r="2" fill="white"/>
+                          <path d="M96 80 Q100 85 104 80" stroke="white" strokeWidth="1.5" fill="none"/>
+                          
+                          {/* Left Arm with Thought Bubble */}
+                          <ellipse cx="70" cy="95" rx="8" ry="12" fill="#E91E63"/>
+                          <ellipse cx="60" cy="85" rx="6" ry="8" fill="#E91E63"/>
+                          
+                          {/* Thought Bubble */}
+                          <circle cx="45" cy="70" r="8" fill="#E3F2FD"/>
+                          <circle cx="35" cy="60" r="4" fill="#E3F2FD"/>
+                          <circle cx="30" cy="55" r="2" fill="#E3F2FD"/>
+                          <path d="M45 70 Q50 75 55 70" stroke="#2196F3" strokeWidth="1" fill="none"/>
+                          
+                          {/* Right Arm with Magnifying Glass */}
+                          <ellipse cx="130" cy="95" rx="8" ry="12" fill="#E91E63"/>
+                          <ellipse cx="140" cy="85" rx="6" ry="8" fill="#E91E63"/>
+                          
+                          {/* Magnifying Glass */}
+                          <circle cx="155" cy="80" r="15" fill="none" stroke="#424242" strokeWidth="3"/>
+                          <rect x="165" y="90" width="3" height="15" fill="#424242"/>
+                          
+                          {/* Pie Chart in Magnifying Glass */}
+                          <circle cx="155" cy="80" r="10" fill="#FFD54F"/>
+                          <path d="M155 80 L165 80 A10 10 0 0 1 155 70 Z" fill="#FF9800"/>
+                        </svg>
+                      </div>
+                    </div>
+                    
+                    <div className="verification-message">
+                      <h4>Please wait a few hours</h4>
+                      <p>So we can review your details and verify your documents. You will receive a notification once the review is complete.</p>
+                  </div>
+                  
+                    <div className="verification-status">
+                      <div className="status-item">
+                        <div className="status-icon">
+                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM8 15L3 10L4.41 8.59L8 12.17L15.59 4.58L17 6L8 15Z" fill="#D7BB89"/>
+                          </svg>
+                </div>
+                        <span>Documents Submitted</span>
+              </div>
+                      
+                      <div className="status-item">
+                        <div className="status-icon pending">
+                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM10 18C5.59 18 2 14.41 2 10C2 5.59 5.59 2 10 2C14.41 2 18 5.59 18 10C18 14.41 14.41 18 10 18ZM10 6C8.9 6 8 6.9 8 8C8 9.1 8.9 10 10 10C11.1 10 12 9.1 12 8C12 6.9 11.1 6 10 6Z" fill="#D7BB89"/>
+                          </svg>
+                  </div>
+                        <span>Under Review</span>
+                  </div>
+                  
+                      <div className="status-item">
+                        <div className="status-icon">
+                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM8 15L3 10L4.41 8.59L8 12.17L15.59 4.58L17 6L8 15Z" fill="#e0e0e0"/>
+                          </svg>
+                  </div>
+                        <span>Verification Complete</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             )}
-            {/* UPI/QR Payment Step */}
-            {step === 5 && showUPI && (
-              <div style={{width: '100%', height: '100%', position: 'relative', background: 'white', boxShadow: '5px 0px 134px rgba(0, 0, 0, 0.05)', overflow: 'hidden'}}>
-                <div style={{width: 494, height: 578, margin: '40px auto 0', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'center', gap: 24, background: 'white', borderRadius: 16, boxShadow: '5px 0px 134px rgba(0, 0, 0, 0.05)'}}>
-                  {/* Header */}
-                  <div style={{alignSelf: 'stretch', height: 67, position: 'relative'}}>
-                    <div style={{width: 378, height: 67, left: 0, top: 0, position: 'absolute', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                      <div style={{alignSelf: 'stretch', color: 'black', fontSize: 32, fontFamily: 'Bricolage Grotesque', fontWeight: '600', lineHeight: 44.80, wordWrap: 'break-word'}}>Bidders Registration</div>
-                    </div>
-                    <div style={{width: 24, height: 24, left: 470, top: 11, position: 'absolute', overflow: 'hidden'}}>
-                      <div style={{width: 16, height: 16, left: 4, top: 4, position: 'absolute', background: '#1F1F1F'}} />
-                    </div>
-                  </div>
-                  {/* UPI ID input */}
-                  <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'flex'}}>
-                    <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                      <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: 22.40, wordWrap: 'break-word'}}>Your UPi number</div>
-                      <div style={{alignSelf: 'stretch', paddingLeft: 10, paddingRight: 10, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                        <input
-                          name="upiId"
-                          value={upiId}
-                          onChange={handleUpiChange}
-                          placeholder="Enter UPI ID here.."
-                          style={{flex: '1 1 0', paddingTop: 12, paddingBottom: 12, paddingRight: 16, border: 'none', outline: 'none', fontSize: 16, fontFamily: 'Inter', fontWeight: 500, color: '#667085', background: 'transparent'}}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{color: 'black', fontSize: 20, fontFamily: 'Jost', fontWeight: '600', lineHeight: 28, wordWrap: 'break-word'}}>OR</div>
-                  {/* QR code */}
-                  <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                    <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                      <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: '400', lineHeight: 22.40, wordWrap: 'break-word'}}>Scan QR to pay</div>
-                      <img style={{width: 317, height: 305}} src="https://placehold.co/317x305" alt="QR Code" />
-                    </div>
-                  </div>
-                  {/* Send Payment Request Button */}
-                  <div style={{width: 494, paddingLeft: 20, paddingRight: 20, paddingTop: 12, paddingBottom: 12, position: 'absolute', left: 0, bottom: 0, background: '#D7BB89', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, justifyContent: 'center', alignItems: 'center', gap: 8, display: 'inline-flex', cursor: 'pointer'}}>
-                    <div style={{color: 'black', fontSize: 16, fontFamily: 'Inter', fontWeight: 500, lineHeight: 24, wordWrap: 'break-word'}}>Send Payment request</div>
-                  </div>
-                </div>
+
+
+
+            {/* Continue Button */}
+            {step < 4 && (
+              <button
+                type={step >= 3 ? 'button' : 'submit'}
+                onClick={step >= 3 ? handleContinue : undefined}
+                className="continue-btn"
+                disabled={
+                  (step === 1 && (!form.firstName || !form.email || !form.mobile || !form.dob.day || !form.dob.month || !form.dob.year || !form.agree)) ||
+                  (step === 2 && (!form.address || !form.city || !form.state || !form.country || !form.postalCode)) ||
+                  (step === 3 && (!form.idProof || !form.addressProof || !form.selfieWithId))
+                }
+              >
+                Continue
+              </button>
+            )}
+            
+            {/* Success message */}
+            {showSuccess && (
+              <div className="success-message">
+                Registration Complete! Thank you for registering as a bidder.
               </div>
             )}
-            {/* Net Banking Form Step */}
-            {step === 5 && showNetBanking && (
-              <div style={{width: '100%', minHeight: 800, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', background: 'white'}}>
-                <div style={{width: 494, height: 547, background: 'white', boxShadow: '5px 0px 134px rgba(0, 0, 0, 0.05)', borderRadius: 16, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 24, padding: 0}}>
-                  {/* Header */}
-                  <div style={{width: '100%', height: 67, position: 'relative'}}>
-                    <div style={{width: 378, height: 67, position: 'absolute', left: 0, top: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start'}}>
-                      <div style={{color: 'black', fontSize: 32, fontFamily: 'Bricolage Grotesque', fontWeight: 600, lineHeight: '44.8px'}}>Bidders Registration</div>
-                    </div>
-                    <div style={{width: 24, height: 24, position: 'absolute', left: 470, top: 11, overflow: 'hidden'}}>
-                      <div style={{width: 16, height: 16, left: 4, top: 4, position: 'absolute', background: '#1F1F1F'}} />
-                    </div>
-                  </div>
-                  {/* Net Banking Form */}
-                  <div style={{width: 494, height: 456, background: 'white', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 24, display: 'flex'}}>
-                    {/* Account Number */}
-                    <div style={{alignSelf: 'stretch', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 32, display: 'inline-flex'}}>
-                      <div style={{flex: '1 1 0', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'inline-flex'}}>
-                        <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                          <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 400, lineHeight: '22.4px'}}>Bank Account Number</div>
-                          <input
-                            name="account"
-                            value={netBanking.account}
-                            onChange={handleNetBankingChange}
-                            placeholder="Enter Account no here.."
-                            style={{width: 494, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    {/* IFSC/SWIFT */}
-                    <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'flex'}}>
-                      <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                        <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 400, lineHeight: '22.4px'}}>IFSC Code / SWIFT Code</div>
-                        <input
-                          name="ifsc"
-                          value={netBanking.ifsc}
-                          onChange={handleNetBankingChange}
-                          placeholder="Enter IFSC Code / SWIFT Code no here.."
-                          style={{width: 494, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
-                        />
-                      </div>
-                    </div>
-                    {/* Branch Name */}
-                    <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', display: 'flex'}}>
-                      <div style={{alignSelf: 'stretch', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 6, display: 'flex'}}>
-                        <div style={{color: 'black', fontSize: 16, fontFamily: 'Jost', fontWeight: 400, lineHeight: '22.4px'}}>Branch Name</div>
-                        <input
-                          name="branch"
-                          value={netBanking.branch}
-                          onChange={handleNetBankingChange}
-                          placeholder="Enter branch name"
-                          style={{width: 494, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: 'white', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', borderRadius: 8, outline: '1px #D0D5DD solid', outlineOffset: '-1px', fontSize: 16, fontFamily: 'Open Sans', color: '#667085', border: 'none'}}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  {/* Pay Now Button */}
-                  <div style={{width: 494, paddingLeft: 20, paddingRight: 20, paddingTop: 12, paddingBottom: 12, position: 'absolute', left: 0, bottom: 0, background: '#D7BB89', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)', overflow: 'hidden', borderRadius: 8, justifyContent: 'center', alignItems: 'center', gap: 8, display: 'inline-flex', cursor: 'pointer'}}>
-                    <div style={{color: 'black', fontSize: 16, fontFamily: 'Inter', fontWeight: 500, lineHeight: 24, wordWrap: 'break-word'}}>Pay Now</div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+          </form>
         </div>
-        {/* Continue Button - always visible */}
-        {((!showNetBanking && !showUPI && !showCard) || step !== 5) && (
-          <button
-            type={step >= 3 ? 'button' : 'submit'}
-            onClick={step >= 3 ? handleContinue : undefined}
-            style={{width: 494, marginTop: 32, paddingLeft: 20, paddingRight: 20, paddingTop: 12, paddingBottom: 12, background: '#D7BB89', boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.08)', overflow: 'hidden', borderRadius: 8, justifyContent: 'center', alignItems: 'center', gap: 8, display: 'flex', color: 'black', fontSize: 16, fontFamily: 'Inter', fontWeight: 500, lineHeight: '24px', border: 'none', cursor: 'pointer', transition: 'box-shadow 0.2s, background 0.2s'}}
-            disabled={
-              (step === 1 && (!form.firstName || !form.email || !form.mobile || !form.dob.day || !form.dob.month || !form.dob.year || !form.agree)) ||
-              (step === 2 && (!form.address || !form.city || !form.state || !form.country || !form.postalCode)) ||
-              (step === 3 && (!form.idProof || !form.addressProof || !form.selfieWithId))
-            }
-            onMouseOver={e => e.currentTarget.style.background = '#e6c98c'}
-            onMouseOut={e => e.currentTarget.style.background = '#D7BB89'}
-            onFocus={e => e.currentTarget.style.boxShadow = '0 0 0 2px #D7BB89'}
-            onBlur={e => e.currentTarget.style.boxShadow = '0px 1px 2px rgba(16, 24, 40, 0.08)'}
-          >
-            Continue
-          </button>
-        )}
-        {/* Success message */}
-        {showSuccess && (
-          <div style={{marginTop: 24, color: '#2e7d32', background: '#e6f4ea', padding: 16, borderRadius: 8, fontWeight: 600, fontSize: 18, fontFamily: 'Jost', textAlign: 'center', width: 494, boxShadow: '0 2px 8px #e6f4ea'}}>Registration Complete! Thank you for registering as a bidder.</div>
-        )}
-      </form>
+      </div>
+
+      <style jsx>{`
+        /* Progress Text Above Steps */
+        .progress-text-above {
+          font-family: 'Inter', sans-serif;
+          font-size: 14px;
+          font-weight: 600;
+          color: #1a1a1a;
+          text-align: center;
+          margin-bottom: 24px;
+          padding: 16px;
+          background: white;
+          border-radius: 8px;
+          border: 1px solid #e0e0e0;
+        }
+        
+        /* Base Layout */
+        .registration-container {
+  margin-top: 80px; /* Fixed navbar height */
+          width: 100%;
+          min-height: 100vh;
+          background: white;
+          padding: 40px 0;
+        }
+        
+        .registration-layout {
+          display: flex;
+          max-width: 1200px;
+          margin: 0 auto;
+          gap: 40px;
+        }
+        
+        /* Left Sidebar - Steps */
+        .steps-sidebar {
+          width: 280px;
+          padding: 40px 20px;
+          background: #f9f9f9;
+          border-radius: 12px;
+          position: sticky;
+          top: 20px;
+          height: fit-content;
+        }
+        
+        .step-indicators {
+          display: flex;
+          flex-direction: column;
+          gap: 0;
+        }
+        
+        .step-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+        
+        .step-indicator {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 16px;
+          border-radius: 8px;
+          position: relative;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          width: 100%;
+        }
+        
+        .step-divider {
+          width: 2px;
+          height: 24px;
+          background: #e0e0e0;
+          margin: 8px 0;
+        }
+        
+        .step-indicator:hover {
+          background: rgba(215, 187, 137, 0.1);
+        }
+        
+        .step-indicator.active {
+          background: rgba(215, 187, 137, 0.1);
+        }
+        
+        .step-number {
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          background: #e0e0e0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 12px;
+          font-weight: 600;
+          color: #929292;
+        }
+        
+        .step-indicator.active .step-number {
+          background: #D7BB89;
+          color: white;
+        }
+        
+        .step-label {
+          font-size: 14px;
+          font-weight: 500;
+          color: #929292;
+        }
+        
+        .step-indicator.active .step-label {
+          color: #D7BB89;
+          font-weight: 600;
+        }
+        
+        .step-indicator.completed .step-number {
+          background: #22c55e;
+          color: white;
+        }
+        
+        .step-indicator.completed .step-label {
+          color: #22c55e;
+          font-weight: 600;
+        }
+        
+        .active-indicator {
+          position: absolute;
+          right: 16px;
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #D7BB89;
+        }
+        
+        /* Right Side - Form Content */
+        .form-content-side {
+          flex: 1;
+          padding: 20px 40px 40px 0;
+        }
+        
+        .form-header {
+          margin-bottom: 32px;
+        }
+        
+        .form-header h1 {
+          color: black;
+          font-size: 32px;
+          font-family: 'Bricolage Grotesque', sans-serif;
+          font-weight: 600;
+          line-height: 44.8px;
+          margin: 0;
+        }
+        
+        .progress-text {
+          color: #929292;
+          font-size: 16px;
+          font-family: 'Open Sans', sans-serif;
+          font-weight: 400;
+          line-height: 22.4px;
+          margin-top: 4px;
+        }
+        
+        /* Form Header */
+        .form-header {
+          text-align: center;
+          margin-bottom: 32px;
+        }
+        
+        .form-header h3 {
+          font-family: 'Playfair Display', serif;
+          font-size: 24px;
+          font-weight: 600;
+          color: #1a1a1a;
+          margin: 0 0 8px 0;
+        }
+        
+        .form-header p {
+          font-size: 14px;
+          color: #666;
+          font-weight: 400;
+          margin: 0;
+        }
+        
+        .form-content {
+          width: 100%;
+        }
+        
+        /* Form Groups */
+        .form-group {
+          margin-bottom: 24px;
+          width: 100%;
+        }
+        
+        .form-label {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-family: 'Inter', sans-serif;
+          font-size: 14px;
+          font-weight: 600;
+          color: #1a1a1a;
+          margin-bottom: 8px;
+        }
+        
+        .label-text {
+          font-weight: 600;
+        }
+        
+        .label-required {
+          color: #ef4444;
+          font-weight: 600;
+        }
+        
+        .label-optional {
+          color: #666;
+          font-weight: 400;
+          font-size: 12px;
+        }
+        
+        .form-input {
+          width: 100%;
+          padding: 16px;
+          background: white;
+          border-radius: 12px;
+          border: 2px solid #f0f0f0;
+          font-size: 16px;
+          font-family: 'Inter', sans-serif;
+          color: #1a1a1a;
+          transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+          outline: none;
+          border-color: #D7BB89;
+          box-shadow: 0 0 0 4px rgba(215, 187, 137, 0.1);
+        }
+        
+        .form-input.error {
+          border-color: #ef4444;
+          box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+        
+        .form-textarea {
+          resize: vertical;
+          min-height: 100px;
+          font-family: 'Inter', sans-serif;
+        }
+        
+        .dob-input {
+          text-align: center;
+          font-weight: 500;
+        }
+        
+        .error-message {
+          color: #c53030;
+          font-size: 13px;
+          margin-top: 4px;
+          display: block;
+        }
+        
+        /* Form Rows */
+        .form-row {
+          display: flex;
+          gap: 24px;
+          margin-bottom: 24px;
+        }
+        
+        .half-width {
+          flex: 1;
+        }
+        
+        .wide {
+          flex: 2;
+        }
+        
+        /* Personal Info Form */
+        .personal-info-form {
+          width: 100%;
+        }
+        
+        .dob-inputs {
+          display: flex;
+          gap: 20px;
+        }
+        
+        .dob-inputs input {
+          text-align: center;
+        }
+        
+        .gender-options {
+          display: flex;
+          gap: 32px;
+          margin-top: 8px;
+        }
+        
+        .gender-option {
+          display: flex;
+          align-items: center;
+          cursor: pointer;
+          padding: 12px 16px;
+          border: 2px solid #f0f0f0;
+          border-radius: 8px;
+          transition: all 0.3s ease;
+        }
+        
+        .gender-option:hover {
+          border-color: #D7BB89;
+          background: #fafafa;
+        }
+        
+        .gender-radio {
+          margin-right: 12px;
+          accent-color: #D7BB89;
+          transform: scale(1.2);
+        }
+        
+        .gender-label {
+          color: #1a1a1a;
+          font-size: 14px;
+          font-family: 'Inter', sans-serif;
+          font-weight: 500;
+        }
+        
+        .privacy-agreement {
+          display: flex;
+          align-items: flex-start;
+          gap: 16px;
+          margin-top: 32px;
+          padding: 20px;
+          background: #f8f9fa;
+          border-radius: 12px;
+          border: 1px solid #e9ecef;
+        }
+        
+        .checkbox-container {
+          position: relative;
+          display: inline-block;
+          width: 24px;
+          height: 24px;
+          flex-shrink: 0;
+          margin-top: 2px;
+        }
+        
+        .privacy-checkbox {
+          position: absolute;
+          opacity: 0;
+          cursor: pointer;
+          height: 0;
+          width: 0;
+        }
+        
+        .checkmark {
+          position: absolute;
+          top: 0;
+          left: 0;
+          height: 24px;
+          width: 24px;
+          background-color: white;
+          border: 2px solid #D0D5DD;
+          border-radius: 6px;
+          transition: all 0.3s ease;
+        }
+        
+        .privacy-checkbox:checked ~ .checkmark {
+          background-color: #D7BB89;
+          border-color: #D7BB89;
+        }
+        
+        .checkmark:after {
+          content: "";
+          position: absolute;
+          display: none;
+        }
+        
+        .privacy-checkbox:checked ~ .checkmark:after {
+          display: block;
+        }
+        
+        .checkmark:after {
+          left: 8px;
+          top: 4px;
+          width: 8px;
+          height: 12px;
+          border: solid white;
+          border-width: 0 2px 2px 0;
+          transform: rotate(45deg);
+        }
+        
+        .privacy-text {
+          color: #1a1a1a;
+          font-size: 14px;
+          font-family: 'Inter', sans-serif;
+          font-weight: 400;
+          line-height: 1.5;
+        }
+        
+        .privacy-link {
+          color: #4C4C4C;
+          text-decoration: underline;
+          cursor: pointer;
+        }
+        
+        /* File Upload */
+        .file-upload {
+          width: 100%;
+          padding: 20px;
+          background: white;
+          border-radius: 12px;
+          border: 2px dashed #D7BB89;
+          display: flex;
+          align-items: center;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          min-height: 80px;
+        }
+        
+        .file-upload:hover {
+          border-color: #e6c98c;
+          background: #fafafa;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 16px rgba(215, 187, 137, 0.2);
+        }
+        
+        .file-upload input {
+          display: none;
+        }
+        
+        .file-upload-content {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          width: 100%;
+        }
+        
+        .upload-icon {
+          color: #D7BB89;
+          flex-shrink: 0;
+        }
+        
+        .upload-text {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+        
+        .upload-title {
+          font-weight: 600;
+          color: #1a1a1a;
+          font-size: 16px;
+        }
+        
+        .upload-subtitle {
+          font-size: 12px;
+          color: #666;
+          font-weight: 400;
+        }
+        
+        .file-name {
+          font-weight: 600;
+          color: #D7BB89;
+          font-size: 14px;
+        }
+        
+        /* Payment Summary */
+        .payment-summary {
+          width: 100%;
+        }
+        
+        .summary-card {
+          width: 100%;
+          background: white;
+          border-radius: 16px;
+          padding: 24px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .summary-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          height: 28px;
+          margin-bottom: 16px;
+        }
+        
+        .summary-total {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          height: 54px;
+          border-top: 1px solid #414141;
+          padding-top: 13px;
+          margin-top: 16px;
+        }
+        
+        .summary-total span {
+          font-weight: 600;
+        }
+        
+        .summary-note {
+          display: flex;
+          align-items: flex-start;
+          margin-top: 16px;
+        }
+        
+        .summary-note p {
+          color: #414141;
+          font-size: 12px;
+          font-family: 'Open Sans', sans-serif;
+          font-weight: 400;
+          line-height: 16.8px;
+          margin-left: 8px;
+        }
+        
+        /* Payment Methods */
+        .payment-methods {
+          width: 100%;
+        }
+        
+        .payment-method-group {
+          margin-bottom: 24px;
+        }
+        
+        .payment-method-group label {
+          display: block;
+          color: black;
+          font-size: 16px;
+          font-weight: 400;
+          line-height: 22.4px;
+          margin-bottom: 6px;
+        }
+        
+        .payment-method-card {
+          width: 100%;
+          padding: 12px 16px;
+          background: white;
+          border-radius: 8px;
+          border: 1px solid #D0D5DD;
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+        
+        .payment-method-card:hover {
+          border-color: #D7BB89;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .payment-method-icon {
+          width: 44px;
+          height: 44px;
+        }
+        
+        .payment-method-name {
+          flex: 1;
+          color: #111111;
+          font-size: 16px;
+          font-family: 'Open Sans', sans-serif;
+          font-weight: 400;
+          line-height: 22.4px;
+        }
+        
+        .payment-method-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 16px;
+          padding: 12px;
+          background: white;
+          border-radius: 8px;
+          border: 1px solid #D0D5DD;
+        }
+        
+        .payment-method-option {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+          padding: 10px;
+          border-radius: 12px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+        
+        .payment-method-option:hover {
+          background: #f9f9f9;
+        }
+        
+        .payment-method-option span {
+          color: black;
+          font-size: 16px;
+          font-weight: 600;
+          line-height: 22.4px;
+        }
+        
+        /* UPI Icons */
+        .upi-icon {
+          width: 44px;
+          height: 44px;
+          position: relative;
+          border-radius: 50%;
+          overflow: hidden;
+        }
+        
+        .gpay-red {
+          width: 22.39px;
+          height: 24.41px;
+          position: absolute;
+          left: 20.69px;
+          top: 9.81px;
+          background: #E64A19;
+        }
+        
+        .gpay-yellow {
+          width: 24.06px;
+          height: 29.39px;
+          position: absolute;
+          left: 10.42px;
+          top: 10.60px;
+          background: #FBC02D;
+        }
+        
+        .gpay-green {
+          width: 31.23px;
+          height: 27.26px;
+          position: absolute;
+          left: 8.11px;
+          top: 4.02px;
+          background: #43A047;
+        }
+        
+        .gpay-blue {
+          width: 18.74px;
+          height: 29.51px;
+          position: absolute;
+          left: 0.92px;
+          top: 9.52px;
+          background: #1E88E5;
+        }
+        
+        .phonepe-bg {
+          width: 42px;
+          height: 42px;
+          position: absolute;
+          left: 1px;
+          top: 1px;
+          background: #4527A0;
+          border-radius: 50%;
+        }
+        
+        .phonepe-fg {
+          width: 22px;
+          height: 32px;
+          position: absolute;
+          left: 10px;
+          top: 6px;
+          background: white;
+        }
+        
+        .paytm-blue {
+          width: 23.83px;
+          height: 11.92px;
+          position: absolute;
+          left: 0;
+          top: 16.50px;
+          background: #0D47A1;
+        }
+        
+        .paytm-light-blue {
+          width: 19.21px;
+          height: 13.76px;
+          position: absolute;
+          left: 24.78px;
+          top: 14.65px;
+          background: #00ADEE;
+        }
+        
+        .bhim-orange {
+          width: 20.17px;
+          height: 37.58px;
+          position: absolute;
+          left: 9.17px;
+          top: 2.75px;
+          background: #F57C00;
+        }
+        
+        .bhim-green {
+          width: 20.17px;
+          height: 37.58px;
+          position: absolute;
+          left: 16.50px;
+          top: 3.67px;
+          background: #388E3C;
+        }
+        
+        /* Card Payment Form */
+        .card-payment-form {
+          width: 100%;
+        }
+        
+        .card-form-container {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+          position: relative;
+          padding-bottom: 60px;
+        }
+        
+        .card-form-fields {
+          width: 100%;
+        }
+        
+        .expiry-input {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 14px;
+          background: white;
+          border-radius: 8px;
+          border: 1px solid #D0D5DD;
+        }
+        
+        .expiry-input input {
+          border: none;
+          outline: none;
+          font-size: 16px;
+          color: #101828;
+          background: transparent;
+          width: 30px;
+        }
+        
+        .expiry-input input:last-child {
+          width: 50px;
+        }
+        
+        .expiry-input span {
+          color: #D0D5DD;
+          font-size: 16px;
+        }
+        
+        .payment-total {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          color: black;
+          font-size: 20px;
+          font-weight: 600;
+          line-height: 28px;
+          margin-top: 16px;
+        }
+        
+        /* UPI Payment Form */
+        .upi-payment-form {
+          width: 100%;
+        }
+        
+        .upi-form-container {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+          position: relative;
+          padding-bottom: 60px;
+        }
+        
+        .divider {
+          color: black;
+          font-size: 20px;
+          font-weight: 600;
+          line-height: 28px;
+          text-align: center;
+          position: relative;
+          margin: 16px 0;
+        }
+        
+        .divider:before,
+        .divider:after {
+          content: "";
+          flex: 1;
+          border-bottom: 1px solid #D0D5DD;
+          margin: auto;
+        }
+        
+        .divider:before {
+          margin-right: 16px;
+        }
+        
+        .divider:after {
+          margin-left: 16px;
+        }
+        
+        .qr-container {
+          width: 100%;
+          text-align: center;
+        }
+        
+        .qr-code {
+          margin-top: 16px;
+        }
+        
+        .qr-placeholder {
+          width: 317px;
+          height: 305px;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          background: #f9f9f9;
+          border-radius: 8px;
+        }
+        
+        .qr-placeholder p {
+          margin-top: 16px;
+          color: #667085;
+          font-size: 14px;
+        }
+        
+        /* Net Banking Form */
+        .netbanking-payment-form {
+          width: 100%;
+        }
+        
+        .netbanking-form-container {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+          position: relative;
+          padding-bottom: 60px;
+        }
+        
+        /* Buttons */
+        .continue-btn {
+          width: 100%;
+          padding: 12px 20px;
+          background: #D7BB89;
+          border: none;
+          border-radius: 8px;
+          color: black;
+          font-size: 16px;
+          font-family: 'Inter', sans-serif;
+          font-weight: 500;
+          line-height: 24px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          margin-top: 32px;
+        }
+        
+        .continue-btn:hover {
+          background: #e6c98c;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .continue-btn:disabled {
+          background: #D0D5DD;
+          cursor: not-allowed;
+          opacity: 0.7;
+        }
+        
+        .continue-btn:focus {
+          outline: none;
+          box-shadow: 0 0 0 2px rgba(215, 187, 137, 0.5);
+        }
+        
+        /* Payment Summary Styles */
+        .payment-summary {
+          width: 100%;
+        }
+        
+        .summary-card {
+          background: white;
+          border-radius: 20px;
+          padding: 32px;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+          border: 1px solid #f0f0f0;
+          margin-bottom: 24px;
+        }
+        
+        .summary-header {
+          text-align: center;
+          margin-bottom: 32px;
+        }
+        
+        .summary-header h3 {
+          font-family: 'Playfair Display', serif;
+          font-size: 24px;
+          font-weight: 600;
+          color: #1a1a1a;
+          margin: 0 0 8px 0;
+        }
+        
+        .summary-subtitle {
+          font-size: 14px;
+          color: #666;
+          font-weight: 400;
+        }
+        
+        .summary-content {
+          margin-bottom: 24px;
+        }
+        
+        .summary-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 16px 0;
+          border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .summary-row:last-child {
+          border-bottom: none;
+        }
+        
+        .summary-label {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+        
+        .label-text {
+          font-weight: 500;
+          color: #1a1a1a;
+          font-size: 16px;
+        }
+        
+        .label-description {
+          font-size: 12px;
+          color: #666;
+          font-weight: 400;
+        }
+        
+        .summary-value {
+          font-weight: 600;
+          color: #1a1a1a;
+          font-size: 16px;
+        }
+        
+        .discount-row .summary-value {
+          color: #22c55e;
+        }
+        
+        .summary-divider {
+          height: 1px;
+          background: linear-gradient(90deg, transparent, #D7BB89, transparent);
+          margin: 20px 0;
+        }
+        
+        .summary-total {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 20px 0;
+          border-top: 2px solid #D7BB89;
+          margin-top: 20px;
+        }
+        
+        .total-value {
+          font-weight: 700;
+          color: #1a1a1a;
+          font-size: 20px;
+        }
+        
+        .summary-note {
+          display: flex;
+          align-items: flex-start;
+          gap: 16px;
+          margin-top: 24px;
+          padding: 20px;
+          background: linear-gradient(135deg, #f8f9fa 0%, #f0f0f0 100%);
+          border-radius: 12px;
+          border-left: 4px solid #D7BB89;
+        }
+        
+        .note-icon {
+          flex-shrink: 0;
+          margin-top: 2px;
+        }
+        
+        .note-content p {
+          margin: 0;
+          font-size: 14px;
+          color: #666;
+          line-height: 1.6;
+        }
+        
+        /* Payment Action */
+        .payment-action {
+          width: 100%;
+        }
+        
+        .pay-now-btn {
+          width: 100%;
+          padding: 18px 24px;
+          background: linear-gradient(135deg, #D7BB89 0%, #e6c98c 100%);
+          border: none;
+          border-radius: 12px;
+          color: #1a1a1a;
+          font-size: 18px;
+          font-family: 'Inter', sans-serif;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 16px rgba(215, 187, 137, 0.3);
+          position: relative;
+          overflow: hidden;
+        }
+        
+        .pay-now-btn:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 24px rgba(215, 187, 137, 0.4);
+          background: linear-gradient(135deg, #e6c98c 0%, #f0d4a0 100%);
+        }
+        
+        .pay-now-btn:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+          transform: none;
+        }
+        
+        .btn-content {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+        }
+        
+        .loading-spinner {
+          width: 20px;
+          height: 20px;
+          border: 2px solid transparent;
+          border-top: 2px solid #1a1a1a;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+        
+        .payment-security {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          margin-top: 16px;
+          padding: 12px;
+          background: #f8f9fa;
+          border-radius: 8px;
+          font-size: 12px;
+          color: #666;
+        }
+        
+        /* Verification Review */
+        .verification-review {
+          width: 100%;
+        }
+        
+        .verification-card {
+          background: white;
+          border-radius: 20px;
+          padding: 40px;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+          border: 1px solid #f0f0f0;
+          text-align: center;
+        }
+        
+        .verification-header {
+          margin-bottom: 40px;
+        }
+        
+        .verification-header h3 {
+          font-family: 'Playfair Display', serif;
+          font-size: 28px;
+          font-weight: 600;
+          color: #1a1a1a;
+          margin: 0 0 12px 0;
+        }
+        
+        .verification-header p {
+          font-size: 16px;
+          color: #666;
+          font-weight: 400;
+          margin: 0;
+        }
+        
+        .verification-content {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 32px;
+        }
+        
+        .loading-animation {
+          margin-bottom: 20px;
+        }
+        
+        .verification-illustration {
+          width: 200px;
+          height: 200px;
+          margin: 0 auto;
+          animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-10px); }
+        }
+        
+        .verification-message {
+          max-width: 500px;
+        }
+        
+        .verification-message h4 {
+          font-family: 'Inter', sans-serif;
+          font-size: 20px;
+          font-weight: 600;
+          color: #1a1a1a;
+          margin: 0 0 12px 0;
+        }
+        
+        .verification-message p {
+          font-size: 16px;
+          color: #666;
+          line-height: 1.6;
+          margin: 0;
+        }
+        
+        .verification-status {
+          display: flex;
+          justify-content: center;
+          gap: 40px;
+          margin-top: 20px;
+        }
+        
+        .status-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 12px;
+        }
+        
+        .status-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: #f8f9fa;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 2px solid #D7BB89;
+        }
+        
+        .status-icon.pending {
+          background: #D7BB89;
+          animation: pulse 2s infinite;
+        }
+        
+        .status-item span {
+          font-size: 14px;
+          font-weight: 500;
+          color: #1a1a1a;
+        }
+        
+        @keyframes pulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.05); }
+          100% { transform: scale(1); }
+        }
+        
+        /* Success Message */
+        .success-message {
+          margin-top: 24px;
+          color: #2e7d32;
+          background: #e6f4ea;
+          padding: 16px;
+          border-radius: 8px;
+          font-weight: 600;
+          font-size: 18px;
+          text-align: center;
+          width: 100%;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+          animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 992px) {
+          .registration-layout {
+            flex-direction: column;
+            padding: 0 20px;
+          }
+          
+          .steps-sidebar {
+            width: 100%;
+            position: static;
+            padding: 20px;
+          }
+          
+          .step-indicators {
+            flex-direction: row;
+            flex-wrap: wrap;
+          }
+          
+          .step-indicator {
+            flex: 1;
+            min-width: 120px;
+          }
+          
+          .form-content-side {
+            padding: 20px 0 40px;
+          }
+        }
+        
+        @media (max-width: 576px) {
+          .step-indicator {
+            min-width: 100%;
+          }
+        }
+      `}</style>
     </div>
   );
 };
 
-export default BidderRegistration; 
+export default BidderRegistration;
