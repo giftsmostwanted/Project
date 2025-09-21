@@ -9,7 +9,7 @@ import { auctionAPI } from '../../../services/api';
 
 const LandingPage = ({ onScrollDown }) => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [hero, setHero] = useState({
     title1: '',
@@ -25,8 +25,6 @@ const LandingPage = ({ onScrollDown }) => {
 
   useEffect(() => {
     async function fetchHero() {
-      setLoading(true);
-      setError(null);
       try {
         const data = await landingHeroSectionAPI.get();
         setHero({
@@ -37,8 +35,6 @@ const LandingPage = ({ onScrollDown }) => {
         });
       } catch (err) {
         setError('Failed to load hero section');
-      } finally {
-        setLoading(false);
       }
     }
     fetchHero();
@@ -70,8 +66,13 @@ const LandingPage = ({ onScrollDown }) => {
         setAuctionCycleIndex(0);
       }
     }
-    fetchLandingAuctions();
-    const interval = setInterval(fetchLandingAuctions, 30000); // Poll every 30s for updates
+    // Use requestIdleCallback for better performance
+    if (window.requestIdleCallback) {
+      requestIdleCallback(fetchLandingAuctions);
+    } else {
+      setTimeout(fetchLandingAuctions, 100);
+    }
+    const interval = setInterval(fetchLandingAuctions, 60000); // Reduced polling to 60s
     return () => clearInterval(interval);
   }, []);
 
@@ -122,7 +123,7 @@ const LandingPage = ({ onScrollDown }) => {
     return () => clearInterval(timerInterval);
   }, [auctionCycleIndex, auctionCycleActive, auctionCycleImages]);
 
-  if (loading) return <div className="landing-container-1"><Navbar /><div>Loading...</div></div>;
+  // Remove blocking loading state
   if (error) return <div className="landing-container-1"><Navbar /><div style={{color:'red'}}>{error}</div></div>;
 
   return (
@@ -132,32 +133,41 @@ const LandingPage = ({ onScrollDown }) => {
         <Navbar />
       </div>
 
-      {/* Background image */}
-      <div className="bg-image" style={{ backgroundImage: hero.background_images[0] ? `url(${hero.background_images[0]})` : undefined }}></div>
+      {/* Background image with lazy loading */}
+      <div className="bg-image" style={{ 
+        backgroundImage: hero.background_images[0] ? `url(${hero.background_images[0]})` : undefined,
+        willChange: 'auto',
+        transform: 'translateZ(0)'
+      }}></div>
 
       {/* Carousel images (right side vertical) */}
       <div className="image-container">
-        {hero.carousel_images && hero.carousel_images.length > 0 && hero.carousel_images.map((img, idx) => {
-          // Use layout from imageData for first 6 images, repeat or stack for the rest
-          const layout = imageData[idx % imageData.length];
-          return (
-            <img
-              key={idx}
-              src={img}
-              style={{
-                width: layout.width,
-                height: layout.height,
-                left: layout.left,
-                top: layout.top + Math.floor(idx / imageData.length) * 900, // stack next set below
-                position: 'absolute',
-                background: '#D9D9D9',
-                objectFit: 'cover',
-                borderRadius: 8
-              }}
-              alt={`carousel-${idx}`}
-            />
-          );
-        })}
+        <div className="images-wrapper">
+          {hero.carousel_images && hero.carousel_images.length > 0 && hero.carousel_images.map((img, idx) => {
+            // Use layout from imageData for first 6 images, repeat or stack for the rest
+            const layout = imageData[idx % imageData.length];
+            return (
+              <img
+                key={idx}
+                src={img}
+                loading="lazy"
+                style={{
+                  width: layout.width,
+                  height: layout.height,
+                  left: layout.left,
+                  top: layout.top + Math.floor(idx / imageData.length) * 900, // stack next set below
+                  position: 'absolute',
+                  background: '#D9D9D9',
+                  objectFit: 'cover',
+                  borderRadius: 8,
+                  willChange: 'auto',
+                  transform: 'translateZ(0)'
+                }}
+                alt={`carousel-${idx}`}
+              />
+            );
+          })}
+        </div>
       </div>
 
       {/* Blur overlays */}
@@ -182,6 +192,11 @@ const LandingPage = ({ onScrollDown }) => {
             src={auctionCycleActive && auctionCycleImages.length > 0 ? auctionCycleImages[auctionCycleIndex] : auctionImageSrc}
             alt="auction"
             className="auction-img"
+            loading="lazy"
+            style={{
+              willChange: 'auto',
+              transform: 'translateZ(0)'
+            }}
           />
         </div>
 

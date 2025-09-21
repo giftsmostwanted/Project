@@ -81,9 +81,9 @@ const BestsellingsEdit = () => {
 
   return (
     <div className="bestsellings-edit-container">
-      <div className="section-card">
-        <h2 className="section-title">Bestsellings</h2>
-        <div className="section-content">
+      <div className="bestsellings-edit-section-card">
+        <h2 className="bestsellings-edit-section-title">Bestsellings</h2>
+        <div className="bestsellings-edit-section-content">
           {/* Filters */}
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
             <FilterDropdown label="Category" options={categories} value={filter.category} onChange={e => setFilter(f => ({ ...f, category: e.target.value }))} />
@@ -94,16 +94,16 @@ const BestsellingsEdit = () => {
             <button onClick={() => setFilter({ category: 'All', variant: 'All', plating: 'All', stones: 'All', audience: 'All' })} style={{ marginLeft: 8, padding: '4px 14px', borderRadius: 6, border: '1px solid #d7bb89', background: '#fff8eb', color: '#a67c00', fontWeight: 500, cursor: 'pointer' }}>Clear</button>
           </div>
           {loading ? (
-            <div className="spinner"></div>
+            <div className="bestsellings-edit-spinner"></div>
           ) : error ? (
             <div style={{ color: 'red' }}>{error}</div>
           ) : (
             <>
-              {snackbar && <div className="snackbar">{snackbar}</div>}
-              <div className="products-grid">
+              {snackbar && <div className="bestsellings-edit-snackbar">{snackbar}</div>}
+              <div className="bestsellings-edit-products-grid">
                 {bestSellingProducts.length > 0 && (
                   <>
-                    <div className="products-grid-title">Best Selling Products</div>
+                    <div className="bestsellings-edit-products-grid-title">Best Selling Products</div>
                     {bestSellingProducts.map(product => (
                       <ProductCard
                         key={product.id}
@@ -116,7 +116,7 @@ const BestsellingsEdit = () => {
                 )}
                 {otherProducts.length > 0 && (
                   <>
-                    <div className="products-grid-title">Other Products</div>
+                    <div className="bestsellings-edit-products-grid-title">Other Products</div>
                     {otherProducts.map(product => (
                       <ProductCard
                         key={product.id}
@@ -140,22 +140,22 @@ const BestsellingsEdit = () => {
 function ProductCard({ product, isBestSelling, onToggle }) {
   const img = Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : 'https://placehold.co/120x120?text=No+Image';
   return (
-    <div className={`product-card${isBestSelling ? ' best-selling' : ''}`}> 
-      <img src={img} alt={product.title} className="product-card-img" />
-      <div className="product-card-info">
-        <div className="product-card-title">{product.title}</div>
-        <div className="product-card-sku">SKU: {product.sku}</div>
-        <div className="product-card-price">₹{product.price?.toLocaleString()}</div>
+    <div className={`bestsellings-edit-product-card${isBestSelling ? ' best-selling' : ''}`}> 
+      <img src={img} alt={product.title} className="bestsellings-edit-product-card-img" />
+      <div className="bestsellings-edit-product-card-info">
+        <div className="bestsellings-edit-product-card-title">{product.title}</div>
+        <div className="bestsellings-edit-product-card-sku">SKU: {product.sku}</div>
+        <div className="bestsellings-edit-product-card-price">₹{product.price?.toLocaleString()}</div>
       </div>
-      <label className="switch">
+      <label className="bestsellings-edit-switch">
         <input
           type="checkbox"
           checked={isBestSelling}
           onChange={() => onToggle(product.id, isBestSelling)}
         />
-        <span className="slider round"></span>
+        <span className="bestsellings-edit-slider round"></span>
       </label>
-      <div className="toggle-label">{isBestSelling ? 'Best Selling' : 'Mark as Best Selling'}</div>
+      <div className="bestsellings-edit-toggle-label">{isBestSelling ? 'Best Selling' : 'Mark as Best Selling'}</div>
     </div>
   );
 }

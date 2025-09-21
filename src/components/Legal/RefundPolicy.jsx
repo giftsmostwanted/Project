@@ -1,11 +1,9 @@
 import React from 'react';
 import './LegalPages.css';
-import LegalNav from './LegalNav';
 
 const RefundPolicy = () => {
   return (
-    <div className="legal-container">
-      <LegalNav />
+    <div className="legal-content">
       <div className="legal-title">Refund Policy</div>
 
       <div className="legal-content">

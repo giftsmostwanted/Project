@@ -1,19 +1,88 @@
-.nav-tabs {
+/* Legal Navigation Container */
+.legal-nav-container {
   width: 100%;
   max-width: 1200px;
   margin: 60px auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding: 0 20px;
   position: relative;
   z-index: 10;
 }
 
-.nav-tab {
+/* Legal Mobile Menu Toggle Button */
+.legal-mobile-menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+  margin: 0 auto 20px;
+  position: relative;
+  z-index: 1001;
+}
+
+/* Legal Hamburger Menu Styles */
+.legal-hamburger {
+  width: 30px;
+  height: 20px;
+  position: relative;
+  transform: rotate(0deg);
+  transition: 0.3s ease-in-out;
+}
+
+.legal-hamburger span {
+  display: block;
+  position: absolute;
+  height: 3px;
+  width: 100%;
+  background: #D7BB89;
+  border-radius: 2px;
+  opacity: 1;
+  left: 0;
+  transform: rotate(0deg);
+  transition: 0.3s ease-in-out;
+}
+
+.legal-hamburger span:nth-child(1) {
+  top: 0px;
+}
+
+.legal-hamburger span:nth-child(2) {
+  top: 8px;
+}
+
+.legal-hamburger span:nth-child(3) {
+  top: 16px;
+}
+
+.legal-hamburger-open span:nth-child(1) {
+  top: 8px;
+  transform: rotate(135deg);
+}
+
+.legal-hamburger-open span:nth-child(2) {
+  opacity: 0;
+  left: -60px;
+}
+
+.legal-hamburger-open span:nth-child(3) {
+  top: 8px;
+  transform: rotate(-135deg);
+}
+
+/* Legal Navigation Tabs */
+.legal-nav-tabs {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(215, 187, 137, 0.2);
+  padding: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.legal-nav-tab {
   padding: 8px 15px;
   border-radius: 12px;
   display: flex;
@@ -26,21 +95,31 @@
   min-width: fit-content;
 }
 
-.nav-tab:hover {
+.legal-nav-tab:hover {
   transform: translateY(-2px);
 }
 
-.nav-tab-default {
+.legal-nav-tab:focus {
+  outline: none;
+  border: none;
+}
+
+.legal-mobile-menu-toggle:focus {
+  outline: none;
+  border: none;
+}
+
+.legal-nav-tab-default {
   background: #111111;
 }
 
-.nav-tab-active {
+.legal-nav-tab-active {
   background: white;
   outline: 1px #DBBA80 solid;
   outline-offset: -1px;
 }
 
-.nav-tab-text {
+.legal-nav-tab-text {
   text-align: center;
   font-size: 16px;
   font-family: 'Jost', sans-serif;
@@ -50,12 +129,108 @@
   white-space: nowrap;
 }
 
-.nav-tab-text-default {
+.legal-nav-tab-text-default {
   color: #E7E7E7;
 }
 
-.nav-tab-text-active {
+.legal-nav-tab-text-active {
   color: #111111;
+}
+
+/* Legal Mobile Overlay */
+.legal-mobile-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  display: none;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+  .legal-nav-container {
+    margin: 20px auto;
+  }
+
+  .legal-mobile-menu-toggle {
+    display: block;
+    position: relative;
+    top: auto;
+    left: auto;
+    z-index: 1001;
+    margin: 0 auto 20px;
+  }
+
+  .legal-nav-tabs {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: 280px;
+    height: 100vh;
+    background: rgba(17, 17, 17, 0.95);
+    backdrop-filter: blur(10px);
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0;
+    padding: 120px 20px 20px;
+    transition: left 0.3s ease-in-out;
+    z-index: 1000;
+    border-right: 1px solid #D7BB89;
+  }
+
+  .legal-nav-tabs-mobile-open {
+    left: 0;
+  }
+
+  .legal-mobile-menu-overlay {
+    display: block;
+  }
+
+  .legal-nav-tab {
+    width: 100%;
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    justify-content: flex-start;
+  }
+
+  .legal-nav-tab-text {
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .legal-nav-tab-default {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(215, 187, 137, 0.2);
+  }
+
+  .legal-nav-tab-active {
+    background: #D7BB89;
+    border: 1px solid #D7BB89;
+  }
+
+  .legal-nav-tab-text-default {
+    color: #E7E7E7;
+  }
+
+  .legal-nav-tab-text-active {
+    color: #111111;
+  }
+}
+
+@media (max-width: 480px) {
+  .legal-nav-tabs {
+    width: 100vw;
+    left: -100vw;
+  }
+
+  .legal-nav-tabs-mobile-open {
+    left: 0;
+  }
 }
 
 /* Add margin to the content below the nav */

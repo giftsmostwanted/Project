@@ -1,0 +1,438 @@
+/* Delivery Status Styles */
+.delivery-status-container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Status Header */
+.delivery-status-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-bottom: 1px solid #dee2e6;
+}
+
+.status-icon-large {
+  font-size: 48px;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.status-info h3 {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.status-info p {
+  margin: 0 0 12px 0;
+  color: #666;
+  font-size: 16px;
+}
+
+.estimated-delivery {
+  font-size: 14px;
+  color: #666;
+}
+
+.estimated-delivery strong {
+  color: #D7BB89;
+  font-weight: 600;
+}
+
+/* Progress Steps */
+.delivery-progress-steps {
+  padding: 32px 24px;
+  background: white;
+}
+
+.progress-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+.progress-step:last-child {
+  margin-bottom: 0;
+}
+
+.step-connector {
+  position: relative;
+  width: 2px;
+  min-height: 60px;
+  margin-left: 23px;
+}
+
+.connector-line {
+  position: absolute;
+  top: -32px;
+  left: 0;
+  width: 2px;
+  height: 60px;
+  background: #e0e0e0;
+  transition: background-color 0.3s ease;
+}
+
+.connector-line.active {
+  background: #D7BB89;
+}
+
+.step-marker {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e0e0e0;
+  position: relative;
+  z-index: 2;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.progress-step.current .step-marker {
+  animation: pulse 2s infinite;
+  box-shadow: 0 0 0 4px rgba(215, 187, 137, 0.2);
+}
+
+.step-icon {
+  font-size: 20px;
+}
+
+.step-content {
+  flex: 1;
+  padding-top: 8px;
+}
+
+.step-content h4 {
+  margin: 0 0 4px 0;
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.step-content p {
+  margin: 0 0 8px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.step-timestamp {
+  font-size: 12px;
+  color: #999;
+}
+
+.progress-step.completed .step-content h4 {
+  color: #4caf50;
+}
+
+.progress-step.current .step-content h4 {
+  color: #D7BB89;
+  font-weight: 700;
+}
+
+/* Expandable Sections */
+.delivery-sections {
+  border-top: 1px solid #eee;
+}
+
+.delivery-section {
+  border-bottom: 1px solid #eee;
+}
+
+.delivery-section:last-child {
+  border-bottom: none;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.section-header:hover {
+  background: #f8f9fa;
+}
+
+.section-header h4 {
+  margin: 0;
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expand-icon {
+  font-size: 12px;
+  color: #666;
+  transition: transform 0.2s ease;
+}
+
+.expand-icon.expanded {
+  transform: rotate(180deg);
+}
+
+.section-content {
+  padding: 0 24px 20px 24px;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 500px;
+  }
+}
+
+/* Detail Rows */
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+}
+
+.detail-value {
+  color: #666;
+  font-size: 14px;
+  text-align: right;
+}
+
+/* Address Block */
+.address-block {
+  background: #f8f9fa;
+  padding: 16px;
+  border-radius: 8px;
+  border-left: 4px solid #D7BB89;
+}
+
+.address-block p {
+  margin: 0 0 8px 0;
+  color: #333;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.address-block p:last-child {
+  margin-bottom: 0;
+}
+
+/* Instructions List */
+.instructions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.instruction-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #333;
+}
+
+.instruction-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* Support Options */
+.support-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.support-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.support-btn:hover {
+  border-color: #D7BB89;
+  box-shadow: 0 2px 8px rgba(215, 187, 137, 0.1);
+}
+
+.support-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.support-btn div {
+  flex: 1;
+}
+
+.support-btn strong {
+  display: block;
+  color: #333;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.support-btn p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+/* Action Buttons */
+.delivery-actions {
+  display: flex;
+  gap: 12px;
+  padding: 24px;
+  background: #f8f9fa;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  min-width: 140px;
+  justify-content: center;
+}
+
+.action-btn.primary {
+  background: #D7BB89;
+  color: white;
+}
+
+.action-btn.primary:hover {
+  background: #C5A572;
+  transform: translateY(-1px);
+}
+
+.action-btn.secondary {
+  background: white;
+  color: #D7BB89;
+  border: 1px solid #D7BB89;
+}
+
+.action-btn.secondary:hover {
+  background: #D7BB89;
+  color: white;
+  transform: translateY(-1px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .delivery-status-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+  
+  .status-icon-large {
+    width: 60px;
+    height: 60px;
+    font-size: 32px;
+  }
+  
+  .status-info h3 {
+    font-size: 20px;
+  }
+  
+  .delivery-progress-steps {
+    padding: 24px 16px;
+  }
+  
+  .step-marker {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .step-icon {
+    font-size: 16px;
+  }
+  
+  .section-header,
+  .section-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  
+  .delivery-actions {
+    flex-direction: column;
+    padding: 20px 16px;
+  }
+  
+  .action-btn {
+    width: 100%;
+  }
+  
+  .detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .detail-value {
+    text-align: left;
+  }
+  
+  .support-options {
+    gap: 8px;
+  }
+  
+  .support-btn {
+    padding: 12px;
+  }
+  
+  .support-icon {
+    font-size: 20px;
+  }
+}

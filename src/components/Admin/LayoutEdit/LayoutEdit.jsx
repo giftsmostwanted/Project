@@ -199,16 +199,16 @@ const LayoutEdit = () => {
         return (
           <>
             {/* Hero Section */}
-            <div className="section-card">
-              <h2 className="section-title">Hero Section 1</h2>
-              <div className="section-content">
+            <div className="layout-edit-section-card">
+              <h2 className="layout-edit-section-title">Hero Section 1</h2>
+              <div className="layout-edit-section-content">
                 {/* Title 1 */}
-                <div className="input-group">
-                  <div className="input-header">
+                <div className="layout-edit-input-group">
+                  <div className="layout-edit-input-header">
                     <span>Title 1</span>
-                    <span className="char-count">{title1.length}/250</span>
+                    <span className="layout-edit-char-count">{title1.length}/250</span>
                   </div>
-                  <div className="input-field">
+                  <div className="layout-edit-input-field">
                     <input
                       type="text"
                       value={title1}
@@ -218,12 +218,12 @@ const LayoutEdit = () => {
                   </div>
                 </div>
                 {/* Title 2 */}
-                <div className="input-group">
-                  <div className="input-header">
+                <div className="layout-edit-input-group">
+                  <div className="layout-edit-input-header">
                     <span>Title 2</span>
-                    <span className="char-count">{title2.length}/250</span>
+                    <span className="layout-edit-char-count">{title2.length}/250</span>
                   </div>
-                  <div className="input-field">
+                  <div className="layout-edit-input-field">
                     <input
                       type="text"
                       value={title2}
@@ -233,34 +233,34 @@ const LayoutEdit = () => {
                   </div>
                 </div>
                 {/* Background Images */}
-                <div className="input-group">
-                  <div className="input-header">
+                <div className="layout-edit-input-group">
+                  <div className="layout-edit-input-header">
                     <span>Background Images (max {BG_MAX_IMAGES})</span>
                   </div>
-                  <div className="image-upload-area">
+                  <div className="layout-edit-image-upload-area">
                     {backgroundImages.filter(Boolean).length > 0 ? (
-                      <div className="image-preview-container">
-                        <img src={backgroundImages[selectedBgIndex]} alt="Preview" className="image-preview" />
+                      <div className="layout-edit-image-preview-container">
+                        <img src={backgroundImages[selectedBgIndex]} alt="Preview" className="layout-edit-image-preview" />
                         {backgroundImages.filter(Boolean).length > 1 && (
                           <>
-                            <button type="button" className="image-nav-btn image-nav-prev" onClick={prevBgImage}>
+                            <button type="button" className="layout-edit-image-nav-btn layout-edit-image-nav-prev" onClick={prevBgImage}>
                               &#8249;
                             </button>
-                            <button type="button" className="image-nav-btn image-nav-next" onClick={nextBgImage}>
+                            <button type="button" className="layout-edit-image-nav-btn layout-edit-image-nav-next" onClick={nextBgImage}>
                               &#8250;
                             </button>
-                            <div className="image-counter">{selectedBgIndex + 1} / {backgroundImages.filter(Boolean).length}</div>
+                            <div className="layout-edit-image-counter">{selectedBgIndex + 1} / {backgroundImages.filter(Boolean).length}</div>
                           </>
                         )}
-                        <div className="image-actions">
-                          <button type="button" className="change-image-btn" onClick={handleBgImageUploadClick}>
+                        <div className="layout-edit-image-actions">
+                          <button type="button" className="layout-edit-change-image-btn" onClick={handleBgImageUploadClick}>
                             {backgroundImages.filter(Boolean).length >= BG_MAX_IMAGES ? 'Replace Image' : 'Add Image'}
                           </button>
-                          <button type="button" className="remove-image-btn" onClick={removeBgImage}>
+                          <button type="button" className="layout-edit-remove-image-btn" onClick={removeBgImage}>
                             Remove
                           </button>
                           {backgroundImages.filter(Boolean).length > 1 && (
-                            <button type="button" className="remove-all-images-btn" onClick={removeAllBgImages}>
+                            <button type="button" className="layout-edit-remove-all-images-btn" onClick={removeAllBgImages}>
                               Remove All
                             </button>
                           )}
@@ -268,15 +268,15 @@ const LayoutEdit = () => {
                       </div>
                     ) : (
                       <div
-                        className={`image-upload-dropzone ${bgIsDragOver ? 'drag-over' : ''}`}
+                        className={`layout-edit-image-upload-dropzone ${bgIsDragOver ? 'layout-edit-drag-over' : ''}`}
                         onDragOver={handleBgDragOver}
                         onDragLeave={handleBgDragLeave}
                         onDrop={handleBgDrop}
                         onClick={handleBgImageUploadClick}
                       >
-                        <div className="upload-icon">📷</div>
-                        <p className="upload-text">Click to upload or drag and drop</p>
-                        <p className="upload-hint">PNG, JPG, GIF up to 5MB (Max {BG_MAX_IMAGES} images)</p>
+                        <div className="layout-edit-upload-icon">📷</div>
+                        <p className="layout-edit-upload-text">Click to upload or drag and drop</p>
+                        <p className="layout-edit-upload-hint">PNG, JPG, GIF up to 5MB (Max {BG_MAX_IMAGES} images)</p>
                       </div>
                     )}
                     <input
@@ -289,49 +289,49 @@ const LayoutEdit = () => {
                   </div>
                   {/* Image thumbnails */}
                   {backgroundImages.filter(Boolean).length > 1 && (
-                    <div className="image-thumbnails">
+                    <div className="layout-edit-image-thumbnails">
                       {backgroundImages.filter(Boolean).map((img, idx) => (
                         <div
                           key={idx}
-                          className={`image-thumbnail${selectedBgIndex === idx ? ' active' : ''}`}
+                          className={`layout-edit-image-thumbnail${selectedBgIndex === idx ? ' layout-edit-active' : ''}`}
                           onClick={() => selectBgImage(idx)}
                         >
                           <img src={img} alt={`Thumbnail ${idx + 1}`} />
-                          <div className="thumbnail-number">{idx + 1}</div>
+                          <div className="layout-edit-thumbnail-number">{idx + 1}</div>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
                 {/* Carousel Images */}
-                <div className="input-group">
-                  <div className="input-header">
+                <div className="layout-edit-input-group">
+                  <div className="layout-edit-input-header">
                     <span>Right Side Vertical Carousel Images (max 6)</span>
                   </div>
-                  <div className="image-upload-area">
+                  <div className="layout-edit-image-upload-area">
                     {carouselImages.filter(Boolean).length > 0 ? (
-                      <div className="image-preview-container">
-                        <img src={carouselImages[selectedImageIndex]} alt="Preview" className="image-preview" />
+                      <div className="layout-edit-image-preview-container">
+                        <img src={carouselImages[selectedImageIndex]} alt="Preview" className="layout-edit-image-preview" />
                         {carouselImages.filter(Boolean).length > 1 && (
                           <>
-                            <button type="button" className="image-nav-btn image-nav-prev" onClick={prevImage}>
+                            <button type="button" className="layout-edit-image-nav-btn layout-edit-image-nav-prev" onClick={prevImage}>
                               &#8249;
                             </button>
-                            <button type="button" className="image-nav-btn image-nav-next" onClick={nextImage}>
+                            <button type="button" className="layout-edit-image-nav-btn layout-edit-image-nav-next" onClick={nextImage}>
                               &#8250;
                             </button>
-                            <div className="image-counter">{selectedImageIndex + 1} / {carouselImages.filter(Boolean).length}</div>
+                            <div className="layout-edit-image-counter">{selectedImageIndex + 1} / {carouselImages.filter(Boolean).length}</div>
                           </>
                         )}
-                        <div className="image-actions">
-                          <button type="button" className="change-image-btn" onClick={handleImageUploadClick}>
+                        <div className="layout-edit-image-actions">
+                          <button type="button" className="layout-edit-change-image-btn" onClick={handleImageUploadClick}>
                             {carouselImages.filter(Boolean).length >= MAX_CAROUSEL_IMAGES ? 'Replace Image' : 'Add Image'}
                           </button>
-                          <button type="button" className="remove-image-btn" onClick={removeImage}>
+                          <button type="button" className="layout-edit-remove-image-btn" onClick={removeImage}>
                             Remove
                           </button>
                           {carouselImages.filter(Boolean).length > 1 && (
-                            <button type="button" className="remove-all-images-btn" onClick={removeAllImages}>
+                            <button type="button" className="layout-edit-remove-all-images-btn" onClick={removeAllImages}>
                               Remove All
                             </button>
                           )}
@@ -339,15 +339,15 @@ const LayoutEdit = () => {
                       </div>
                     ) : (
                       <div
-                        className={`image-upload-dropzone ${isDragOver ? 'drag-over' : ''}`}
+                        className={`layout-edit-image-upload-dropzone ${isDragOver ? 'layout-edit-drag-over' : ''}`}
                         onDragOver={handleDragOver}
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}
                         onClick={handleImageUploadClick}
                       >
-                        <div className="upload-icon">📷</div>
-                        <p className="upload-text">Click to upload or drag and drop</p>
-                        <p className="upload-hint">PNG, JPG, GIF up to 5MB (Max 6 images)</p>
+                        <div className="layout-edit-upload-icon">📷</div>
+                        <p className="layout-edit-upload-text">Click to upload or drag and drop</p>
+                        <p className="layout-edit-upload-hint">PNG, JPG, GIF up to 5MB (Max 6 images)</p>
                       </div>
                     )}
                     <input
@@ -360,15 +360,15 @@ const LayoutEdit = () => {
                   </div>
                   {/* Image thumbnails */}
                   {carouselImages.filter(Boolean).length > 1 && (
-                    <div className="image-thumbnails">
+                    <div className="layout-edit-image-thumbnails">
                       {carouselImages.filter(Boolean).map((img, idx) => (
                         <div
                           key={idx}
-                          className={`image-thumbnail${selectedImageIndex === idx ? ' active' : ''}`}
+                          className={`layout-edit-image-thumbnail${selectedImageIndex === idx ? ' layout-edit-active' : ''}`}
                           onClick={() => selectImage(idx)}
                         >
                           <img src={img} alt={`Thumbnail ${idx + 1}`} />
-                          <div className="thumbnail-number">{idx + 1}</div>
+                          <div className="layout-edit-thumbnail-number">{idx + 1}</div>
                         </div>
                       ))}
                     </div>
@@ -377,7 +377,7 @@ const LayoutEdit = () => {
                 {/* Single Update Button for all hero section changes */}
                 <div style={{ marginTop: '32px', textAlign: 'center' }}>
                   <button
-                    className="update-gallery-btn"
+                    className="layout-edit-update-gallery-btn"
                     onClick={handleUpdate}
                     style={{
                       padding: '12px 32px',
@@ -427,7 +427,7 @@ const LayoutEdit = () => {
   return (
     <div className="layout-edit-container">
       <PageNavbar activeTab={activeTab} handleTabClick={handleTabClick} />
-      <div className="content-section">
+      <div className="layout-edit-content-section">
         {renderTabContent()}
       </div>
     </div>

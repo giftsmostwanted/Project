@@ -271,7 +271,7 @@ const ProductCard = ({ image, title, price, productData }) => {
 
   return (
     <div
-      className="product-card"
+      className="product-cards"
       style={{ position: 'relative', cursor: 'pointer' }}
       onClick={handleCardClick}
       onMouseEnter={() => setIsHovered(true)}
@@ -626,7 +626,7 @@ const CategoryShowcaseSection = () => {
           <div className={`category-showcase-title ${isCategoryVisible ? 'animate-title' : ''}`}>Choose what your heart Desires</div>
           <div className={`category-showcase-desc ${isCategoryVisible ? 'animate-text' : ''}`}>Select from our wide range of products categories... </div>
         </div>
-        <div className={`category-showcase-cards-row auto-scroll ${isCategoryVisible ? 'animate-cards' : ''}`}>
+        <div className={`category-showcase-cards-row manual-scroll ${isCategoryVisible ? 'animate-cards' : ''}`}>
           <div className="cards-loop">
             {loading ? (
               <div style={{ fontSize: '1.2rem', padding: '2rem' }}>Loading categories...</div>
@@ -637,10 +637,12 @@ const CategoryShowcaseSection = () => {
                 {categories.map((category, idx) => {
                   const images = categoryImages[category] || [];
                   const imgIdx = currentImageIndex[category] || 0;
-                  const showImg = images[imgIdx] || CATEGORY_PLACEHOLDER;
+                  const showImg = images[imgIdx] || 'https://placehold.co/441x438';
                   return (
                     <div className="category-card" key={category + '-' + idx} onClick={() => navigate('/collections', { state: { selectedCategory: category } })} style={{ cursor: 'pointer', position: 'relative' }}>
-                      <img className="category-card-img" src={showImg} alt={category} />
+                      <div className="category-card-imgs">
+                        <img className="category-card-img" src={showImg} alt={category} />
+                      </div>
                       <div className="category-card-label-wrapper">
                         <div className="category-card-label">{category} <span style={{fontWeight: 700, fontSize: '18px', marginLeft: '210px'}}>&rarr;</span></div>
                       </div>
@@ -670,10 +672,12 @@ const CategoryShowcaseSection = () => {
                 {categories.map((category, idx) => {
                   const images = categoryImages[category] || [];
                   const imgIdx = currentImageIndex[category] || 0;
-                  const showImg = images[imgIdx] || CATEGORY_PLACEHOLDER;
+                  const showImg = images[imgIdx] || 'https://placehold.co/441x438';
                   return (
                     <div className="category-card" key={category + '-dup-' + idx} onClick={() => navigate('/collections', { state: { selectedCategory: category } })} style={{ cursor: 'pointer', position: 'relative' }}>
-                      <img className="category-card-img" src={showImg} alt={category} />
+                      <div className="category-card-imgs">
+                        <img className="category-card-img" src={showImg} alt={category} />
+                      </div>
                       <div className="category-card-label-wrapper">
                         <div className="category-card-label">{category} <span style={{fontWeight: 700, fontSize: '18px', marginLeft: '210px'}}>&rarr;</span></div>
                       </div>
@@ -1031,7 +1035,7 @@ const LandingPage2 = () => {
       <div className="landing-page-2-section-divider"></div>
       {/* Best Selling Section */}
       <div className={`best-selling-section ${isBestSellingVisible ? 'animate-section' : ''}`}>
-        <h2 className={`lp2-section-title ${isBestSellingVisible ? 'animate-title' : ''}`}>Best Selling</h2>
+        <h2 className={`lp2-section-titles ${isBestSellingVisible ? 'animate-title' : ''}`}>Best Selling</h2>
         <div className="best-selling-products-container" ref={bestSellingRef}>
           <div className={`best-selling-products ${isBestSellingVisible ? 'animate-products' : ''}`}> 
             {bestSellingLoading ? (
@@ -1042,7 +1046,7 @@ const LandingPage2 = () => {
               <div style={{ fontSize: '1.2rem', padding: '2rem' }}>No best selling products found.</div>
             ) : (
               bestSellingProducts.map((product, idx) => (
-                <div className="best-selling-product-card" key={product.id || idx}>
+                <div className="best-selling-product-cards" key={product.id || idx}>
                   <ProductCard
                     image={Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : 'https://placehold.co/300x300?text=No+Image'}
                     title={product.title}

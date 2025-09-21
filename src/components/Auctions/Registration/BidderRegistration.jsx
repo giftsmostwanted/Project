@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
+import { auctionRegistrationAPI } from '../../../services/api';
 
 const steps = [
   'Personal Info',
@@ -16,7 +17,11 @@ const BidderRegistration = () => {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
   const [step, setStep] = useState(1);
+  const [errors, setErrors] = useState({});
+  const [auction, setAuction] = useState(null);
   const [reserveAmount, setReserveAmount] = useState(0);
+  const [verificationStatus, setVerificationStatus] = useState(null);
+  const [registrationId, setRegistrationId] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [form, setForm] = useState({
     firstName: '',
@@ -35,7 +40,6 @@ const BidderRegistration = () => {
     panCard: '',
     selfieWithId: null,
   });
-  const [errors, setErrors] = useState({});
   const [showSuccess, setShowSuccess] = useState(false);
 
   const handleChange = (e) => {
@@ -54,7 +58,16 @@ const BidderRegistration = () => {
 
   const handleFileChange = (e) => {
     const { name, files } = e.target;
-    setForm((prev) => ({ ...prev, [name]: files[0] }));
+    const file = files[0];
+    
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setForm((prev) => ({ ...prev, [name]: event.target.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+    
     setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
@@ -102,6 +115,11 @@ const BidderRegistration = () => {
     try {
       setIsProcessing(true);
       
+      // Check if user has existing verified registration
+      const userRegistrationsRes = await axios.get(`${process.env.REACT_APP_API_URL}/auction-registrations/user/${user?._id || user?.id}`);
+      const userRegistrations = userRegistrationsRes.data;
+      const hasVerifiedRegistration = userRegistrations.some(reg => reg.verification_status === 'verified');
+      
       // 1. Create order on backend
       const orderRes = await axios.post('/api/payment/create-order', {
         amount: Math.round(reserveAmount + 499 - 400),
@@ -126,39 +144,82 @@ const BidderRegistration = () => {
         order_id: order.id,
         handler: async function (response) {
           try {
-            // 3. On payment success, save the registration to our database
-            await axios.post('/api/auction-registrations', {
-              userId: user?._id || user?.id,
-              auctionId: auctionId,
-              firstName: form.firstName,
-              email: form.email,
-              mobile: form.mobile,
-              dob: form.dob,
-              gender: form.gender,
-              address: form.address,
-              city: form.city,
-              state: form.state,
-              country: form.country,
-              postalCode: form.postalCode,
-              idProof: form.idProof,
-              addressProof: form.addressProof,
-              panCard: form.panCard,
-              selfieWithId: form.selfieWithId,
-              payment_method: 'online',
-              total: Math.round(reserveAmount + 499 - 400),
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_signature: response.razorpay_signature,
-            });
+            let registrationData;
+            
+            if (hasVerifiedRegistration) {
+              // User has existing verified registration - create simplified registration
+              const previousReg = userRegistrations.find(reg => reg.verification_status === 'verified');
+              registrationData = {
+                userId: user?._id || user?.id,
+                auctionId: auctionId,
+                firstName: previousReg.full_name,
+                email: previousReg.email,
+                mobile: previousReg.phone,
+                dob: previousReg.date_of_birth ? { 
+                  day: new Date(previousReg.date_of_birth).getDate().toString(),
+                  month: (new Date(previousReg.date_of_birth).getMonth() + 1).toString(),
+                  year: new Date(previousReg.date_of_birth).getFullYear().toString()
+                } : form.dob,
+                gender: previousReg.gender || form.gender,
+                address: previousReg.address_line1,
+                city: previousReg.city,
+                state: previousReg.state,
+                country: previousReg.country,
+                postalCode: previousReg.postal_code,
+                idProof: previousReg.id_document_url,
+                addressProof: previousReg.address_document_url,
+                panCard: previousReg.id_document_number,
+                selfieWithId: previousReg.selfie_document_url,
+                payment_method: 'online',
+                total: Math.round(reserveAmount + 499 - 400),
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+                verification_status: 'verified' // Auto-verify since user already verified
+              };
+            } else {
+              // New user - full registration data
+              registrationData = {
+                userId: user?._id || user?.id,
+                auctionId: auctionId,
+                firstName: form.firstName,
+                email: form.email,
+                mobile: form.mobile,
+                dob: form.dob,
+                gender: form.gender,
+                address: form.address,
+                city: form.city,
+                state: form.state,
+                country: form.country,
+                postalCode: form.postalCode,
+                idProof: form.idProof,
+                addressProof: form.addressProof,
+                panCard: form.panCard,
+                selfieWithId: form.selfieWithId,
+                payment_method: 'online',
+                total: Math.round(reserveAmount + 499 - 400),
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+              };
+            }
+
+            // 3. Save the registration to database
+            await axios.post('/api/auction-registrations', registrationData);
 
             // Set registration as complete
             localStorage.setItem('auctionRegistered', 'true');
             
-            // Show success and redirect
-            setShowSuccess(true);
-            setTimeout(() => {
-              navigate('/auctions');
-            }, 2000);
+            if (hasVerifiedRegistration) {
+              // Existing user - redirect directly to auction
+              navigate(`/auctions/${auctionId}`);
+            } else {
+              // New user - show success and redirect to auctions list
+              setShowSuccess(true);
+              setTimeout(() => {
+                navigate('/auctions');
+              }, 2000);
+            }
           } catch (err) {
             alert('Failed to save your registration after payment. Please contact support.');
             console.error('Failed to save registration:', err);
@@ -181,6 +242,120 @@ const BidderRegistration = () => {
     }
   };
 
+  // Bypass payment function for testing
+  const handleBypassPayment = async () => {
+    if (!isAuthenticated) {
+      alert('Please login to complete the registration.');
+      navigate('/login');
+      return;
+    }
+
+    try {
+      setIsProcessing(true);
+      
+      // Check if user has existing verified registration
+      const userRegistrationsRes = await axios.get(`${process.env.REACT_APP_API_URL}/auction-registrations/user/${user?._id || user?.id}`);
+      const userRegistrations = userRegistrationsRes.data;
+      const hasVerifiedRegistration = userRegistrations.some(reg => reg.verification_status === 'verified');
+      
+      let registrationData;
+      
+      if (hasVerifiedRegistration) {
+        // User has existing verified registration - create simplified registration
+        const previousReg = userRegistrations.find(reg => reg.verification_status === 'verified');
+        registrationData = {
+          userId: user?._id || user?.id,
+          auctionId: auctionId,
+          firstName: previousReg.full_name,
+          email: previousReg.email,
+          mobile: previousReg.phone,
+          dob: previousReg.date_of_birth ? { 
+            day: new Date(previousReg.date_of_birth).getDate().toString(),
+            month: (new Date(previousReg.date_of_birth).getMonth() + 1).toString(),
+            year: new Date(previousReg.date_of_birth).getFullYear().toString()
+          } : form.dob,
+          gender: previousReg.gender || form.gender,
+          address: previousReg.address_line1,
+          city: previousReg.city,
+          state: previousReg.state,
+          country: previousReg.country,
+          postalCode: previousReg.postal_code,
+          idProof: previousReg.id_document_url,
+          addressProof: previousReg.address_document_url,
+          panCard: previousReg.id_document_number,
+          selfieWithId: previousReg.selfie_document_url,
+          payment_method: 'bypass_test',
+          total: Math.round(reserveAmount + 499 - 400),
+          razorpay_payment_id: 'test_bypass_' + Date.now(),
+          razorpay_order_id: 'order_bypass_' + Date.now(),
+          razorpay_signature: 'sig_bypass_test',
+          verification_status: 'verified', // Auto-verify since user already verified
+          payment_status: 'completed' // Auto-complete payment for bypass
+        };
+      } else {
+        // New user - full registration data
+        registrationData = {
+          userId: user?._id || user?.id,
+          auctionId: auctionId,
+          firstName: form.firstName,
+          email: form.email,
+          mobile: form.mobile,
+          dob: form.dob,
+          gender: form.gender,
+          address: form.address,
+          city: form.city,
+          state: form.state,
+          country: form.country,
+          postalCode: form.postalCode,
+          idProof: form.idProof,
+          addressProof: form.addressProof,
+          panCard: form.panCard,
+          selfieWithId: form.selfieWithId,
+          payment_method: 'bypass_test',
+          total: Math.round(reserveAmount + 499 - 400),
+          razorpay_payment_id: 'test_bypass_' + Date.now(),
+          razorpay_order_id: 'order_bypass_' + Date.now(),
+          razorpay_signature: 'sig_bypass_test',
+          verification_status: 'verified', // Auto-verify for bypass payment
+          payment_status: 'completed' // Auto-complete payment for bypass
+        };
+      }
+
+      let response;
+      
+      try {
+        // Try CloudFront API first
+        response = await axios.post(`${process.env.REACT_APP_API_URL}/auction-registrations`, registrationData);
+        console.log('Registration saved via CloudFront API:', response.data);
+      } catch (cloudFrontError) {
+        console.log('CloudFront API failed, trying direct backend:', cloudFrontError.message);
+        
+        // Fallback to direct backend API
+        try {
+          response = await axios.post('https://production-api-v4.eba-defumizg.ap-south-1.elasticbeanstalk.com/api/auction-registrations', registrationData);
+          console.log('Registration saved via direct backend API:', response.data);
+        } catch (backendError) {
+          console.error('Both APIs failed:', backendError);
+          throw backendError;
+        }
+      }
+
+      // Save registration ID and set verification status
+      setRegistrationId(response.data.id);
+      setVerificationStatus('verified'); // Set to verified for bypass payment
+      
+      // Set registration as complete
+      localStorage.setItem('auctionRegistered', 'true');
+      
+      // All users using bypass payment are verified - redirect directly to auction
+      navigate(`/auctions/${auctionId}`);
+    } catch (err) {
+      alert('Registration failed: ' + (err?.response?.data?.error || err.message));
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   useEffect(() => {
     if (!auctionId) {
       console.error('No auction ID provided');
@@ -190,68 +365,344 @@ const BidderRegistration = () => {
 
     const fetchAuctionData = async () => {
       try {
-        console.log('Fetching auction data for ID:', auctionId);
-        const response = await axios.get(`/api/auctions/${auctionId}`);
-        console.log('API Response:', response.data);
-        const auction = response.data;
+        console.log('Fetching auction registration data for ID:', auctionId);
+        console.log('User authenticated:', isAuthenticated);
+        console.log('User:', user);
         
-        // Set the reserve amount from the auction data
+        if (!isAuthenticated) {
+          console.log('User not authenticated, fetching auction data directly');
+          
+          let response;
+          try {
+            // Try CloudFront API first
+            response = await axios.get(`${process.env.REACT_APP_API_URL}/auctions/${auctionId}`);
+            console.log('Direct auction API Response (CloudFront):', response.data);
+          } catch (cloudFrontError) {
+            console.log('CloudFront auction API failed, trying direct backend:', cloudFrontError.message);
+            // Fallback to direct backend API
+            response = await axios.get(`https://production-api-v4.eba-defumizg.ap-south-1.elasticbeanstalk.com/api/auctions/${auctionId}`);
+            console.log('Direct auction API Response (Backend):', response.data);
+          }
+          
+          // Handle both direct auction response and nested data response
+          const auction = response.data.data || response.data;
+          
+          if (auction && (auction.reserve_price || auction.starting_price)) {
+            const reservePrice = auction.reserve_price || auction.starting_price || 0;
+            console.log('Setting reserve amount from direct API:', reservePrice);
+            setReserveAmount(Number(reservePrice));
+          } else {
+            console.error('Invalid auction data or no reserve price set:', auction);
+            setReserveAmount(0);
+          }
+          return;
+        }
+        
+        // Try authenticated auction registration API first
+        const response = await auctionRegistrationAPI.getRegistration(auctionId);
+        console.log('Authenticated API Response:', response);
+        const { auction } = response;
+        
+        // Set the reserve amount from the auction registration data
         if (auction && auction.reserve_price) {
-          console.log('Setting reserve amount:', auction.reserve_price);
+          console.log('Setting reserve amount from registration API:', auction.reserve_price);
           setReserveAmount(Number(auction.reserve_price));
         } else {
           console.error('Invalid auction data or no reserve price set:', auction);
           setReserveAmount(0);
         }
       } catch (error) {
-        console.error('Error fetching auction data:', error);
-        setReserveAmount(0); // Fallback to 0 if API fails
+        console.error('Error fetching auction registration data:', error);
+        console.log('Falling back to direct auction API');
+        
+        // Fallback to direct auction API if registration API fails                                     
+        try {
+          let response;
+          try {
+            // Try CloudFront API first
+            response = await axios.get(`${process.env.REACT_APP_API_URL}/auctions/${auctionId}`);
+            console.log('Fallback auction API Response (CloudFront):', response.data);
+          } catch (cloudFrontError) {
+            console.log('CloudFront fallback failed, trying direct backend:', cloudFrontError.message);
+            // Fallback to direct backend API
+            response = await axios.get(`https://production-api-v4.eba-defumizg.ap-south-1.elasticbeanstalk.com/api/auctions/${auctionId}`);
+            console.log('Fallback auction API Response (Backend):', response.data);
+          }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+          // Handle both direct auction response and nested data response
+          const auction = response.data.data || response.data;
+          
+          if (auction && (auction.reserve_price || auction.starting_price)) {
+            const reservePrice = auction.reserve_price || auction.starting_price || 0;
+            console.log('Setting reserve amount from fallback API:', reservePrice);
+            setReserveAmount(Number(reservePrice));
+          } else {
+            console.error('Fallback: Invalid auction data or no reserve price set:', auction);
+            setReserveAmount(0);
+          }
+        } catch (fallbackError) {
+          console.error('Fallback API also failed:', fallbackError);
+          setReserveAmount(0);
+        }
       }
     };
+
     fetchAuctionData();
   }, [auctionId]);
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      checkVerificationStatus();
+    }
+  }, [auctionId, isAuthenticated, user]);
+
+  // Poll verification status every 30 seconds when on step 5
+  useEffect(() => {
+    let interval;
+    if (step === 5 && verificationStatus === 'pending' && registrationId) {
+      interval = setInterval(() => {
+        checkVerificationStatus();
+      }, 30000); // Check every 30 seconds
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [step, verificationStatus, registrationId]);
+
+  const checkVerificationStatus = async () => {
+    try {
+      const response = await axios.get(`${process.env.REACT_APP_API_URL}/auction-registrations/user/${user?._id || user?.id}`);
+      const userRegistrations = response.data;
+      
+      // Check for registration for current auction
+      const currentAuctionRegistration = userRegistrations.find(reg => reg.auction_id == auctionId);
+      
+      if (currentAuctionRegistration) {
+        setRegistrationId(currentAuctionRegistration.id);
+        setVerificationStatus(currentAuctionRegistration.verification_status || 'pending');
+        
+        // If user has a registration for current auction
+        if (currentAuctionRegistration.verification_status === 'verified') {
+          // User is verified, they can bid - redirect to auction page
+          navigate(`/auctions/${auctionId}`);
+        } else if (currentAuctionRegistration.verification_status === 'rejected') {
+          setStep(6); // Show rejection message
+        } else {
+          setStep(5); // Show verification pending
+        }
+      } else {
+        // Check if user has any previous verified registration
+        const hasVerifiedRegistration = userRegistrations.some(reg => reg.verification_status === 'verified');
+        
+        if (hasVerifiedRegistration) {
+          // User has previous verified registration, skip directly to payment
+          console.log('User has previous verified registration, showing only payment');
+          
+          // Pre-fill form with data from previous registration
+          const previousReg = userRegistrations.find(reg => reg.verification_status === 'verified');
+          if (previousReg) {
+            setForm(prev => ({
+              ...prev,
+              firstName: previousReg.full_name || '',
+              email: previousReg.email || '',
+              mobile: previousReg.phone || '',
+              address: previousReg.address_line1 || '',
+              city: previousReg.city || '',
+              state: previousReg.state || '',
+              country: previousReg.country || '',
+              postalCode: previousReg.postal_code || '',
+              panCard: previousReg.id_document_number || ''
+            }));
+          }
+          
+          setStep(4); // Go directly to payment summary - no other steps shown
+        }
+        // If no previous registration, start from step 1 (default)
+      }
+    } catch (error) {
+      console.error('Error checking verification status:', error);
+    }
+  };
 
   let progressText = 'Form 25% Completed';
   if (step === 2) progressText = 'Form 50% Completed';
   if (step === 3) progressText = 'Form 75% Completed';
   if (step === 4) progressText = 'Payment Summary';
 
+  // Check if user has existing verified registration to determine UI layout
+  const [hasExistingRegistration, setHasExistingRegistration] = useState(false);
+
+  useEffect(() => {
+    const checkExistingRegistration = async () => {
+      if (isAuthenticated && user) {
+        try {
+          const response = await axios.get(`${process.env.REACT_APP_API_URL}/auction-registrations/user/${user?._id || user?.id}`);
+          const userRegistrations = response.data;
+          const hasVerified = userRegistrations.some(reg => reg.verification_status === 'verified');
+          setHasExistingRegistration(hasVerified);
+        } catch (error) {
+          console.error('Error checking existing registration:', error);
+        }
+      }
+    };
+    checkExistingRegistration();
+  }, [isAuthenticated, user]);
+
   return (
     <div className="registration-container" style={{ marginTop: '50px' }}> 
       <div className="registration-layout">
-        {/* Left Side - Vertical Steps */}
-        <div className="steps-sidebar">
-          {/* Progress Text Above Steps */}
-          <div className="progress-text-above">
-            Registration Form {Math.round((step / steps.length) * 100)}% Completed
-          </div>
-          <div className="step-indicators">
-            {steps.map((label, idx) => (
-              <div key={label} className="step-item">
-              <div 
-                  className={`step-indicator ${idx + 1 === step ? 'active' : step > idx + 1 ? 'completed' : ''}`}
-                onClick={() => setStep(idx + 1)}
-              >
-                <div className="step-number">{idx + 1}</div>
-                <div className="step-label">{label}</div>
-                {idx + 1 === step && <div className="active-indicator"></div>}
+        {/* Left Side - Vertical Steps - Only show for new users */}
+        {!hasExistingRegistration && (
+          <div className="steps-sidebar">
+            {/* Progress Text Above Steps */}
+            <div className="progress-text-above">
+              Registration Form {Math.round((step / steps.length) * 100)}% Completed
+            </div>
+            <div className="step-indicators">
+              {steps.map((label, idx) => (
+                <div key={label} className="step-item">
+                <div 
+                    className={`step-indicator ${idx + 1 === step ? 'active' : step > idx + 1 ? 'completed' : ''}`}
+                  onClick={() => setStep(idx + 1)}
+                >
+                  <div className="step-number">{idx + 1}</div>
+                  <div className="step-label">{label}</div>
+                  {idx + 1 === step && <div className="active-indicator"></div>}
+                  </div>
+                  {idx < steps.length - 1 && (
+                    <div className="step-divider"></div>
+                  )}
                 </div>
-                {idx < steps.length - 1 && (
-                  <div className="step-divider"></div>
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Right Side - Form Content */}
-        <div className="form-content-side">
-          <form onSubmit={handleContinue} className="registration-form">
-            <div className="form-header">
-          
-            </div>
+        <div className={`form-content-side ${hasExistingRegistration ? 'full-width' : ''}`}>
+          {hasExistingRegistration ? (
+            // Existing users - Show only payment summary with simple header
+            <div className="existing-user-payment">
+              <div className="form-header">
+                <h2>Complete Your Registration</h2>
+                <p>You're already verified! Just complete the payment to start bidding.</p>
+              </div>
+              
+              {step === 4 && (
+                <div className="payment-summary">
+                  <div className="summary-card">
+                    <div className="summary-header">
+                      <h3>Payment Summary</h3>
+                      <div className="summary-subtitle">Complete your auction registration</div>
+                    </div>
+                    
+                    <div className="summary-content">
+                    {/* Row 1 */}
+                    <div className="summary-row">
+                        <div className="summary-label">
+                          <span className="label-text">Reserve Amount</span>
+                          <span className="label-description">Required for bidding</span>
+                    </div>
+                        <span className="summary-value">₹{Math.round(reserveAmount).toLocaleString()}</span>
+                      </div>
+                      
+                    {/* Row 2 */}
+                    <div className="summary-row">
+                        <div className="summary-label">
+                          <span className="label-text">Platform Charges</span>
+                          <span className="label-description">Registration fee</span>
+                    </div>
+                        <span className="summary-value">₹499</span>
+                      </div>
+                      
+                    {/* Row 3 */}
+                      <div className="summary-row discount-row">
+                        <div className="summary-label">
+                          <span className="label-text">Discount</span>
+                          <span className="label-description">Special offer</span>
+                    </div>
+                        <span className="summary-value discount">-₹400</span>
+                      </div>
+                      
+                      {/* Divider */}
+                      <div className="summary-divider"></div>
+                      
+                    {/* Net Payable */}
+                    <div className="summary-total">
+                        <div className="summary-label">
+                          <span className="label-text">Net Payable</span>
+                          <span className="label-description">Total amount to pay</span>
+                    </div>
+                        <span className="total-value">₹{Math.round(reserveAmount + 499 - 400).toLocaleString()}</span>
+                      </div>
+                    </div>
+                    
+                    {/* Info Note */}
+                    <div className="summary-note">
+                      <div className="note-icon">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                          <path d="M8 0C3.582 0 0 3.582 0 8C0 12.418 3.582 16 8 16C12.418 16 16 12.418 16 8C16 3.582 12.418 0 8 0ZM8 14C4.686 14 2 11.314 2 8C2 4.686 4.686 2 8 2C11.314 2 14 4.686 14 8C14 11.314 11.314 14 8 14Z" fill="#D7BB89"/>
+                          <path d="M7 6H9V8H7V6ZM7 10H9V12H7V10Z" fill="#D7BB89"/>
+                      </svg>
+                      </div>
+                      <div className="note-content">
+                        <p>
+                          {reserveAmount > 0 ? (
+                            `In the event of a successful bid, the reserve amount of ₹${reserveAmount.toLocaleString()} will be refunded to your account within 7 working days.`
+                          ) : (
+                            'No reserve amount is set for this auction. You can bid without any reserve amount requirement.'
+                          )}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                  
+                  {/* Payment Buttons - Outside the card */}
+                  <div className="payment-action">
+                    <button 
+                      type="button" 
+                      className="pay-now-btn"
+                      onClick={handleRazorpayPayment}
+                      disabled={isProcessing}
+                    >
+                      <div className="btn-content">
+                        {isProcessing ? (
+                          <>
+                            <div className="loading-spinner"></div>
+                            <span>Processing Payment...</span>
+                          </>
+                        ) : (
+                          <>
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                              <path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM8 15L3 10L4.41 8.59L8 12.17L15.59 4.58L17 6L8 15Z" fill="currentColor"/>
+                        </svg>
+                            <span>Pay ₹{Math.round(reserveAmount + 499 - 400).toLocaleString()}</span>
+                          </>
+                        )}
+                      </div>
+                    </button>
 
-            {step === 1 && (
+                    {/* Bypass Payment Button for Testing */}
+                    <button 
+                      type="button" 
+                      className="bypass-payment-btn"
+                      onClick={handleBypassPayment}
+                      disabled={isProcessing}
+                    >
+                      Skip Payment (Test Mode)
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            // New users - Show full registration form
+            <form onSubmit={handleContinue} className="registration-form">
+              <div className="form-header">
+            
+              </div>
+
+              {step === 1 && (
               <div className="personal-info-form">
                 <div className="form-header">
                   <h3>Personal Information</h3>
@@ -505,14 +956,10 @@ const BidderRegistration = () => {
                       </svg>
                         </div>
                         <div className="upload-text">
-                          {form.idProof ? (
-                            <span className="file-name">{form.idProof.name}</span>
-                          ) : (
-                            <>
-                              <span className="upload-title">Upload ID Proof</span>
-                              <span className="upload-subtitle">Aadhar, Passport, Driving License, etc.</span>
-                            </>
-                          )}
+                          <div className="upload-title">
+                            {form.idProof ? '✓ ID Proof Uploaded' : 'Upload ID Proof'}
+                          </div>
+                          <div className="upload-subtitle">PNG, JPG or PDF up to 5MB</div>
                         </div>
                     </div>
                   </label>
@@ -536,17 +983,13 @@ const BidderRegistration = () => {
                         <div className="upload-icon">
                           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                             <path d="M12 2L12 16M12 2L8 6M12 2L16 6M4 20H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
+                          </svg>
                         </div>
                         <div className="upload-text">
-                          {form.addressProof ? (
-                            <span className="file-name">{form.addressProof.name}</span>
-                          ) : (
-                            <>
-                              <span className="upload-title">Upload Address Proof</span>
-                              <span className="upload-subtitle">Utility bill, Bank statement, etc.</span>
-                            </>
-                          )}
+                          <div className="upload-title">
+                            {form.addressProof ? '✓ Address Proof Uploaded' : 'Upload Address Proof'}
+                          </div>
+                          <div className="upload-subtitle">Utility bill, Bank statement, etc.</div>
                         </div>
                     </div>
                   </label>
@@ -588,14 +1031,10 @@ const BidderRegistration = () => {
                       </svg>
                         </div>
                         <div className="upload-text">
-                          {form.selfieWithId ? (
-                            <span className="file-name">{form.selfieWithId.name}</span>
-                          ) : (
-                            <>
-                              <span className="upload-title">Upload Selfie with ID</span>
-                              <span className="upload-subtitle">Hold your ID next to your face</span>
-                            </>
-                          )}
+                          <div className="upload-title">
+                            {form.selfieWithId ? '✓ Selfie with ID Uploaded' : 'Upload Selfie with ID'}
+                          </div>
+                          <div className="upload-subtitle">Hold your ID next to your face</div>
                         </div>
                     </div>
                   </label>
@@ -674,7 +1113,7 @@ const BidderRegistration = () => {
                 </div>
               </div>
                 
-                {/* Pay Now Button - Outside the card */}
+                {/* Payment Buttons - Outside the card */}
                 <div className="payment-action">
                   <button 
                     type="button" 
@@ -698,6 +1137,45 @@ const BidderRegistration = () => {
                       )}
                     </div>
                   </button>
+
+                  {/* Bypass Payment Button for Testing */}
+                  <button 
+                    type="button" 
+                    className="bypass-payment-btn"
+                    onClick={handleBypassPayment}
+                    disabled={isProcessing}
+                    style={{
+                      marginTop: '10px',
+                      backgroundColor: '#ff9800',
+                      color: 'white',
+                      border: 'none',
+                      padding: '12px 24px',
+                      borderRadius: '8px',
+                      fontSize: '16px',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                      width: '100%',
+                      transition: 'all 0.3s ease'
+                    }}
+                    onMouseOver={(e) => e.target.style.backgroundColor = '#f57c00'}
+                    onMouseOut={(e) => e.target.style.backgroundColor = '#ff9800'}
+                  >
+                    <div className="btn-content">
+                      {isProcessing ? (
+                        <>
+                          <div className="loading-spinner"></div>
+                          <span>Processing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{marginRight: '8px'}}>
+                            <path d="M10 2L13 9L20 9L15 14L17 20L10 16L3 20L5 14L0 9L7 9L10 2Z" fill="currentColor"/>
+                          </svg>
+                          <span>Bypass Payment (Test Mode)</span>
+                        </>
+                      )}
+                    </div>
+                  </button>
                   
                   <div className="payment-security">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -714,8 +1192,16 @@ const BidderRegistration = () => {
               <div className="verification-review">
                 <div className="verification-card">
                   <div className="verification-header">
-                    <h3>Document Verification Review</h3>
-                    <p>Please wait while we review your submitted documents</p>
+                    <h3>
+                      {verificationStatus === 'verified' ? 'Verification Complete!' : 
+                       verificationStatus === 'rejected' ? 'Verification Failed' : 
+                       'Document Verification Review'}
+                    </h3>
+                    <p>
+                      {verificationStatus === 'verified' ? 'Your documents have been approved. You can now participate in bidding!' : 
+                       verificationStatus === 'rejected' ? 'Your documents were rejected. Please contact support for more information.' : 
+                       'Please wait while we review your submitted documents. This process may take 24-48 hours.'}
+                    </p>
                     </div>
                     
                   <div className="verification-content">
@@ -843,7 +1329,8 @@ const BidderRegistration = () => {
                 Registration Complete! Thank you for registering as a bidder.
               </div>
             )}
-          </form>
+            </form>
+          )}
         </div>
       </div>
 
@@ -974,21 +1461,6 @@ const BidderRegistration = () => {
           height: 8px;
           border-radius: 50%;
           background: #D7BB89;
-        }
-        
-        /* Right Side - Form Content */
-        .form-content-side {
-          flex: 1;
-          padding: 20px 40px 40px 0;
-        }
-        
-        .form-header {
-          margin-bottom: 32px;
-        }
-        
-        .form-header h1 {
-          color: black;
-          font-size: 32px;
           font-family: 'Bricolage Grotesque', sans-serif;
           font-weight: 600;
           line-height: 44.8px;

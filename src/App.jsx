@@ -1,13 +1,16 @@
 import React, { useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { AuctionProvider } from './context/AuctionContext';
 import { AboutProvider } from './context/AboutContext';
 import { ContactsProvider } from './context/ContactsContext';
+import visitorTracker from './utils/visitorTracking';
 import LandingPage2 from './components/LandingPage/LandingPage2/LandingPage2';
 import LandingPage1 from './components/LandingPage/LandingPage1/LandingPage1';
+import UnifiedLandingPage from './components/LandingPage/UnifiedLandingPage';
 import About from './components/About/About';
 import Contacts from './components/Contacts/Contacts';
 import Auction from './components/Auctions/Auction';
@@ -18,6 +21,8 @@ import Login from './components/Auth/Login';
 import Signup from './components/Auth/Signup';
 import LegalDocument from './components/Legal/LegalDocument';
 import AdminLayout from './components/Admin/AdminLayout/adminLayout';
+import { AdminAuthProvider } from './context/AdminAuthContext';
+import ProtectedAdminRoute from './components/Admin/ProtectedAdminRoute/ProtectedAdminRoute';
 import Buys from './components/Collections/Buys/Buys';
 import Profile from './components/Profile/Profile';
 import ProtectedRoute from './components/Auth/ProtectedRoute';
@@ -96,11 +101,24 @@ const AppContent = () => {
     }
   }, [navigate, location.pathname]);
 
+  useEffect(() => {
+    // Start visitor tracking when app loads
+    visitorTracker.startTracking();
+
+    // Update page tracking on route changes
+    visitorTracker.updatePage();
+
+    // Cleanup on unmount
+    return () => {
+      visitorTracker.stopTracking();
+    };
+  }, [location.pathname]);
+
   return (
     <>
       {!isAdminRoute && <Navbar />}
       <Routes>
-        <Route path="/" element={<LandingPageContainer />} />
+        <Route path="/" element={<UnifiedLandingPage />} />
         <Route path="/home" element={<LandingPage2 />} />
         <Route path="/about" element={<About />} />
         <Route path="/landing1" element={<LandingPage1 />} />
@@ -134,11 +152,18 @@ const AppContent = () => {
         <Route path="/legal/terms" element={<LegalDocument />} />
         <Route path="/legal/privacy" element={<LegalDocument />} />
         <Route path="/legal/refund" element={<LegalDocument />} />
+        <Route path="/legal/refund-cancellation" element={<LegalDocument />} />
         <Route path="/legal/auction-terms" element={<LegalDocument />} />
         <Route path="/legal/shipping-return" element={<LegalDocument />} />
         
         {/* Admin routes */}
-        <Route path="/admin/*" element={<AdminLayout />} />
+        <Route path="/admin/*" element={
+          <AdminAuthProvider>
+            <ProtectedAdminRoute>
+              <AdminLayout />
+            </ProtectedAdminRoute>
+          </AdminAuthProvider>
+        } />
         
         {/* New route */}
         <Route path="/order-success" element={<OrderSuccess />} />
@@ -155,23 +180,25 @@ const AppContent = () => {
 
 function App() {
   return (
-    <AuthProvider>
-      <CartProvider>
-        <AuctionProvider>
-          <AboutProvider>
-            <ContactsProvider>
-              <ThemeProvider theme={theme}>
-                <Router>
-                  <div className="App">
-                    <AppContent />
-                  </div>
-                </Router>
-              </ThemeProvider>
-            </ContactsProvider>
-          </AboutProvider>
-        </AuctionProvider>
-      </CartProvider>
-    </AuthProvider>
+    <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
+      <AuthProvider>
+        <CartProvider>
+          <AuctionProvider>
+            <AboutProvider>
+              <ContactsProvider>
+                <ThemeProvider theme={theme}>
+                  <Router>
+                    <div className="App">
+                      <AppContent />
+                    </div>
+                  </Router>
+                </ThemeProvider>
+              </ContactsProvider>
+            </AboutProvider>
+          </AuctionProvider>
+        </CartProvider>
+      </AuthProvider>
+    </GoogleOAuthProvider>
   );
 }
 

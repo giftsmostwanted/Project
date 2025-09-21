@@ -107,7 +107,7 @@
   background: #c4a56f !important;
 }
 
-/* Legacy styles for backward compatibility */
+/* Main container styles */
 .contacts-edit-container {
   width: 100%;
   height: 100%;
@@ -117,7 +117,7 @@
   padding: 20px;
 }
 
-.section-card {
+.contacts-edit-section-card {
   padding: 10px;
   background: white;
   box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.05);
@@ -125,14 +125,14 @@
   margin-bottom: 20px;
 }
 
-.section-header {
+.contacts-edit-section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 20px;
 }
 
-.section-title {
+.contacts-edit-section-title {
   color: black;
   font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 28px;
@@ -141,25 +141,25 @@
   margin: 0;
 }
 
-.section-content {
+.contacts-edit-section-content {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-.input-group {
+.contacts-edit-input-group {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.input-header {
+.contacts-edit-input-header {
   display: flex;
   justify-content: space-between;
   padding: 0 10px;
 }
 
-.input-header span {
+.contacts-edit-input-header span {
   color: #111111;
   font-family: 'Open Sans', sans-serif;
   font-size: 12px;
@@ -167,11 +167,11 @@
   line-height: 16.8px;
 }
 
-.char-count {
-  color: #606060 !important;
+.contacts-edit-char-count {
+  color: #606060;
 }
 
-.input-field {
+.contacts-edit-input-field {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -180,8 +180,8 @@
   outline: 1px solid #EAEAEA;
 }
 
-.input-field input,
-.input-field textarea {
+.contacts-edit-input-field input,
+.contacts-edit-input-field textarea {
   flex: 1;
   border: none;
   outline: none;
@@ -194,12 +194,12 @@
   resize: vertical;
 }
 
-.input-field textarea {
+.contacts-edit-input-field textarea {
   min-height: 80px;
   resize: vertical;
 }
 
-.edit-btn {
+.contacts-edit-edit-btn {
   padding: 8px 16px;
   background: #DBBA80;
   border-radius: 6px;
@@ -212,26 +212,26 @@
   transition: background-color 0.3s ease;
 }
 
-.edit-btn:hover {
+.contacts-edit-edit-btn:hover {
   background: #c4a56f;
 }
 
 /* Image Upload System Styles */
-.main-images-showcase {
+.contacts-edit-main-images-showcase {
   display: flex;
   flex-direction: column;
   gap: 20px;
   margin-top: 15px;
 }
 
-.image-number-selector {
+.contacts-edit-image-number-selector {
   display: flex;
   gap: 8px;
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.image-number {
+.contacts-edit-image-number {
   width: 40px;
   height: 40px;
   border: 2px solid #e0e0e0;
@@ -245,29 +245,29 @@
   position: relative;
 }
 
-.image-number.selected {
+.contacts-edit-image-number.selected {
   border-color: #DBBA80;
   background: #DBBA80;
   color: white;
 }
 
-.image-number.has-image {
+.contacts-edit-image-number.has-image {
   background: #e8f5e8;
   border-color: #28a745;
 }
 
-.image-number.has-image.selected {
+.contacts-edit-image-number.has-image.selected {
   background: #28a745;
   border-color: #28a745;
   color: white;
 }
 
-.number-text {
+.contacts-edit-number-text {
   font-weight: 600;
   font-size: 14px;
 }
 
-.image-upload-area {
+.contacts-edit-image-upload-area {
   position: relative;
   min-height: 300px;
   border: 2px dashed #e0e0e0;
@@ -279,7 +279,7 @@
   transition: all 0.3s ease;
 }
 
-.image-upload-dropzone {
+.contacts-edit-image-upload-dropzone {
   width: 100%;
   height: 100%;
   display: flex;
@@ -292,42 +292,42 @@
   transition: all 0.3s ease;
 }
 
-.image-upload-dropzone.drag-over {
+.contacts-edit-image-upload-dropzone.drag-over {
   background: #e3f2fd;
   border-color: #2196f3;
 }
 
-.upload-icon {
+.contacts-edit-upload-icon {
   font-size: 48px;
   margin-bottom: 16px;
   color: #666;
 }
 
-.upload-text {
+.contacts-edit-upload-text {
   font-size: 18px;
   font-weight: 600;
   color: #333;
   margin-bottom: 8px;
 }
 
-.upload-hint {
+.contacts-edit-upload-hint {
   font-size: 14px;
   color: #666;
 }
 
-.image-preview-container {
+.contacts-edit-image-preview-container {
   position: relative;
   padding-bottom: 60px;
 }
 
-.image-preview {
+.contacts-edit-image-preview {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
   border-radius: 12px;
 }
 
-.image-nav-btn {
+.contacts-edit-image-nav-btn {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -346,24 +346,24 @@
   z-index: 10;
 }
 
-.image-nav-btn:hover {
+.contacts-edit-image-nav-btn:hover {
   background: rgba(0, 0, 0, 0.9);
 }
 
-.image-nav-btn:disabled {
+.contacts-edit-image-nav-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.image-nav-prev {
+.contacts-edit-image-nav-prev {
   left: 20px;
 }
 
-.image-nav-next {
+.contacts-edit-image-nav-next {
   right: 20px;
 }
 
-.image-counter {
+.contacts-edit-image-counter {
   position: absolute;
   top: 20px;
   right: 20px;
@@ -375,7 +375,7 @@
   font-weight: 600;
 }
 
-.image-actions {
+.contacts-edit-image-actions {
   position: static;
   margin-top: 20px;
   display: flex;
@@ -386,9 +386,9 @@
   max-width: 100%;
 }
 
-.change-image-btn,
-.remove-image-btn,
-.remove-all-images-btn {
+.contacts-edit-change-image-btn,
+.contacts-edit-remove-image-btn,
+.contacts-edit-remove-all-images-btn {
   padding: 8px 16px;
   border: none;
   border-radius: 6px;
@@ -398,34 +398,34 @@
   transition: all 0.3s ease;
 }
 
-.change-image-btn {
+.contacts-edit-change-image-btn {
   background: #007bff;
   color: white;
 }
 
-.change-image-btn:hover {
+.contacts-edit-change-image-btn:hover {
   background: #0056b3;
 }
 
-.remove-image-btn {
+.contacts-edit-remove-image-btn {
   background: #dc3545;
   color: white;
 }
 
-.remove-image-btn:hover {
+.contacts-edit-remove-image-btn:hover {
   background: #c82333;
 }
 
-.remove-all-images-btn {
+.contacts-edit-remove-all-images-btn {
   background: #6c757d;
   color: white;
 }
 
-.remove-all-images-btn:hover {
+.contacts-edit-remove-all-images-btn:hover {
   background: #545b62;
 }
 
-.image-thumbnails {
+.contacts-edit-image-thumbnails {
   display: flex;
   gap: 10px;
   justify-content: center;
@@ -433,7 +433,7 @@
   margin-top: 20px;
 }
 
-.image-thumbnail {
+.contacts-edit-image-thumbnail {
   position: relative;
   width: 80px;
   height: 80px;
@@ -444,18 +444,18 @@
   transition: all 0.3s ease;
 }
 
-.image-thumbnail.active {
+.contacts-edit-image-thumbnail.active {
   border-color: #DBBA80;
   box-shadow: 0 0 0 2px rgba(219, 186, 128, 0.3);
 }
 
-.image-thumbnail img {
+.contacts-edit-image-thumbnail img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.thumbnail-number {
+.contacts-edit-thumbnail-number {
   position: absolute;
   top: 4px;
   right: 4px;
@@ -471,35 +471,8 @@
   font-weight: 600;
 }
 
-/* Admin Contacts Contact Details Section - Highly Specific */
-.admin-contacts-contact-details-section {
-  margin-top: 30px !important;
-  padding: 20px !important;
-  background: #f8f9fa !important;
-  border-radius: 12px !important;
-  border: 1px solid #e9ecef !important;
-}
-
-.admin-contacts-contact-details-section h3 {
-  margin-bottom: 20px !important;
-  color: #333 !important;
-  font-size: 18px !important;
-  font-weight: 600 !important;
-}
-
-.admin-contacts-detail-group {
-  margin-bottom: 25px !important;
-}
-
-.admin-contacts-detail-group h4 {
-  margin-bottom: 10px !important;
-  color: #666 !important;
-  font-size: 16px !important;
-  font-weight: 600 !important;
-}
-
-/* Legacy Contact Details Section */
-.contact-details-section {
+/* Contact Details Section */
+.contacts-edit-contact-details-section {
   margin-top: 30px;
   padding: 20px;
   background: #f8f9fa;
@@ -507,18 +480,18 @@
   border: 1px solid #e9ecef;
 }
 
-.contact-details-section h3 {
+.contacts-edit-contact-details-section h3 {
   margin-bottom: 20px;
   color: #333;
   font-size: 18px;
   font-weight: 600;
 }
 
-.detail-group {
+.contacts-edit-detail-group {
   margin-bottom: 25px;
 }
 
-.detail-group h4 {
+.contacts-edit-detail-group h4 {
   margin-bottom: 10px;
   color: #666;
   font-size: 16px;
@@ -526,25 +499,25 @@
 }
 
 /* Update Section */
-.update-section {
+.contacts-edit-update-section {
   margin-top: 30px;
   padding-top: 20px;
 }
 
-.update-divider {
+.contacts-edit-update-divider {
   height: 1px;
   background: #e9ecef;
   margin-bottom: 20px;
 }
 
-.update-actions {
+.contacts-edit-update-actions {
   display: flex;
   justify-content: center;
   gap: 12px;
 }
 
-.update-button,
-.cancel-button {
+.contacts-edit-update-button,
+.contacts-edit-cancel-button {
   padding: 12px 24px;
   border: none;
   border-radius: 6px;
@@ -554,97 +527,38 @@
   transition: all 0.3s ease;
 }
 
-.update-button {
+.contacts-edit-update-button {
   background: #007bff;
   color: white;
 }
 
-.update-button:hover:not(:disabled) {
+.contacts-edit-update-button:hover:not(:disabled) {
   background: #0056b3;
 }
 
-.cancel-button {
+.contacts-edit-cancel-button {
   background: #6c757d;
   color: white;
 }
 
-.cancel-button:hover:not(:disabled) {
+.contacts-edit-cancel-button:hover:not(:disabled) {
   background: #545b62;
 }
 
-.update-button:disabled,
-.cancel-button:disabled {
+.contacts-edit-update-button:disabled,
+.contacts-edit-cancel-button:disabled {
   opacity: 0.7;
   cursor: not-allowed;
 }
 
-/* Footer Section Styles (reused from LayoutEdit.css/AboutEdit.css/CollectionEdit.css/AuctionEdit.css) */
-.footer-content {
-  gap: 32px;
-}
-
-.tags-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 11px;
-  flex: 1;
-}
-
-.tag {
-  display: flex;
-  align-items: center;
-  gap: 21px;
-  padding: 5px 10px;
-  background: #1B1B1B;
-  border-radius: 20px;
-  color: white;
-  font-family: 'Open Sans', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.tag-close {
-  width: 10.5px;
-  height: 10.5px;
-  background: white;
-}
-
-.footer-details {
-  display: flex;
-  gap: 18px;
-  width: 100%;
-}
-
-.detail-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.submit-button {
-  width: 100%;
-  padding: 10px 20px;
-  background: #4C4C4C;
-  border-radius: 12px;
-  border: none;
-  color: #E7E7E7;
-  font-family: 'Jost', sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 22.4px;
-  cursor: pointer;
-  margin-top: 20px;
-}
-
 @media (max-width: 600px) {
-  .image-actions {
+  .contacts-edit-image-actions {
     flex-direction: column;
     align-items: center;
     gap: 8px;
     width: 100%;
   }
-  .image-preview-container {
+  .contacts-edit-image-preview-container {
     padding-bottom: 90px;
   }
 } 

@@ -1,11 +1,9 @@
 import React from 'react';
 import './LegalPages.css';
-import LegalNav from './LegalNav';
 
 const ShippingPolicy = () => {
   return (
-    <div className="legal-container">
-      <LegalNav />
+    <div className="legal-content">
       <div className="legal-title">Shipping Policy</div>
 
       <div className="legal-content">

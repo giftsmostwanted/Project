@@ -1,11 +1,12 @@
 import axios from 'axios';
 
 // Base URL for API calls
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://production-api-v4.eba-defumizg.ap-south-1.elasticbeanstalk.com/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8081/api';
 
 // Create axios instance
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 10000, // 10 second timeout
   headers: {
     'Content-Type': 'application/json',
   },
@@ -29,6 +30,12 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Handle timeout errors
+    if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+      console.error('API request timeout:', error);
+      error.message = 'Request timeout. Please check your connection and try again.';
+    }
+    
     if (error.response?.status === 401) {
       // Only logout if this is an auth-related endpoint failure
       const isAuthEndpoint = error.config?.url?.includes('/auth/');
@@ -64,6 +71,18 @@ export const authAPI = {
   // Get current user
   getCurrentUser: async () => {
     const response = await api.get('/auth/me');
+    return response.data;
+  },
+
+  // Google OAuth login
+  googleLogin: async (credential) => {
+    const response = await api.post('/auth/google/login', { credential });
+    return response.data;
+  },
+
+  // Google OAuth signup
+  googleSignup: async (credential) => {
+    const response = await api.post('/auth/google/signup', { credential });
     return response.data;
   },
 };
@@ -270,6 +289,50 @@ export const cartAPI = {
   saveCart: async (items) => {
     const response = await api.post('/cart', { items });
     return response.data;
+  },
+  clearCart: async () => {
+    const response = await api.delete('/cart');
+    return response.data;
+  }
+};
+
+// Auction Registration API
+export const auctionRegistrationAPI = {
+  getRegistration: async (auctionId) => {
+    const response = await api.get(`/auction-registrations/${auctionId}`);
+    return response.data;
+  },
+  getUserRegistrationForAuction: async (auctionId, userId) => {
+    const response = await api.get(`/auction-registrations/auction/${auctionId}/user/${userId}`);
+    return response.data;
+  },
+  saveRegistration: async (auctionId, data) => {
+    const response = await api.post(`/auction-registrations/${auctionId}`, data);
+    return response.data;
+  },
+  uploadDocument: async (auctionId, file, documentType) => {
+    const formData = new FormData();
+    formData.append('document', file);
+    formData.append('documentType', documentType);
+    
+    const response = await api.post(`/auction-registrations/${auctionId}/upload`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+  completeRegistration: async (auctionId) => {
+    const response = await api.post(`/auction-registrations/${auctionId}/complete`);
+    return response.data;
+  },
+  getAllRegistrations: async () => {
+    const response = await api.get('/auction-registrations/admin/all');
+    return response.data;
+  },
+  updateVerification: async (registrationId, data) => {
+    const response = await api.patch(`/auction-registrations/${registrationId}/verify`, data);
+    return response.data;
   }
 };
 
@@ -365,6 +428,46 @@ export const subscribeAPI = {
     const response = await api.post('/subscribe', data);
     return response.data;
   },
+};
+
+// Orders API
+export const ordersAPI = {
+  // Get all orders for admin
+  getAllOrders: async () => {
+    const response = await api.get('/orders/all');
+    return response.data;
+  },
+  // Get orders for a specific user
+  getUserOrders: async (userId) => {
+    const response = await api.get('/orders', { params: { userId } });
+    return response.data;
+  },
+  // Create new order
+  createOrder: async (orderData) => {
+    const response = await api.post('/orders', orderData);
+    return response.data;
+  },
+};
+
+// Buyer Analytics API
+export const getBuyersAnalytics = async () => {
+  try {
+    const response = await api.get('/analytics/buyers');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching buyers analytics:', error);
+    throw error;
+  }
+};
+
+export const getBuyerGrowth = async () => {
+  try {
+    const response = await api.get('/analytics/buyer-growth');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching buyer growth:', error);
+    throw error;
+  }
 };
 
 export default api; 

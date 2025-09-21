@@ -5,6 +5,8 @@ import Footer from '../../Footer/Footer';
 import AddToCartButton from '../../Cards/AddToCartButton';
 import { productAPI } from '../../../services/api';
 import { useCart } from '../../../context/CartContext';
+import { motion } from 'framer-motion';
+import ConfettiExplosion from 'react-confetti-explosion';
 
 const Buys = () => {
   const location = useLocation();
@@ -16,6 +18,9 @@ const Buys = () => {
   const [quantity, setQuantity] = useState(1);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loadingRelated, setLoadingRelated] = useState(true);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [showAddSuccess, setShowAddSuccess] = useState(false);
+  const [confettiKey, setConfettiKey] = useState(0);
   const productFromState = location.state?.product;
 
   const mainProduct = productFromState || {
@@ -76,13 +81,26 @@ const Buys = () => {
     navigate('/checkout');
   };
 
-  const handleAddToCart = () => {
-    // Add to cart functionality with quantity
-    addToCart({
-      ...mainProduct,
-      image: mainProduct.image || (Array.isArray(mainProduct.images) && mainProduct.images.length > 0 ? mainProduct.images[0] : undefined),
-      quantity: quantity
-    });
+  const handleAddToCart = async () => {
+    if (isAddingToCart) return;
+    setIsAddingToCart(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      addToCart({
+        ...mainProduct,
+        image: mainProduct.image || (Array.isArray(mainProduct.images) && mainProduct.images.length > 0 ? mainProduct.images[0] : undefined),
+        quantity: quantity
+      });
+      setShowAddSuccess(true);
+      setConfettiKey(prev => prev + 1);
+      setTimeout(() => {
+        setShowAddSuccess(false);
+      }, 2000);
+    } catch (error) {
+      console.error('Error adding item to cart:', error);
+    } finally {
+      setIsAddingToCart(false);
+    }
   };
 
   // Quantity handlers
@@ -254,9 +272,39 @@ const Buys = () => {
               </div>
             </div>
                 <div className="actionButtons">
-                  <button className="addToCartBtn" onClick={handleAddToCart}>
-                    <span className="addToCartBtnText">Add to Cart</span>
-                  </button>
+                  <motion.button 
+                    className="addToCartBtn" 
+                    onClick={handleAddToCart}
+                    disabled={isAddingToCart}
+                    whileTap={{ scale: 1.15 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                    style={{ position: 'relative' }}
+                  >
+                    <motion.span
+                      className="addToCartIcon"
+                      animate={showAddSuccess ? { scale: [1, 1.3, 0.9, 1.15, 1], rotate: [0, -10, 10, -5, 0] } : {}}
+                      transition={showAddSuccess ? { duration: 0.7, type: 'tween' } : {}}
+                      style={{ display: 'inline-block', marginRight: '8px' }}
+                    >
+                      {isAddingToCart ? '⏳' : showAddSuccess ? '✓' : '🛒'}
+                    </motion.span>
+                    <span className="addToCartBtnText">
+                      {isAddingToCart ? 'Adding...' : showAddSuccess ? 'Added!' : 'Add to Cart'}
+                    </span>
+                    {showAddSuccess && (
+                      <span style={{ position: 'absolute', left: '50%', top: '0', transform: 'translateX(-50%)', pointerEvents: 'none', zIndex: 10 }}>
+                        <ConfettiExplosion 
+                          key={confettiKey} 
+                          particleCount={40} 
+                          duration={1800} 
+                          force={0.6} 
+                          width={220} 
+                          height={160} 
+                          colors={['#DBBA80', '#FFD700', '#F5E6D3', '#C9A86A', '#E5C07B', '#FFFBE9', '#BFA76A']} 
+                        />
+                      </span>
+                    )}
+                  </motion.button>
                   <button className="buyNowBtn" onClick={handleBuyNow}>
                     <span className="buyNowBtnText">Buy Now</span>
                   </button>

@@ -7,7 +7,7 @@
   padding: 20px;
 }
 
-.section-card {
+.top-bidder-edit-section-card {
   padding: 10px;
   background: white;
   box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.05);
@@ -15,14 +15,14 @@
   margin-bottom: 20px;
 }
 
-.section-header {
+.top-bidder-edit-section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 20px;
 }
 
-.section-title {
+.top-bidder-edit-section-title {
   color: black;
   font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 28px;
@@ -31,7 +31,7 @@
   margin: 0;
 }
 
-.add-bidder-btn {
+.top-bidder-edit-add-bidder-btn {
   padding: 8px 16px;
   background: #DBBA80;
   border-radius: 6px;
@@ -44,22 +44,22 @@
   transition: background-color 0.3s ease;
 }
 
-.add-bidder-btn:hover {
+.top-bidder-edit-add-bidder-btn:hover {
   background: #c4a56f;
 }
 
-.add-bidder-btn:disabled {
+.top-bidder-edit-add-bidder-btn:disabled {
   background: #ccc;
   cursor: not-allowed;
 }
 
-.section-content {
+.top-bidder-edit-section-content {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-.success-message {
+.top-bidder-edit-success-message {
   padding: 10px;
   background: #d4edda;
   color: #155724;
@@ -68,7 +68,7 @@
   font-size: 14px;
 }
 
-.error-message {
+.top-bidder-edit-error-message {
   padding: 10px;
   background: #f8d7da;
   color: #721c24;
@@ -77,7 +77,7 @@
   font-size: 14px;
 }
 
-.loading-message {
+.top-bidder-edit-loading-message {
   text-align: center;
   padding: 20px;
   color: #666;
@@ -85,14 +85,14 @@
 }
 
 /* Form Styles */
-.bidder-form-container {
+.top-bidder-edit-bidder-form-container {
   background: #f8f9fa;
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 20px;
 }
 
-.form-title {
+.top-bidder-edit-form-title {
   color: #333;
   font-size: 20px;
   font-weight: 600;
@@ -100,31 +100,31 @@
   font-family: 'Jost', sans-serif;
 }
 
-.bidder-form {
+.top-bidder-edit-bidder-form {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-.form-row {
+.top-bidder-edit-form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 18px;
 }
 
-.input-group {
+.top-bidder-edit-input-group {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.input-header {
+.top-bidder-edit-input-header {
   display: flex;
   justify-content: space-between;
   padding: 0 10px;
 }
 
-.input-header span {
+.top-bidder-edit-input-header span {
   color: #111111;
   font-family: 'Open Sans', sans-serif;
   font-size: 12px;
@@ -132,11 +132,11 @@
   line-height: 16.8px;
 }
 
-.char-count {
+.top-bidder-edit-char-count {
   color: #606060 !important;
 }
 
-.input-field {
+.top-bidder-edit-input-field {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -145,7 +145,7 @@
   outline: 1px solid #EAEAEA;
 }
 
-.input-field input {
+.top-bidder-edit-input-field input {
   flex: 1;
   border: none;
   outline: none;
@@ -157,12 +157,12 @@
   background: transparent;
 }
 
-.input-field input::placeholder {
+.top-bidder-edit-input-field input::placeholder {
   color: #999;
 }
 
 /* Image Upload Styles */
-.image-upload-area {
+.top-bidder-edit-image-upload-area {
   border: 2px dashed #ddd;
   border-radius: 12px;
   padding: 30px;
@@ -172,52 +172,52 @@
   background: #fafafa;
 }
 
-.image-upload-area:hover {
+.top-bidder-edit-image-upload-area:hover {
   border-color: #DBBA80;
   background: #fff8eb;
 }
 
-.image-upload-area.drag-over {
+.top-bidder-edit-image-upload-area.top-bidder-edit-drag-over {
   border-color: #DBBA80;
   background: #fff8eb;
 }
 
-.upload-placeholder {
+.top-bidder-edit-upload-placeholder {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
 }
 
-.upload-icon {
+.top-bidder-edit-upload-icon {
   font-size: 48px;
   color: #ccc;
 }
 
-.upload-placeholder p {
+.top-bidder-edit-upload-placeholder p {
   margin: 0;
   color: #666;
   font-size: 14px;
 }
 
-.upload-hint {
+.top-bidder-edit-upload-hint {
   font-size: 12px !important;
   color: #999 !important;
 }
 
-.image-preview-container {
+.top-bidder-edit-image-preview-container {
   position: relative;
   display: inline-block;
 }
 
-.image-preview {
+.top-bidder-edit-image-preview {
   max-width: 200px;
   max-height: 200px;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.change-image-btn {
+.top-bidder-edit-change-image-btn {
   position: absolute;
   bottom: 10px;
   left: 50%;
@@ -232,18 +232,18 @@
   transition: background 0.3s ease;
 }
 
-.change-image-btn:hover {
+.top-bidder-edit-change-image-btn:hover {
   background: rgba(0,0,0,0.9);
 }
 
-.form-actions {
+.top-bidder-edit-form-actions {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
   margin-top: 10px;
 }
 
-.save-btn {
+.top-bidder-edit-save-btn {
   padding: 10px 20px;
   background: #DBBA80;
   color: white;
@@ -255,16 +255,16 @@
   transition: background 0.3s ease;
 }
 
-.save-btn:hover {
+.top-bidder-edit-save-btn:hover {
   background: #c4a56f;
 }
 
-.save-btn:disabled {
+.top-bidder-edit-save-btn:disabled {
   background: #ccc;
   cursor: not-allowed;
 }
 
-.cancel-btn {
+.top-bidder-edit-cancel-btn {
   padding: 10px 20px;
   background: #f8f9fa;
   color: #666;
@@ -276,17 +276,17 @@
   transition: all 0.3s ease;
 }
 
-.cancel-btn:hover {
+.top-bidder-edit-cancel-btn:hover {
   background: #e9ecef;
   color: #333;
 }
 
 /* Bidders List Styles */
-.bidders-list {
+.top-bidder-edit-bidders-list {
   margin-top: 20px;
 }
 
-.list-title {
+.top-bidder-edit-list-title {
   color: #333;
   font-size: 18px;
   font-weight: 600;
@@ -294,7 +294,7 @@
   font-family: 'Jost', sans-serif;
 }
 
-.empty-state {
+.top-bidder-edit-empty-state {
   text-align: center;
   padding: 40px;
   color: #666;
@@ -303,18 +303,18 @@
   border: 1px dashed #ddd;
 }
 
-.empty-state p {
+.top-bidder-edit-empty-state p {
   margin: 0;
   font-size: 16px;
 }
 
-.bidders-grid {
+.top-bidder-edit-bidders-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;
 }
 
-.bidder-card {
+.top-bidder-edit-bidder-card {
   background: white;
   border: 1px solid #e9ecef;
   border-radius: 12px;
@@ -324,12 +324,12 @@
   box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
-.bidder-card:hover {
+.top-bidder-edit-bidder-card:hover {
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   transform: translateY(-2px);
 }
 
-.bidder-image {
+.top-bidder-edit-bidder-image {
   width: 100%;
   height: 120px;
   overflow: hidden;
@@ -337,17 +337,17 @@
   margin-bottom: 12px;
 }
 
-.bidder-image img {
+.top-bidder-edit-bidder-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.bidder-details {
+.top-bidder-edit-bidder-details {
   margin-bottom: 12px;
 }
 
-.bidder-name {
+.top-bidder-edit-bidder-name {
   color: #333;
   font-size: 16px;
   font-weight: 600;
@@ -355,7 +355,7 @@
   font-family: 'Jost', sans-serif;
 }
 
-.bidder-bid {
+.top-bidder-edit-bidder-bid {
   color: #DBBA80;
   font-size: 14px;
   font-weight: 600;
@@ -363,7 +363,7 @@
   font-family: 'Open Sans', sans-serif;
 }
 
-.bidder-item {
+.top-bidder-edit-bidder-item {
   color: #666;
   font-size: 12px;
   margin: 0;
@@ -371,13 +371,13 @@
   line-height: 1.4;
 }
 
-.bidder-actions {
+.top-bidder-edit-bidder-actions {
   display: flex;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.edit-btn {
+.top-bidder-edit-edit-btn {
   padding: 6px 12px;
   background: #DBBA80;
   color: white;
@@ -389,11 +389,11 @@
   transition: background 0.3s ease;
 }
 
-.edit-btn:hover {
+.top-bidder-edit-edit-btn:hover {
   background: #c4a56f;
 }
 
-.delete-btn {
+.top-bidder-edit-delete-btn {
   padding: 6px 12px;
   background: #dc3545;
   color: white;
@@ -405,18 +405,18 @@
   transition: background 0.3s ease;
 }
 
-.delete-btn:hover {
+.top-bidder-edit-delete-btn:hover {
   background: #c82333;
 }
 
-.reorder-controls {
+.top-bidder-edit-reorder-controls {
   display: flex;
   gap: 4px;
   justify-content: center;
 }
 
-.move-up-btn,
-.move-down-btn {
+.top-bidder-edit-move-up-btn,
+.top-bidder-edit-move-down-btn {
   width: 28px;
   height: 28px;
   background: #f8f9fa;
@@ -431,8 +431,8 @@
   justify-content: center;
 }
 
-.move-up-btn:hover,
-.move-down-btn:hover {
+.top-bidder-edit-move-up-btn:hover,
+.top-bidder-edit-move-down-btn:hover {
   background: #e9ecef;
   color: #333;
   border-color: #adb5bd;
@@ -440,25 +440,25 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
-  .form-row {
+  .top-bidder-edit-form-row {
     grid-template-columns: 1fr;
   }
   
-  .bidders-grid {
+  .top-bidder-edit-bidders-grid {
     grid-template-columns: 1fr;
   }
   
-  .section-header {
+  .top-bidder-edit-section-header {
     flex-direction: column;
     gap: 12px;
     align-items: flex-start;
   }
   
-  .form-actions {
+  .top-bidder-edit-form-actions {
     flex-direction: column;
   }
   
-  .bidder-actions {
+  .top-bidder-edit-bidder-actions {
     flex-direction: column;
   }
 } 

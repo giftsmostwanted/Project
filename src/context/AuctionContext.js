@@ -5,17 +5,20 @@ const AuctionContext = createContext();
 
 export const AuctionProvider = ({ children }) => {
   const [auctionItems, setAuctionItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Load data from backend on component mount
+  // Load data from backend on component mount with delay
   useEffect(() => {
-    loadAuctions();
+    if (window.requestIdleCallback) {
+      requestIdleCallback(loadAuctions);
+    } else {
+      setTimeout(loadAuctions, 100);
+    }
   }, []);
 
   const loadAuctions = async () => {
     try {
-      setLoading(true);
       setError(null);
       const auctions = await auctionAPI.getAllAuctions();
       setAuctionItems(auctions);
@@ -23,8 +26,6 @@ export const AuctionProvider = ({ children }) => {
     } catch (error) {
       console.error('Error loading auctions from backend:', error);
       setError('Failed to load auctions');
-    } finally {
-      setLoading(false);
     }
   };
 

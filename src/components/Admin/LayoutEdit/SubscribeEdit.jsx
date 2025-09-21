@@ -51,17 +51,17 @@ const SubscribeEdit = () => {
   };
 
   return (
-    <div className="section-card">
-      <h2 className="section-title">Edit Subscribe Section Images</h2>
-      <div className="section-content">
+    <div className="subscribe-edit-section-card">
+      <h2 className="subscribe-edit-section-title">Edit Subscribe Section Images</h2>
+      <div className="subscribe-edit-section-content">
         {success && <div style={{ color: 'green', marginBottom: 10 }}>{success}</div>}
         {error && <div style={{ color: 'red', marginBottom: 10 }}>{error}</div>}
         <form onSubmit={handleSave}>
-          <div className="input-group">
-            <div className="input-header">
+          <div className="subscribe-edit-input-group">
+            <div className="subscribe-edit-input-header">
               <span>Background Image (.subscription-section)</span>
             </div>
-            <div className="input-field">
+            <div className="subscribe-edit-input-field">
               <input
                 type="file"
                 accept="image/*"
@@ -69,7 +69,7 @@ const SubscribeEdit = () => {
                 style={{ display: 'none' }}
                 onChange={handleBgChange}
               />
-              <button type="button" className="edit-btn" onClick={() => bgInputRef.current.click()}>
+              <button type="button" className="subscribe-edit-edit-btn" onClick={() => bgInputRef.current.click()}>
                 {bgImage ? 'Change' : 'Upload'}
               </button>
               {bgImage && (
@@ -78,11 +78,11 @@ const SubscribeEdit = () => {
             </div>
           </div>
 
-          <div className="input-group">
-            <div className="input-header">
+          <div className="subscribe-edit-input-group">
+            <div className="subscribe-edit-input-header">
               <span>Rectangle Image (img.rectangle)</span>
             </div>
-            <div className="input-field">
+            <div className="subscribe-edit-input-field">
               <input
                 type="file"
                 accept="image/*"
@@ -90,7 +90,7 @@ const SubscribeEdit = () => {
                 style={{ display: 'none' }}
                 onChange={handleRectChange}
               />
-              <button type="button" className="edit-btn" onClick={() => rectInputRef.current.click()}>
+              <button type="button" className="subscribe-edit-edit-btn" onClick={() => rectInputRef.current.click()}>
                 {rectImage ? 'Change' : 'Upload'}
               </button>
               {rectImage && (
@@ -99,7 +99,7 @@ const SubscribeEdit = () => {
             </div>
           </div>
 
-          <button type="submit" className="submit-button" style={{ marginTop: 24 }}>
+          <button type="submit" className="subscribe-edit-submit-button" style={{ marginTop: 24 }}>
             Save Images
           </button>
         </form>

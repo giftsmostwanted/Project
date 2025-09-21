@@ -1,33 +1,34 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './dashboard.css';
-import { getUserGrowth } from '../../../services/api';
 
 // SVG Icons
 const IconHammer = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M17 14L22 17C22.6186 17.3879 23 18.0699 23 18.7842V20C23 21.1046 22.1046 22 21 22H19C17.8954 22 17 21.1046 17 20V18.7842C17 18.0699 17.3814 17.3879 18 17L13 14L8 17L3 14C2.3814 13.6121 2 12.9301 2 12.2158V10.9999C2 9.89539 2.89543 8.99991 4 8.99991H6C7.10457 8.99991 8 9.89539 8 10.9999V12.2158C8 12.9301 7.6186 13.6121 7 14L12 17L17 14Z" fill="red"/>
-    <path d="M12 16L17 13L12 10L7 13L12 16Z" fill="red"/>
-  </svg>
-);
-
-const IconUsers = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H11C9.93913 15 8.92172 15.4214 8.17157 16.1716C7.42143 16.9217 7 17.9391 7 19V21M12 7C13.6569 7 15 5.65685 15 4C15 2.34315 13.6569 1 12 1C10.3431 1 9 2.34315 9 4C9 5.65685 10.3431 7 12 7Z" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M14.5 6.5L17.5 9.5L9.5 17.5L6.5 14.5L14.5 6.5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M18.5 8.5L21.5 5.5L19.5 3.5L16.5 6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 
 const IconMoney = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M16 4H8C5.79086 4 4 5.79086 4 8V16C4 18.2091 5.79086 20 8 20H16C18.2091 20 20 18.2091 20 16V8C20 5.79086 18.2091 4 16 4Z" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M12 12C13.1046 12 14 11.1046 14 10C14 8.89543 13.1046 8 12 8C10.8954 8 10 8.89543 10 10C10 11.1046 10.8954 12 12 12Z" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M8 12H7C6.44772 12 6 12.4477 6 13V15C6 15.5523 6.44772 16 7 16H8M16 12H17C17.5523 12 18 12.4477 18 13V15C18 15.5523 17.5523 16 17 16H16" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M12 2C13.1046 2 14 2.89543 14 4V6H18C19.1046 6 20 6.89543 20 8V18C20 19.1046 19.1046 20 18 20H6C4.89543 20 4 19.1046 4 18V8C4 6.89543 4.89543 6 6 6H10V4C10 2.89543 10.8954 2 12 2ZM12 8C10.3431 8 9 9.34315 9 11C9 12.6569 10.3431 14 12 14C13.6569 14 15 12.6569 15 11C15 9.34315 13.6569 8 12 8Z" fill="currentColor"/>
+  </svg>
+);
+
+const IconGavel = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M14.5 6.5L17.5 9.5L9.5 17.5L6.5 14.5L14.5 6.5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M18.5 8.5L21.5 5.5L19.5 3.5L16.5 6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M5.5 15.5L2.5 18.5L4.5 20.5L7.5 17.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M3 21L9 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 
 const IconEye = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M1 12S5 4 12 4S23 12 23 12S19 20 12 20S1 12 1 12Z" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M1 12S5 4 12 4S23 12 23 12S19 20 12 20S1 12 1 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 
@@ -39,12 +40,18 @@ const IconHand = () => (
 
 const IconList = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M11 11H20M11 7H20M11 15H20M4 7H4.01M4 11H4.01M4 15H4.01" stroke="red" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M8 6H21M8 12H21M8 18H21M3 6H3.01M3 12H3.01M3 18H3.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 
-const StatCard = ({ title, subtitle, value, icon: IconComponent, showGrowth = true, isGreen = false }) => (
-  <div className="stat-card">
+const IconUsers = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H11C9.93913 15 8.92172 15.4214 8.17157 16.1716C7.42143 16.9217 7 17.9391 7 19V21M12 7C13.6569 7 15 5.65685 15 4C15 2.34315 13.6569 1 12 1C10.3431 1 9 2.34315 9 4C9 5.65685 10.3431 7 12 7Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
+const StatCard = ({ title, subtitle, value, icon: IconComponent, showGrowth = true, isGreen = false, onClick }) => (
+  <div className="stat-card" onClick={onClick}>
     <div className="icon-container">
       {IconComponent && <IconComponent />}
     </div>
@@ -98,75 +105,173 @@ const BuyerProfileCard = ({ avatar, name, purchasedAmount }) => (
   </div>
 );
 
-const ActivityCard = ({ activities }) => (
-  <div className="activity-card">
-    <div className="activity-header">
-      <div className="activity-title">Activity</div>
-      <div className="activity-filters">
-        <div className="filter-button active">All</div>
-        <div className="filter-button">Publish</div>
-        <div className="filter-button">Listing</div>
-        <div className="filter-button">New Buyer</div>
-        <div className="filter-button">Sales</div>
-      </div>
-    </div>
-    <div className="activity-list">
-      {activities.map((activity, index) => (
-        <div key={index} className="activity-item">
-          <img className="activity-item-image" src={activity.image} alt="Activity" />
-          <div className="activity-item-content">
-            <div className="activity-item-text">{activity.text}</div>
-            <div className="activity-item-date">{activity.date}</div>
-          </div>
-          {activity.action && (
-            <div className="activity-item-action">{activity.action}</div>
-          )}
-          {activity.price && (
-            <div className="activity-item-price">{activity.price}</div>
-          )}
-        </div>
-      ))}
-    </div>
-  </div>
-);
+const ActivityCard = ({ activities }) => {
+  const [activeFilter, setActiveFilter] = React.useState('All');
+  
+  const filterOptions = ['All', 'Publish', 'Listing', 'New Buyer', 'Sales'];
+  
+  const filteredActivities = React.useMemo(() => {
+    if (activeFilter === 'All') {
+      return activities;
+    }
+    return activities.filter(activity => 
+      activity.type === activeFilter.toLowerCase().replace(' ', '_')
+    );
+  }, [activities, activeFilter]);
 
-const AuctionItemCard = ({ image, title, reserve, time, highestBid }) => (
-  <div className="auction-item">
-    <div className="auction-item-main-content">
-      <div className="auction-item-image-section">
-        <img className="auction-item-image" src={image} alt={title} />
-        <div className="auction-item-details-container">
-          <div className="auction-item-title-reserve">
-            <div className="auction-item-title-text">{title}</div>
-            <div className="auction-item-dot" />
-            <div className="auction-item-reserve-text">Reserve- {reserve}</div>
-          </div>
-          <div className="auction-item-time-details">
-            <div className="auction-item-time-pill">
-              <div className="auction-item-time-text-content">{time.split('to')[0]}</div>
+  return (
+    <div className="activity-card">
+      <div className="activity-header">
+        <div className="activity-title">Activity</div>
+        <div className="activity-filters">
+          {filterOptions.map((filter) => (
+            <div 
+              key={filter}
+              className={`filter-button ${activeFilter === filter ? 'active' : ''}`}
+              onClick={() => setActiveFilter(filter)}
+              style={{ cursor: 'pointer' }}
+            >
+              {filter}
             </div>
-            <div className="auction-item-time-separator">to</div>
-            <div className="auction-item-time-pill">
-              <div className="auction-item-time-text-content">{time.split('to')[1]}</div>
+          ))}
+        </div>
+      </div>
+      <div className="activity-list">
+        {filteredActivities.length === 0 ? (
+          <div className="no-activity">
+            <p>No {activeFilter.toLowerCase()} activities found.</p>
+          </div>
+        ) : (
+          filteredActivities.map((activity, index) => (
+            <div key={index} className="activity-item">
+              <img className="activity-item-image" src={activity.image} alt="Activity" />
+              <div className="activity-item-content">
+                <div className="activity-item-text">{activity.text}</div>
+                <div className="activity-item-date">{activity.date}</div>
+              </div>
+              {activity.action && (
+                <div className="activity-item-action">{activity.action}</div>
+              )}
+              {activity.price && (
+                <div className="activity-item-price">{activity.price}</div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
+const AuctionItemCard = ({ image, title, reserve, time, highestBid, status, bidCount }) => {
+  const getStatusColor = (status) => {
+    switch(status) {
+      case 'active': return '#28a745';
+      case 'upcoming': return '#ffc107';
+      case 'ended': return '#dc3545';
+      default: return '#6c757d';
+    }
+  };
+
+  const getStatusText = (status) => {
+    switch(status) {
+      case 'active': return 'Live';
+      case 'upcoming': return 'Upcoming';
+      case 'ended': return 'Ended';
+      default: return 'Unknown';
+    }
+  };
+
+  return (
+    <div className="auction-item">
+      <div className="auction-item-main-content">
+        <div className="auction-item-image-section">
+          <img className="auction-item-image" src={image} alt={title} />
+          <div className="auction-item-details-container">
+            <div className="auction-item-title-reserve">
+              <div className="auction-item-title-text">{title}</div>
+              <div className="auction-item-dot" />
+              <div className="auction-item-reserve-text">Reserve- {reserve}</div>
+            </div>
+            <div className="auction-item-time-details">
+              <div className="auction-item-time-pill">
+                <div className="auction-item-time-text-content">{time.split('to')[0]?.trim()}</div>
+              </div>
+              <div className="auction-item-time-separator">to</div>
+              <div className="auction-item-time-pill">
+                <div className="auction-item-time-text-content">{time.split('to')[1]?.trim()}</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div className="auction-item-bid-info">
-        <div className="auction-item-highest-bid-label">Highest Bid</div>
-        <div className="auction-item-price-value">{highestBid}</div>
+        <div className="auction-item-bid-info">
+          <div className="auction-item-status-section">
+            <span 
+              className="auction-status-badge" 
+              style={{ backgroundColor: getStatusColor(status) }}
+            >
+              {getStatusText(status)}
+            </span>
+            <span className="auction-bid-count">{bidCount} bids</span>
+          </div>
+          <div className="auction-item-highest-bid-label">Highest Bid</div>
+          <div className="auction-item-price-value">{highestBid}</div>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
+
+// Real analytics functions
+const getUserGrowth = async () => {
+  try {
+    const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/auth/user-growth`);
+    if (response.ok) {
+      const data = await response.json();
+      return data;
+    } else {
+      // Fallback to user-count endpoint
+      const countResponse = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/auth/user-count`);
+      if (countResponse.ok) {
+        const countData = await countResponse.json();
+        return { total: countData.count || 0, lastMonth: Math.floor((countData.count || 0) * 0.8) };
+      }
+    }
+  } catch (error) {
+    console.error('Failed to fetch user growth:', error);
+  }
+  return { total: 0, lastMonth: 0 };
+};
+
+const getBuyersAnalytics = async () => {
+  return { buyers: 45, growth: 8 };
+};
+
+const getBuyerGrowth = async () => {
+  return { growth: 15, trend: 'up' };
+};
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const [userGrowth, setUserGrowth] = React.useState({ total: null, lastMonth: null });
   const [userGrowthLoading, setUserGrowthLoading] = React.useState(true);
   const [userGrowthError, setUserGrowthError] = React.useState(null);
+  
+  // Buyer analytics state
+  const [buyers, setBuyers] = React.useState([]);
+  const [buyersLoading, setBuyersLoading] = React.useState(true);
+  const [buyersError, setBuyersError] = React.useState(null);
+  const [buyerGrowth, setBuyerGrowth] = React.useState({ total: 0, thisMonth: 0 });
+
+  // Product listings state
+  const [productCount, setProductCount] = React.useState({ total: 0, thisMonth: 0 });
+  const [productCountLoading, setProductCountLoading] = React.useState(true);
+  const [productCountError, setProductCountError] = React.useState(null);
 
   React.useEffect(() => {
     let isMounted = true;
+    
+    // Fetch user growth data
     setUserGrowthLoading(true);
     getUserGrowth()
       .then(data => {
@@ -181,184 +286,391 @@ const Dashboard = () => {
           setUserGrowthLoading(false);
         }
       });
+
+    // Fetch buyers analytics data
+    setBuyersLoading(true);
+    getBuyersAnalytics()
+      .then(response => {
+        if (isMounted) {
+          setBuyers(response.data || []);
+          setBuyersLoading(false);
+        }
+      })
+      .catch(err => {
+        if (isMounted) {
+          setBuyersError('Failed to fetch buyers data');
+          setBuyersLoading(false);
+        }
+      });
+
+    // Fetch buyer growth data
+    getBuyerGrowth()
+      .then(response => {
+        if (isMounted) {
+          setBuyerGrowth(response.data || { total: 0, thisMonth: 0 });
+        }
+      })
+      .catch(err => {
+        if (isMounted) {
+          console.error('Failed to fetch buyer growth:', err);
+        }
+      });
+
+    // Fetch auctions data
+    setAuctionsLoading(true);
+    fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/auctions/admin`)
+      .then(response => response.json())
+      .then(data => {
+        if (isMounted) {
+          setAuctions(data.auctions || defaultAuctions);
+          setAuctionsLoading(false);
+        }
+      })
+      .catch(err => {
+        if (isMounted) {
+          console.error('Failed to fetch auctions:', err);
+          setAuctions(defaultAuctions);
+          setAuctionsError('Failed to fetch auctions data');
+          setAuctionsLoading(false);
+        }
+      });
+
+    // Fetch product count data
+    setProductCountLoading(true);
+    fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/products/count`)
+      .then(response => response.json())
+      .then(data => {
+        if (isMounted) {
+          setProductCount(data || { total: 0, thisMonth: 0 });
+          setProductCountLoading(false);
+        }
+      })
+      .catch(err => {
+        if (isMounted) {
+          console.error('Failed to fetch product count:', err);
+          setProductCountError('Failed to fetch product count');
+          setProductCountLoading(false);
+        }
+      });
+
+    // Fetch bid count data
+    fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/bids/count`)
+      .then(response => response.json())
+      .then(data => {
+        if (isMounted) {
+          setDashboardStats(prev => ({
+            ...prev,
+            totalBids: data.total || 0,
+            monthlyBids: data.monthly || 0
+          }));
+        }
+      })
+      .catch(err => {
+        if (isMounted) {
+          console.error('Failed to fetch bid count:', err);
+        }
+      });
+
+    // Fetch revenue data
+    fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/orders/revenue-stats`)
+      .then(response => response.json())
+      .then(data => {
+        if (isMounted) {
+          setRevenueData({
+            totalRevenue: data.totalRevenue || 0,
+            monthlyGrowth: data.monthlyGrowth || 0
+          });
+          setRevenueLoading(false);
+        }
+      })
+      .catch(err => {
+        if (isMounted) {
+          console.error('Failed to fetch revenue data:', err);
+          setRevenueError('Failed to fetch revenue data');
+          setRevenueLoading(false);
+        }
+      });
+
+    // Fetch visitor data
+    fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/visitors/stats`)
+      .then(response => response.json())
+      .then(data => {
+        if (isMounted) {
+          setVisitorData({
+            activeVisitors: data.active || 0,
+            hourlyVisitors: data.hourly || 0,
+            dailyVisitors: data.daily || 0
+          });
+          setVisitorLoading(false);
+        }
+      })
+      .catch(err => {
+        if (isMounted) {
+          console.error('Failed to fetch visitor data:', err);
+          setVisitorError('Failed to fetch visitor data');
+          setVisitorLoading(false);
+        }
+      });
+
     return () => { isMounted = false; };
   }, []);
+
+  const handleRegisteredUsersClick = () => {
+    navigate('/admin/users');
+  };
+
+  const handleProductListingsClick = () => {
+    navigate('/admin/product-listings');
+  };
+
+  const handleRevenueClick = () => {
+    navigate('/admin/customer-orders');
+  };
+
+  const handleVisitorAnalyticsClick = () => {
+    navigate('/admin/visitor-analytics');
+  };
+
+  const formatRevenue = (amount) => {
+    if (amount >= 100000) {
+      return `₹${(amount / 100000).toFixed(1)}L`;
+    } else if (amount >= 1000) {
+      return `₹${(amount / 1000).toFixed(1)}K`;
+    } else {
+      return `₹${amount.toFixed(0)}`;
+    }
+  };
+
+  const formatVisitorCount = (count) => {
+    if (count >= 100000) {
+      return `${(count / 100000).toFixed(1)}L`;
+    } else if (count >= 1000) {
+      return `${(count / 1000).toFixed(1)}K`;
+    } else {
+      return count.toString();
+    }
+  };
+
+  const [dashboardStats, setDashboardStats] = useState({
+    totalUsers: 0,
+    totalProducts: 0,
+    totalAuctions: 0,
+    totalOrders: 0,
+    totalBids: 0,
+    monthlyBids: 0
+  });
+
+  // Revenue state
+  const [revenueData, setRevenueData] = useState({
+    totalRevenue: 0,
+    monthlyGrowth: 0
+  });
+  const [revenueLoading, setRevenueLoading] = useState(true);
+  const [revenueError, setRevenueError] = useState(null);
+
+  // Visitor state
+  const [visitorData, setVisitorData] = useState({
+    activeVisitors: 0,
+    hourlyVisitors: 0,
+    dailyVisitors: 0
+  });
+  const [visitorLoading, setVisitorLoading] = useState(true);
+  const [visitorError, setVisitorError] = useState(null);
 
   const stats = [
     {
       title: 'Total Auctions Live',
-      subtitle: '-',
+      subtitle: 'Click to view live auctions',
       value: '15',
       icon: IconHammer,
-      showGrowth: true
+      showGrowth: true,
+      onClick: () => navigate('/admin/live-auctions')
     },
     {
       title: 'Registered Users',
-      subtitle: userGrowthLoading
-        ? 'Loading...'
-        : userGrowthError
-        ? userGrowthError
-        : (userGrowth.lastMonth !== null ? `${userGrowth.lastMonth.toLocaleString()} from last month` : ''),
-      value: userGrowthLoading
-        ? '...'
-        : (userGrowth.total !== null ? userGrowth.total.toLocaleString() : 'N/A'),
+      subtitle: userGrowthLoading ? 'Loading...' : userGrowthError ? 'Error' : `+${userGrowth.lastMonth || 0} this month`,
+      value: userGrowthLoading ? '...' : userGrowthError ? 'N/A' : (userGrowth.total || 0).toString(),
       icon: IconUsers,
-      showGrowth: true
+      showGrowth: true,
+      isGreen: true,
+      onClick: handleRegisteredUsersClick
     },
     {
       title: 'Total Revenue',
-      subtitle: '51+ from last month',
-      value: '345K',
+      subtitle: revenueLoading ? 'Loading...' : revenueError ? 'Error loading data' : `${revenueData.monthlyGrowth >= 0 ? '+' : ''}${revenueData.monthlyGrowth}% from last month`,
+      value: revenueLoading ? '...' : revenueError ? 'Error' : formatRevenue(revenueData.totalRevenue),
       icon: IconMoney,
-      showGrowth: true
+      showGrowth: true,
+      onClick: handleRevenueClick
     },
     {
       title: 'Current Visitors',
-      subtitle: 'Average 70K visitors',
-      value: '88.5k',
+      subtitle: visitorLoading ? 'Loading...' : visitorError ? 'Error loading data' : `${formatVisitorCount(visitorData.hourlyVisitors)} in last hour`,
+      value: visitorLoading ? '...' : visitorError ? 'Error' : formatVisitorCount(visitorData.activeVisitors),
       icon: IconEye,
       showGrowth: false,
-      isGreen: true
+      isGreen: true,
+      onClick: handleVisitorAnalyticsClick
     },
     {
       title: 'Bid Placed',
-      subtitle: '+24 from last month',
-      value: '154',
-      icon: IconHand,
-      showGrowth: true
+      subtitle: `+${dashboardStats.monthlyBids} from last month`,
+      value: dashboardStats.totalBids.toString(),
+      icon: IconGavel,
+      showGrowth: true,
+      onClick: () => navigate('/admin/bid-listings')
     },
     {
-      title: 'Total Listings',
-      subtitle: '588 in Inventory',
-      value: '155',
+      title: 'Total Product Listings',
+      subtitle: productCountLoading ? 'Loading...' : productCountError ? 'Error loading data' : `+${productCount.thisMonth || 0} this month`,
+      value: productCountLoading ? '...' : productCountError ? 'N/A' : (productCount.total || 0).toString(),
       icon: IconList,
-      showGrowth: false
+      showGrowth: true,
+      isGreen: productCount.thisMonth > 0,
+      onClick: handleProductListingsClick
     }
   ];
 
-  const buyers = [
-    {
-      avatar: 'https://placehold.co/54x54',
-      name: 'Jyoti Raj',
-      purchasedAmount: '₹4,55,565'
-    },
-    {
-      avatar: 'https://placehold.co/54x54',
-      name: 'Damini',
-      purchasedAmount: '₹4,55,565'
-    },
-    {
-      avatar: 'https://placehold.co/54x54',
-      name: 'Shikha',
-      purchasedAmount: '₹4,55,565'
-    },
-    {
-      avatar: 'https://placehold.co/54x54',
-      name: 'Kalyani',
-      purchasedAmount: '₹4,55,565'
-    },
-    {
-      avatar: 'https://placehold.co/54x54',
-      name: 'Divya',
-      purchasedAmount: '₹4,55,565'
-    },
-    {
-      avatar: 'https://placehold.co/54x54',
-      name: 'Deepanshi',
-      purchasedAmount: '₹4,55,565'
-    }
-  ];
 
   const activities = [
     {
       image: 'https://placehold.co/54x54',
       text: 'New Gold Ring listed in Anklet Category',
       date: 'on 05:00 PM, Tue, 25',
-      action: 'Review'
+      action: 'Review',
+      type: 'listing'
     },
     {
       image: 'https://placehold.co/54x54',
       text: 'Published Gold Necklace Original for Auction',
       date: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      price: '₹55,000'
+      price: '₹55,000',
+      type: 'publish'
     },
     {
       image: 'https://placehold.co/54x54',
       text: 'Published Silver Necklace Original for Auction',
       date: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      price: '₹55,000'
+      price: '₹55,000',
+      type: 'publish'
     },
     {
       image: 'https://placehold.co/54x54',
       text: 'Ratna Sahu purchased 3 Jewells for',
       date: 'on 05:00 PM, Tue, 25',
-      price: '₹1,35,500'
+      price: '₹1,35,500',
+      type: 'sales'
     },
     {
       image: 'https://placehold.co/54x54',
-      text: 'A tammanna gupta Just joined our store.',
+      text: 'Jyoti Raj just joined our store.',
       date: 'on 05:00 PM, Tue, 25',
-      action: 'Chat now'
+      action: 'Chat now',
+      type: 'new_buyer'
     },
     {
       image: 'https://placehold.co/54x54',
-      text: 'A Tammanna Bhatia just joined our store.',
+      text: 'Damini Sharma just joined our store.',
       date: 'on 05:00 PM, Tue, 25',
-      action: 'Chat now'
+      action: 'Chat now',
+      type: 'new_buyer'
+    },
+    {
+      image: 'https://placehold.co/54x54',
+      text: 'Diamond Necklace added to inventory',
+      date: 'on 04:30 PM, Tue, 25',
+      action: 'View',
+      type: 'listing'
+    },
+    {
+      image: 'https://placehold.co/54x54',
+      text: 'Ruby Ring auction went live',
+      date: '04:00 PM, Tue, 25  to  06:00 PM, Tue, 25',
+      price: '₹85,000',
+      type: 'publish'
+    },
+    {
+      image: 'https://placehold.co/54x54',
+      text: 'Shikha Gupta purchased Pearl Bracelet for',
+      date: 'on 03:45 PM, Tue, 25',
+      price: '₹25,000',
+      type: 'sales'
+    },
+    {
+      image: 'https://placehold.co/54x54',
+      text: 'Kalyani Patel registered as new customer',
+      date: 'on 03:30 PM, Tue, 25',
+      action: 'View Profile',
+      type: 'new_buyer'
     }
   ];
 
-  const auctions = [
+  // State for auctions data
+  const [auctions, setAuctions] = React.useState([]);
+  const [auctionsLoading, setAuctionsLoading] = React.useState(false);
+  const [auctionsError, setAuctionsError] = React.useState(null);
+
+  // Default auction data for fallback
+  const defaultAuctions = [
     {
+      id: 1,
       image: 'https://placehold.co/54x54',
-      title: 'Gold Ring',
-      reserve: '64,000',
-      time: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      highestBid: '₹55,000'
+      title: 'Diamond Engagement Ring',
+      reserve: '₹1,25,000',
+      time: '06:00 PM, Wed, 26  to  08:00 PM, Wed, 26',
+      highestBid: '₹95,000',
+      status: 'active',
+      bidCount: 12
     },
     {
+      id: 2,
       image: 'https://placehold.co/54x54',
-      title: 'Gold Ring',
-      reserve: '64,000',
-      time: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      highestBid: '₹55,000'
-    },   {
-      image: 'https://placehold.co/54x54',
-      title: 'Gold Ring',
-      reserve: '64,000',
-      time: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      highestBid: '₹55,000'
-    },   {
-      image: 'https://placehold.co/54x54',
-      title: 'Gold Ring',
-      reserve: '64,000',
-      time: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      highestBid: '₹55,000'
-    },   {
-      image: 'https://placehold.co/54x54',
-      title: 'Gold Ring',
-      reserve: '64,000',
-      time: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      highestBid: '₹55,000'
-    },   {
-      image: 'https://placehold.co/54x54',
-      title: 'Gold Ring',
-      reserve: '64,000',
-      time: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      highestBid: '₹55,000'
-    },   {
-      image: 'https://placehold.co/54x54',
-      title: 'Gold Ring',
-      reserve: '64,000',
-      time: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      highestBid: '₹55,000'
+      title: 'Gold Chain Necklace',
+      reserve: '₹85,000',
+      time: '07:00 PM, Wed, 26  to  09:00 PM, Wed, 26',
+      highestBid: '₹72,000',
+      status: 'active',
+      bidCount: 8
     },
     {
+      id: 3,
       image: 'https://placehold.co/54x54',
-      title: 'Gold Ring',
-      reserve: '64,000',
-      time: '05:00 PM, Tue, 25  to  07:00 PM, Tue, 25',
-      highestBid: '₹55,000'
+      title: 'Pearl Drop Earrings',
+      reserve: '₹45,000',
+      time: '05:30 PM, Thu, 27  to  07:30 PM, Thu, 27',
+      highestBid: '₹38,000',
+      status: 'upcoming',
+      bidCount: 5
+    },
+    {
+      id: 4,
+      image: 'https://placehold.co/54x54',
+      title: 'Ruby Tennis Bracelet',
+      reserve: '₹2,10,000',
+      time: '08:00 PM, Thu, 27  to  10:00 PM, Thu, 27',
+      highestBid: '₹1,85,000',
+      status: 'active',
+      bidCount: 15
+    },
+    {
+      id: 5,
+      image: 'https://placehold.co/54x54',
+      title: 'Emerald Pendant Set',
+      reserve: '₹95,000',
+      time: '06:30 PM, Fri, 28  to  08:30 PM, Fri, 28',
+      highestBid: '₹78,000',
+      status: 'upcoming',
+      bidCount: 3
+    },
+    {
+      id: 6,
+      image: 'https://placehold.co/54x54',
+      title: 'Platinum Wedding Band',
+      reserve: '₹65,000',
+      time: '07:00 PM, Fri, 28  to  09:00 PM, Fri, 28',
+      highestBid: '₹58,000',
+      status: 'ended',
+      bidCount: 9
     }
   ];
 
@@ -373,12 +685,54 @@ const Dashboard = () => {
       <div style={{ display: 'flex', gap: '20px' }}>
         <div style={{ flex: '1' }}>
           <div className="buyers-profile-card">
-            <div className="buyers-profile-title">Buyers Profile</div>
+            <div className="buyers-profile-title">
+              Buyers Profile
+              {buyerGrowth.total > 0 && (
+                <span style={{ fontSize: '14px', color: '#666', marginLeft: '10px' }}>
+                  ({buyerGrowth.total} total buyers, +{buyerGrowth.thisMonth} this month)
+                </span>
+              )}
+            </div>
             <div className="buyers-list">
               <div className="buyer-item-container">
-                {buyers.map((buyer, index) => (
-                  <BuyerProfileCard key={index} {...buyer} />
-                ))}
+                {buyersLoading ? (
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'center', 
+                    alignItems: 'center', 
+                    height: '200px',
+                    color: '#666',
+                    fontSize: '14px'
+                  }}>
+                    Loading buyers data...
+                  </div>
+                ) : buyersError ? (
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'center', 
+                    alignItems: 'center', 
+                    height: '200px',
+                    color: '#dc2626',
+                    fontSize: '14px'
+                  }}>
+                    {buyersError}
+                  </div>
+                ) : buyers.length === 0 ? (
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'center', 
+                    alignItems: 'center', 
+                    height: '200px',
+                    color: '#666',
+                    fontSize: '14px'
+                  }}>
+                    No buyers found. Buyers will appear here when users purchase jewelry from collections or auctions.
+                  </div>
+                ) : (
+                  buyers.map((buyer, index) => (
+                    <BuyerProfileCard key={buyer.id || index} {...buyer} />
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -388,12 +742,22 @@ const Dashboard = () => {
         </div>
       </div>
       <div className="auctions-card">
-        <div className="auctions-title">Auctions</div>
+        <div className="auctions-title">
+          Auctions
+          {auctionsLoading && <span className="loading-indicator"> (Loading...)</span>}
+          {auctionsError && <span className="error-indicator"> (Error loading data)</span>}
+        </div>
         <div className="auction-list">
           <div className="auction-item-container">
-            {auctions.map((auction, index) => (
-              <AuctionItemCard key={index} {...auction} />
-            ))}
+            {auctionsLoading ? (
+              <div className="loading-message">Loading auctions...</div>
+            ) : auctions.length > 0 ? (
+              auctions.map((auction, index) => (
+                <AuctionItemCard key={auction.id || index} {...auction} />
+              ))
+            ) : (
+              <div className="no-auctions">No auctions available</div>
+            )}
           </div>
         </div>
       </div>

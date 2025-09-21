@@ -237,13 +237,7 @@ const AddtoAuction = () => {
     }
     
     // Validate reserve price is greater than base price
-    if (formData.reservePrice && formData.basePrice) {
-      const basePrice = parseFloat(formData.basePrice);
-      const reservePrice = parseFloat(formData.reservePrice);
-      if (reservePrice <= basePrice) {
-        newErrors.reservePrice = 'Reserve price must be greater than base price';
-      }
-    }
+    // Reserve price validation removed - can be any value
     
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -272,7 +266,7 @@ const AddtoAuction = () => {
         title: formData.name.trim(),
         description: formData.description.trim(),
         starting_price: parseFloat(formData.basePrice),
-        current_price: parseFloat(formData.basePrice),
+        current_price: editingAuctionId ? undefined : parseFloat(formData.basePrice), // Don't update current_price when editing
         reserve_price: formData.reservePrice ? parseFloat(formData.reservePrice) : null,
         start_date: formData.startDate,
         end_date: formData.endDate,
@@ -293,6 +287,8 @@ const AddtoAuction = () => {
 
       if (editingAuctionId) {
         // Update existing auction
+        console.log('Updating auction with data:', auctionData);
+        console.log('End date being sent:', auctionData.end_date);
         await auctionAPI.updateAuction(editingAuctionId, auctionData);
         setSuccessMessage('Auction updated successfully!');
       } else {
@@ -686,6 +682,8 @@ const AddtoAuction = () => {
     'Earings',
     'Rings'
   ];
+  
+  const categoryOptions = productCategoryOptions;
 
   // Add mapping objects for SKU generation
   const variantMap = {
@@ -752,10 +750,10 @@ const AddtoAuction = () => {
   }, [productList]);
 
   return (
-    <div className="add-to-auction-container">
-      <div className="add-to-auction-card">
+    <div className="auction-add-container">
+      <div className="auction-add-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 className="add-to-auction-title">
+          <h2 className="auction-add-title">
             {editingAuctionId ? 'Edit Auction' : 'Add to Auction'}
           </h2>
           <button 
@@ -787,7 +785,7 @@ const AddtoAuction = () => {
           </div>
         )}
         
-        <form onSubmit={handleSubmit} className="add-to-auction-content">
+        <form onSubmit={handleSubmit} className="auction-add-content">
           {/* Success Message */}
           {successMessage && (
             <div className="success-message">
@@ -803,81 +801,68 @@ const AddtoAuction = () => {
           )}
 
           {/* Auction Product Title */}
-          <div className="input-group-auction-title">
-            <div className="input-field-auction-title">
-              <input 
-                type="text" 
-                name="name"
-                value={formData.name}
-                onChange={handleInputChange}
-                placeholder="Enter auction title"
-                className={errors.name ? 'error' : ''}
-                disabled={isSubmitting}
-              />
-              {errors.name && <span className="error-message">{errors.name}</span>}
-              <div className="add-product-btn" onClick={handleAddExistingProduct}>
-                <span>Add existing Product</span>
-                <div className="add-product-icon"></div>
-              </div>
+          <div className="auction-add-input-group-title">
+            <input 
+              type="text" 
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              placeholder="Enter auction title"
+              className={errors.name ? 'error' : ''}
+              disabled={isSubmitting}
+            />
+            {errors.name && <span className="error-message">{errors.name}</span>}
+            <div className="auction-add-product-btn" onClick={handleAddExistingProduct}>
+              <span>Add existing Product</span>
+              <div className="auction-add-product-icon"></div>
             </div>
           </div>
 
           {/* Description */}
-          <div className="input-group-description">
-            <div className="input-field-description">
-              <textarea 
-                name="description"
-                value={formData.description}
-                onChange={handleInputChange}
-                placeholder="Enter description"
-                className={errors.description ? 'error' : ''}
-                rows="3"
-                disabled={isSubmitting}
-              />
-              {errors.description && <span className="error-message">{errors.description}</span>}
-              <div className="edit-btn-description" onClick={handleEditDescription}>
-                <span>edit</span>
-              </div>
-            </div>
+          <div className="auction-add-input-group-description">
+            <textarea 
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
+              placeholder="Enter description"
+              className={errors.description ? 'error' : ''}
+              rows="3"
+              disabled={isSubmitting}
+            />
+            {errors.description && <span className="error-message">{errors.description}</span>}
           </div>
 
           {/* Product Attributes */}
-          <h3 className="section-subtitle">Product Attributes</h3>
-          <div className="product-attributes-section">
+          <h3 className="auction-add-section-subtitle">Product Attributes</h3>
+          <div className="auction-add-product-details-section">
             {/* Variant Type and Variant in one row */}
             <div className="auction-details-row">
-              <div className="dropdown-input-group">
-                <span className="input-label">Variant Type</span>
-                <div className="dropdown-field">
-                  <select
-                    name="variantType"
-                    value={formData.variantType}
-                    onChange={handleInputChange}
-                    className={errors.variantType ? 'error' : ''}
-                    disabled={isSubmitting}
-                  >
-                    {variantTypeOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                  </select>
-                  <div className="dropdown-arrow"></div>
-                </div>
+              <div className="auction-add-dropdown-input-group">
+                <span className="auction-add-input-label">Variant Type</span>
+                <select
+                  name="variantType"
+                  value={formData.variantType}
+                  onChange={handleInputChange}
+                  className={errors.variantType ? 'error' : ''}
+                  disabled={isSubmitting}
+                >
+                  {variantTypeOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                </select>
                 {errors.variantType && <span className="error-message">{errors.variantType}</span>}
               </div>
-              <div className="dropdown-input-group">
-                <span className="input-label">Variant</span>
-                <div className="dropdown-field">
-                  <select
-                    name="variantValue"
-                    value={formData.variantValue}
-                    onChange={handleInputChange}
-                    className={errors.variantValue ? 'error' : ''}
-                    disabled={isSubmitting || formData.variantType === 'Select'}
-                  >
-                    <option value="Select">Select</option>
-                    {formData.variantType === 'Gold' && goldVariants.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                    {formData.variantType === 'Silver' && silverVariants.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                  </select>
-                  <div className="dropdown-arrow"></div>
-                </div>
+              <div className="auction-add-dropdown-input-group">
+                <span className="auction-add-input-label">Variant</span>
+                <select
+                  name="variantValue"
+                  value={formData.variantValue}
+                  onChange={handleInputChange}
+                  className={errors.variantValue ? 'error' : ''}
+                  disabled={isSubmitting || formData.variantType === 'Select'}
+                >
+                  <option value="Select">Select</option>
+                  {formData.variantType === 'Gold' && goldVariants.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                  {formData.variantType === 'Silver' && silverVariants.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                </select>
                 {errors.variantValue && <span className="error-message">{errors.variantValue}</span>}
               </div>
             </div>
@@ -885,78 +870,66 @@ const AddtoAuction = () => {
 
           {/* Plating and Stones in one row below */}
           <div className="auction-details-row">
-            <div className="dropdown-input-group">
-              <span className="input-label">Plating</span>
-              <div className="dropdown-field">
-                <select
-                  name="plating"
-                  value={formData.plating}
-                  onChange={handleInputChange}
-                  className={errors.plating ? 'error' : ''}
-                  disabled={isSubmitting}
-                >
-                  {platingOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                </select>
-                <div className="dropdown-arrow"></div>
-              </div>
+            <div className="auction-add-dropdown-input-group">
+              <span className="auction-add-input-label">Plating</span>
+              <select
+                name="plating"
+                value={formData.plating}
+                onChange={handleInputChange}
+                className={errors.plating ? 'error' : ''}
+                disabled={isSubmitting}
+              >
+                {platingOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+              </select>
               {errors.plating && <span className="error-message">{errors.plating}</span>}
             </div>
-            <div className="dropdown-input-group">
-              <span className="input-label">Stones</span>
-              <div className="dropdown-field">
-                <select
-                  name="stones"
-                  value={formData.stones}
-                  onChange={handleInputChange}
-                  className={errors.stones ? 'error' : ''}
-                  disabled={isSubmitting}
-                >
-                  {stonesOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                </select>
-                <div className="dropdown-arrow"></div>
-              </div>
+            <div className="auction-add-dropdown-input-group">
+              <span className="auction-add-input-label">Stones</span>
+              <select
+                name="stones"
+                value={formData.stones}
+                onChange={handleInputChange}
+                className={errors.stones ? 'error' : ''}
+                disabled={isSubmitting}
+              >
+                {stonesOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+              </select>
               {errors.stones && <span className="error-message">{errors.stones}</span>}
             </div>
           </div>
           {/* Category and Size in one row below */}
           <div className="auction-details-row">
-            <div className="dropdown-input-group">
-              <span className="input-label">Category</span>
-              <div className="dropdown-field">
-                <select
-                  name="category"
-                  value={formData.category}
-                  onChange={handleInputChange}
-                  className={errors.category ? 'error' : ''}
-                  disabled={isSubmitting}
-                >
-                  {productCategoryOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                </select>
-                <div className="dropdown-arrow"></div>
-              </div>
+            <div className="auction-add-dropdown-input-group">
+              <span className="auction-add-input-label">Category</span>
+              <select
+                name="category"
+                value={formData.category}
+                onChange={handleInputChange}
+                className={errors.category ? 'error' : ''}
+                disabled={isSubmitting}
+              >
+                {categoryOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+              </select>
               {errors.category && <span className="error-message">{errors.category}</span>}
             </div>
-            <div className="dropdown-input-group">
-              <span className="input-label">Size</span>
-              <div className="dropdown-field">
-                <select
-                  name="size"
-                  value={formData.size}
-                  onChange={handleInputChange}
-                  className={errors.size ? 'error' : ''}
-                  disabled={isSubmitting}
-                >
-                  {sizeOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                </select>
-                <div className="dropdown-arrow"></div>
-              </div>
+            <div className="auction-add-dropdown-input-group">
+              <span className="auction-add-input-label">Size</span>
+              <select
+                name="size"
+                value={formData.size}
+                onChange={handleInputChange}
+                className={errors.size ? 'error' : ''}
+                disabled={isSubmitting}
+              >
+                {sizeOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+              </select>
               {errors.size && <span className="error-message">{errors.size}</span>}
             </div>
           </div>
           {/* Weight and Prod ID (SKU) in one row below Category/Size */}
           <div className="auction-details-row">
-            <div className="input-group">
-              <span className="input-label">Weight</span>
+            <div className="auction-add-dropdown-input-group">
+              <span className="auction-add-input-label">Weight</span>
               <input
                 type="text"
                 name="weight"
@@ -969,37 +942,36 @@ const AddtoAuction = () => {
               />
               {errors.weight && <span className="error-message">{errors.weight}</span>}
             </div>
-            <div className="input-group">
-              <span className="input-label">Prod ID (SKU)</span>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div className="auction-add-prod-id-input-group">
+              <span className="auction-add-input-label">Prod ID (SKU)</span>
+              <div className="auction-add-prod-id-field">
+                <span className="auction-add-prod-id-prefix">PROD-</span>
                 <input
                   type="text"
                   name="prodId"
                   value={formData.prodId}
-                  readOnly
-                  placeholder="Auto-generated"
-                  className={errors.prodId ? 'error prod-id-input' : 'prod-id-input'}
-                  style={{ width: '120px', marginRight: '12px', backgroundColor: '#f8f9fa', cursor: 'not-allowed' }}
-                  maxLength={40}
+                  onChange={handleInputChange}
+                  placeholder="00001"
+                  className="prod-id-input"
+                  disabled={isSubmitting}
+                  maxLength={5}
                 />
-                <div className="sku-preview" style={{ fontWeight: 600, color: '#414141', fontFamily: 'monospace', fontSize: '1rem' }}>
-                  {sku}
-                </div>
+                <span className="auction-add-prod-id-value">-{sku.split('-').slice(1).join('-')}</span>
               </div>
               {errors.prodId && <span className="error-message">{errors.prodId}</span>}
             </div>
           </div>
 
           {/* Product Details */}
-          <h3 className="section-subtitle">Product Details</h3>
-          <div className="product-details-section">
-            <div className="product-showcase-group">
-              <span className="input-label">Product Showcase</span>
-              <div className="product-showcase-numbers">
+          <h3 className="auction-add-section-subtitle">Product Details</h3>
+          <div className="auction-add-product-details-section">
+            <div className="auction-add-product-showcase-group">
+              <span className="auction-add-input-label">Product Showcase</span>
+              <div className="auction-add-product-showcase-numbers">
                 {[1, 2, 3, 4, 5, 6].map((number) => (
                   <div 
                     key={number}
-                    className={`showcase-number ${selectedImageIndex === number - 1 ? 'active' : ''} ${formData.images.length >= number ? 'has-image' : ''}`}
+                    className={`auction-add-showcase-number ${selectedImageIndex === number - 1 ? 'active' : ''} ${formData.images.length >= number ? 'has-image' : ''}`}
                     onClick={() => selectImage(number - 1)}
                   >
                     {number}
@@ -1157,42 +1129,37 @@ const AddtoAuction = () => {
           </div>
 
           {/* Auction Settings */}
-          <h3 className="section-subtitle">Auction Settings</h3>
-          <div className="auction-settings-section">
-            <div className="date-time-row">
-              <div className="date-time-group">
-                <span className="input-label">Start Date & Time</span>
-                <div className="date-time-field">
-                  <input 
-                    type="datetime-local" 
-                    name="startDate"
-                    value={formData.startDate}
-                    onChange={handleInputChange}
-                    className={errors.startDate ? 'error' : ''}
-                    disabled={isSubmitting}
-                  />
-                  <div className="calendar-icon"></div>
-                </div>
+          <h3 className="auction-add-section-subtitle">Auction Settings</h3>
+          <div className="auction-add-settings-section">
+            <div className="auction-add-date-time-row">
+              <div className="auction-add-date-time-group">
+                <span className="auction-add-input-label">Start Date & Time</span>
+                <input 
+                  type="datetime-local" 
+                  name="startDate"
+                  value={formData.startDate}
+                  onChange={handleInputChange}
+                  className={errors.startDate ? 'error' : ''}
+                  disabled={isSubmitting}
+                />
                 {errors.startDate && <span className="error-message">{errors.startDate}</span>}
               </div>
-              <div className="date-time-group">
-                <span className="input-label">End Date and Time</span>
-                <div className="date-time-field">
-                  <input 
-                    type="datetime-local" 
-                    name="endDate"
-                    value={formData.endDate}
-                    onChange={handleInputChange}
-                    className={errors.endDate ? 'error' : ''}
-                    disabled={isSubmitting}
-                  />
-                  <div className="calendar-icon"></div>
-                </div>
+              <div className="auction-add-date-time-group">
+                <span className="auction-add-input-label">End Date & Time</span>
+                <input 
+                  type="datetime-local" 
+                  name="endDate"
+                  value={formData.endDate}
+                  onChange={handleInputChange}
+                  className={errors.endDate ? 'error' : ''}
+                  disabled={isSubmitting}
+                />
                 {errors.endDate && <span className="error-message">{errors.endDate}</span>}
               </div>
             </div>
-            <div className="increment-extension-row">
-              <div className="increment-value-group">
+            <div className="auction-add-increment-extension-row">
+              <div className="auction-add-increment-value-group">
+                <span className="auction-add-input-label">Increment Value (₹)</span>
                 <input 
                   type="number" 
                   name="incrementValue"
@@ -1224,44 +1191,38 @@ const AddtoAuction = () => {
           </div>
 
           {/* Visibility and Status */}
-          <h3 className="section-subtitle">Visibility and Status</h3>
-          <div className="visibility-status-section">
-            <div className="dropdown-input-group">
-              <span className="input-label">Auction Status</span>
-              <div className="dropdown-field">
-                <select 
-                  name="status"
-                  value={formData.status}
-                  onChange={handleInputChange}
-                  className={errors.status ? 'error' : ''}
-                  disabled={isSubmitting}
-                >
-                  <option value="">Select Status</option>
-                  <option value="live">Live</option>
-                  <option value="scheduled">Scheduled</option>
-                  <option value="draft">Draft</option>
-                </select>
-                <div className="dropdown-arrow"></div>
-              </div>
+          <h3 className="auction-add-section-subtitle">Visibility and Status</h3>
+          <div className="auction-add-visibility-status-section">
+            <div className="auction-add-dropdown-input-group">
+              <span className="auction-add-input-label">Status</span>
+              <select 
+                name="status"
+                value={formData.status}
+                onChange={handleInputChange}
+                className={errors.status ? 'error' : ''}
+                disabled={isSubmitting}
+              >
+                <option value="">Select Status</option>
+                <option value="live">Live</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="draft">Draft</option>
+              </select>
               {errors.status && <span className="error-message">{errors.status}</span>}
             </div>
-            <div className="dropdown-input-group">
-              <span className="input-label">Visibility</span>
-              <div className="dropdown-field">
-                <select 
-                  name="visibility"
-                  value={formData.visibility}
-                  onChange={handleInputChange}
-                  className={errors.visibility ? 'error' : ''}
-                  disabled={isSubmitting}
-                >
-                  <option value="">Select Visibility</option>
-                  <option value="public">Public</option>
-                  <option value="private">Private</option>
-                  <option value="admin">Admin Only</option>
-                </select>
-                <div className="dropdown-arrow"></div>
-              </div>
+            <div className="auction-add-dropdown-input-group">
+              <span className="auction-add-input-label">Visibility</span>
+              <select 
+                name="visibility"
+                value={formData.visibility}
+                onChange={handleInputChange}
+                className={errors.visibility ? 'error' : ''}
+                disabled={isSubmitting}
+              >
+                <option value="">Select Visibility</option>
+                <option value="public">Public</option>
+                <option value="private">Private</option>
+                <option value="admin">Admin Only</option>
+              </select>
               {errors.visibility && <span className="error-message">{errors.visibility}</span>}
             </div>
           </div>
@@ -1292,44 +1253,52 @@ const AddtoAuction = () => {
         </form>
       </div>
 
-      <div className="auction-list-section">
+      <div className="auction-add-list-section">
         {/* Tab Navigation */}
-        <div className="auction-tabs">
+        <div className="auction-add-tabs-container">
           <button 
-            className={`auction-tab ${activeTab === 'live' ? 'active' : ''}`}
+            className={`auction-add-tab ${activeTab === 'live' ? 'active' : ''}`}
             onClick={() => setActiveTab('live')}
           >
-            <div className="tab-icon live-icon"></div>
+            <div className="tab-icon auction-add-live-icon"></div>
             <span>Live Auctions</span>
             <div className="tab-count">{liveAuctions.length}</div>
           </button>
           <button 
-            className={`auction-tab ${activeTab === 'scheduled' ? 'active' : ''}`}
+            className={`auction-add-tab ${activeTab === 'scheduled' ? 'active' : ''}`}
             onClick={() => setActiveTab('scheduled')}
           >
-            <div className="tab-icon scheduled-icon"></div>
+            <div className="tab-icon auction-add-scheduled-icon"></div>
             <span>Scheduled Auctions</span>
             <div className="tab-count">{scheduledAuctions.length}</div>
           </button>
           <button 
-            className={`auction-tab ${activeTab === 'completed' ? 'active' : ''}`}
+            className={`auction-add-tab ${activeTab === 'completed' ? 'active' : ''}`}
             onClick={() => setActiveTab('completed')}
           >
-            <div className="tab-icon completed-icon"></div>
+            <div className="tab-icon auction-add-completed-icon"></div>
             <span>Auction Results</span>
             <div className="tab-count">{completedAuctions.length}</div>
+          </button>
+          <button 
+            className={`auction-add-tab ${activeTab === 'deleted' ? 'active' : ''}`}
+            onClick={() => setActiveTab('deleted')}
+          >
+            <div className="tab-icon auction-add-deleted-icon"></div>
+            <span>Deleted Auctions</span>
+            <div className="tab-count">{deletedAuctions.length}</div>
           </button>
         </div>
 
         {/* Tab Content */}
-        <div className="auction-tab-content">
+        <div className="auction-add-tab-content">
           {/* Live Auctions Tab */}
           {activeTab === 'live' && (
             <div className="auction-tab-panel">
               <div className="tab-panel-header">
-                <h3 className="section-subtitle">Live Auctions</h3>
+                <h3 className="auction-add-section-subtitle">Live Auctions</h3>
                 <div className="tab-panel-stats">
-                  <span className="stat-badge live-badge">
+                  <span className="stat-badge auction-add-live-badge">
                     {liveAuctions.length} Active
                   </span>
                 </div>
@@ -1357,9 +1326,9 @@ const AddtoAuction = () => {
           {activeTab === 'scheduled' && (
             <div className="auction-tab-panel">
               <div className="tab-panel-header">
-                <h3 className="section-subtitle">Scheduled Auctions</h3>
+                <h3 className="auction-add-section-subtitle">Scheduled Auctions</h3>
                 <div className="tab-panel-stats">
-                  <span className="stat-badge scheduled-badge">
+                  <span className="stat-badge auction-add-scheduled-badge">
                     {scheduledAuctions.length} Upcoming
                   </span>
                 </div>
@@ -1387,14 +1356,17 @@ const AddtoAuction = () => {
           {activeTab === 'completed' && (
             <div className="auction-tab-panel">
               <div className="tab-panel-header">
-                <h3 className="section-subtitle">Auction Results</h3>
+                <h3 className="auction-add-section-subtitle">Auction Results</h3>
                 {completedAuctions.length > 0 && (
                   <div className="tab-panel-stats">
-                    <span className="stat-badge completed-badge">
+                    <span className="stat-badge auction-add-completed-badge">
                       {completedAuctions.length} Completed
                     </span>
-                    <span className="stat-badge revenue-badge">
-                      ₹{completedAuctions.reduce((sum, item) => sum + (item.current_price || item.currentBid || item.starting_price || 0), 0).toLocaleString('en-IN')}
+                    <span className="stat-badge auction-add-revenue-badge">
+                      ₹{completedAuctions.reduce((sum, item) => {
+                        const price = parseFloat(item.current_price || item.currentBid || item.starting_price || 0);
+                        return sum + price;
+                      }, 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                 )}
@@ -1412,6 +1384,46 @@ const AddtoAuction = () => {
                   <div className="no-auctions-message">
                     <p>No completed auctions at the moment.</p>
                     <p>Completed auctions will appear here!</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Deleted Auctions Tab */}
+          {activeTab === 'deleted' && (
+            <div className="auction-tab-panel">
+              <div className="tab-panel-header">
+                <h3 className="auction-add-section-subtitle">Deleted Auctions</h3>
+                {deletedAuctions.length > 0 && (
+                  <div className="tab-panel-stats">
+                    <span className="stat-badge auction-add-deleted-badge">
+                      {deletedAuctions.length} Deleted
+                    </span>
+                    <button 
+                      onClick={handleClearAllDeleted}
+                      className="clear-all-deleted-button"
+                      title="Permanently delete all deleted auctions"
+                    >
+                      <i className="fas fa-trash-alt"></i>
+                      Delete All
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="auction-items-container">
+                {loading ? (
+                  <div className="no-auctions-message">
+                    <p>Loading deleted auctions...</p>
+                  </div>
+                ) : deletedAuctions.length > 0 ? (
+                  deletedAuctions.map((item) => (
+                    <AdminAuctionCard key={item.original_id || item.id} item={item} onEdit={handleRestoreAuction} onDelete={handlePermanentlyDelete} type="deleted" />
+                  ))
+                ) : (
+                  <div className="no-auctions-message">
+                    <p>No deleted auctions at the moment.</p>
+                    <p>Deleted auctions will appear here for restoration!</p>
                   </div>
                 )}
               </div>

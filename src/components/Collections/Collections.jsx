@@ -51,6 +51,14 @@ const cardVariants = {
 const Collections = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
+    
+    // Handle window resize for responsive behavior
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
   const location = useLocation();
   const { addToCart } = useCart();
@@ -71,6 +79,7 @@ const Collections = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
   // Extract unique filter options from products
   const variantTypes = Array.from(new Set(products.map(p => p.variant_type).filter(Boolean)));
@@ -226,27 +235,132 @@ const Collections = () => {
     // eslint-disable-next-line
   }, [location.state?.selectedCategory]);
 
-  // Enhanced Filter Dropdown Component
-  // For FilterDropdown, animate expand/collapse
-  // Remove openDropdown and expand/collapse logic
-  const FilterDropdown = ({ label, options, value, onChange }) => (
-    <div className={styles.filterDropdownSection}>
-      <div className={styles.filterDropdownLabel}>{label}</div>
-      <div className={styles.filterDropdownWrapper}>
-        <select
-          className={styles.filterDropdown}
-          value={value}
-          onChange={onChange}
-          style={{ marginTop: 8 }}
-        >
-          <option value="All">All</option>
-          {options.map(opt => (
-            <option key={opt} value={opt}>{opt}</option>
-          ))}
-        </select>
+  // Custom Mobile Dropdown Component (like auction page)
+  const MobileFilterDropdown = ({ label, options, value, onChange }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    
+    const handleSelect = (optionValue) => {
+      onChange({ target: { value: optionValue } });
+      setIsOpen(false);
+    };
+    
+    const allOptions = [{ value: 'All', label: 'All' }, ...options.map(opt => ({ value: opt, label: opt }))];
+    const selectedOption = allOptions.find(opt => opt.value === value) || allOptions[0];
+    
+    return (
+      <div className={styles.filterDropdownSection}>
+        <div className={styles.filterDropdownLabel}>{label}</div>
+        <div className={styles.mobileDropdownContainer}>
+          <button 
+            className={styles.mobileDropdownButton}
+            onClick={() => setIsOpen(!isOpen)}
+            type="button"
+          >
+            <span>{selectedOption?.label || 'All'}</span>
+            <svg 
+              className={`${styles.mobileDropdownArrow} ${isOpen ? styles.open : ''}`}
+              width="12" 
+              height="8" 
+              viewBox="0 0 12 8"
+            >
+              <path d="M1 1L6 6L11 1" stroke="#666" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          {isOpen && (
+            <div className={styles.mobileDropdownOptions}>
+              {allOptions.map((option) => (
+                <button
+                  key={option.value}
+                  className={`${styles.mobileDropdownOption} ${value === option.value ? styles.selected : ''}`}
+                  onClick={() => handleSelect(option.value)}
+                  type="button"
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
+
+  // Custom Mobile Sort Dropdown Component
+  const MobileSortDropdown = ({ options, value, onChange }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    
+    const handleSelect = (optionValue) => {
+      onChange({ target: { value: optionValue } });
+      setIsOpen(false);
+    };
+    
+    const allOptions = [{ value: '', label: 'Default' }, ...options];
+    const selectedOption = allOptions.find(opt => opt.value === value) || allOptions[0];
+    
+    return (
+      <div className={styles.dropdown}>
+        <span className={styles.dropdownText}>Sort</span>
+        <div className={styles.mobileDropdownContainer}>
+          <button 
+            className={styles.mobileSortDropdownButton}
+            onClick={() => setIsOpen(!isOpen)}
+            type="button"
+          >
+            <span>{selectedOption?.label || 'Default'}</span>
+            <svg 
+              className={`${styles.mobileDropdownArrow} ${isOpen ? styles.open : ''}`}
+              width="12" 
+              height="8" 
+              viewBox="0 0 12 8"
+            >
+              <path d="M1 1L6 6L11 1" stroke="#666" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          {isOpen && (
+            <div className={styles.mobileSortDropdownOptions}>
+              {allOptions.map((option) => (
+                <button
+                  key={option.value}
+                  className={`${styles.mobileDropdownOption} ${value === option.value ? styles.selected : ''}`}
+                  onClick={() => handleSelect(option.value)}
+                  type="button"
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Enhanced Filter Dropdown Component
+  const FilterDropdown = ({ label, options, value, onChange }) => {
+    // Use custom mobile dropdown on mobile, native select on desktop
+    if (isMobile) {
+      return <MobileFilterDropdown label={label} options={options} value={value} onChange={onChange} />;
+    }
+    
+    return (
+      <div className={styles.filterDropdownSection}>
+        <div className={styles.filterDropdownLabel}>{label}</div>
+        <div className={styles.filterDropdownWrapper}>
+          <select
+            className={styles.filterDropdown}
+            value={value}
+            onChange={onChange}
+            style={{ marginTop: 8 }}
+          >
+            <option value="All">All</option>
+            {options.map(opt => (
+              <option key={opt} value={opt}>{opt}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+    );
+  };
 
   const FilterSection = ({ title, items, isOpen }) => (
     <div className={styles.sidebarSection} data-property-1="Expanded">
@@ -450,20 +564,28 @@ const Collections = () => {
                 </span>
               )}
             </span>
-            <div className={styles.dropdown}>
-              <span className={styles.dropdownText}>Sort</span>
-              <select
-                className={styles.filterDropdown}
+            {isMobile ? (
+              <MobileSortDropdown
+                options={sortOptions}
                 value={selectedSort}
                 onChange={e => setSelectedSort(e.target.value)}
-                style={{ marginLeft: 8, minWidth: 140 }}
-              >
-                <option value="">Default</option>
-                {sortOptions.map(option => (
-                  <option key={option.value} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            </div>
+              />
+            ) : (
+              <div className={styles.dropdown}>
+                <span className={styles.dropdownText}>Sort</span>
+                <select
+                  className={styles.filterDropdown}
+                  value={selectedSort}
+                  onChange={e => setSelectedSort(e.target.value)}
+                  style={{ marginLeft: 8, minWidth: 140 }}
+                >
+                  <option value="">Default</option>
+                  {sortOptions.map(option => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
         </div>
 
@@ -594,6 +716,17 @@ const Collections = () => {
                   Clear Filters
                 </motion.button>
               </div>
+              
+              {/* Mobile Apply Button - Only show on mobile */}
+              {isMobile && (
+                <button 
+                  className={styles.sidebarApplyBtn}
+                  onClick={closeMobileSidebar}
+                  aria-label="Apply filters"
+                >
+                  Apply Filters
+                </button>
+              )}
             </div>
           </div>
 

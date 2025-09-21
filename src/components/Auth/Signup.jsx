@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { GoogleLogin } from '@react-oauth/google';
 import AuthModal from "./AuthModal";
 import { useAuth } from "../../context/AuthContext";
 import "./Signup.css";
@@ -7,7 +8,7 @@ import "./Signup.css";
 const Signup = ({ isOpen = true, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { signup } = useAuth();
+  const { signup, googleSignup } = useAuth();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -96,15 +97,24 @@ const Signup = ({ isOpen = true, onClose }) => {
         password: formData.password,
       });
 
-      // Show success message after account creation
-      setMessage("✅ Account created successfully! Welcome aboard!");
-
-      // Immediately redirect to home page with hash routing
-      window.location.replace('/#/');
+      // Close modal first, then redirect
+      if (onClose) {
+        onClose();
+      }
+      
+      // Small delay to allow modal to close, then redirect
+      setTimeout(() => {
+        window.location.replace('/#/');
+      }, 100);
     } catch (error) {
       console.error("Signup error:", error);
 
-      if (error.response?.data?.message) {
+      if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+        setErrors((prev) => ({
+          ...prev,
+          submit: "Signup request timed out. Please check your connection and try again.",
+        }));
+      } else if (error.response?.data?.message) {
         setErrors((prev) => ({
           ...prev,
           submit: error.response.data.message,
@@ -119,6 +129,11 @@ const Signup = ({ isOpen = true, onClose }) => {
           ...prev,
           ...backendErrors,
         }));
+      } else if (!error.response) {
+        setErrors((prev) => ({
+          ...prev,
+          submit: "Network error. Please check your connection and try again.",
+        }));
       } else {
         setErrors((prev) => ({
           ...prev,
@@ -128,6 +143,39 @@ const Signup = ({ isOpen = true, onClose }) => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setIsLoading(true);
+    try {
+      await googleSignup(credentialResponse.credential);
+      
+      // Close modal first, then redirect
+      if (onClose) {
+        onClose();
+      }
+      
+      // Small delay to allow modal to close, then redirect
+      setTimeout(() => {
+        window.location.replace('/#/');
+      }, 100);
+    } catch (error) {
+      console.error("Google signup error:", error);
+      setErrors((prev) => ({
+        ...prev,
+        submit: "Google signup failed. Please try again.",
+      }));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleError = () => {
+    console.error("Google signup failed");
+    setErrors((prev) => ({
+      ...prev,
+      submit: "Google signup failed. Please try again.",
+    }));
   };
 
   return (
@@ -429,6 +477,22 @@ const Signup = ({ isOpen = true, onClose }) => {
                   </button>
                 </div>
               </form>
+
+              <div className="signup-divider">
+                <span>or</span>
+              </div>
+
+              <div className="signup-google-section">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  theme="outline"
+                  size="large"
+                  text="signup_with"
+                  shape="rectangular"
+                  logo_alignment="left"
+                />
+              </div>
 
               <div className="signup-footer">
                 <p>

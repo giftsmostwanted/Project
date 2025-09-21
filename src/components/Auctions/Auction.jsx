@@ -1,9 +1,58 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './Auction.css';
 import Navbar from '../Navbar/Navbar';
 import Footer from '../Footer/Footer';
 import { useAuction } from '../../context/AuctionContext';
 import { useNavigate } from 'react-router-dom';
+
+// Custom Mobile Dropdown Component
+const MobileDropdown = ({ label, options, value, onChange }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  
+  const handleSelect = (optionValue) => {
+    onChange({ target: { value: optionValue } });
+    setIsOpen(false);
+  };
+  
+  const selectedOption = options.find(opt => opt.value === value) || options[0];
+  
+  return (
+    <div className="auction-component-mobile-dropdown">
+      <label className="auction-component-filter-dropdown-label">{label}</label>
+      <div className="auction-component-mobile-dropdown-container">
+        <button 
+          className="auction-component-mobile-dropdown-button"
+          onClick={() => setIsOpen(!isOpen)}
+          type="button"
+        >
+          <span>{selectedOption?.label || 'Select'}</span>
+          <svg 
+            className={`auction-component-mobile-dropdown-arrow ${isOpen ? 'open' : ''}`}
+            width="12" 
+            height="8" 
+            viewBox="0 0 12 8"
+          >
+            <path d="M1 1L6 6L11 1" stroke="#666" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </button>
+        {isOpen && (
+          <div className="auction-component-mobile-dropdown-options">
+            {options.map((option) => (
+              <button
+                key={option.value}
+                className={`auction-component-mobile-dropdown-option ${value === option.value ? 'selected' : ''}`}
+                onClick={() => handleSelect(option.value)}
+                type="button"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const sortOptions = [
   { value: 'all', label: 'All' },
@@ -159,6 +208,16 @@ const FilterDropdown = ({ label, options, value, onChange }) => (
 const Auction = () => {
   const [activeTab, setActiveTab] = useState('Live Auction');
   const [cardsAnimate, setCardsAnimate] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [animatedElements, setAnimatedElements] = useState(new Set());
+  
+  // Refs for animation elements
+  const auctionHeaderRef = useRef(null);
+  const auctionNavRef = useRef(null);
+  const sectionHeaderRef = useRef(null);
+  const howItWorksRef = useRef(null);
+  const featuresRef = useRef(null);
+  const testimonialsRef = useRef(null);
   
   const { 
     auctionItems, 
@@ -186,7 +245,7 @@ const Auction = () => {
   const baseAuctionItems = getAuctionItems();
   
   // Replace dynamic categories with a fixed list
-  const categories = [
+  const categoryList = [
     'Bangle',
     'Bracelet',
     'Pendant',
@@ -196,7 +255,17 @@ const Auction = () => {
     'Earings',
     'Rings',
   ];
-  const variantTypes = Array.from(new Set(baseAuctionItems.map(item => item.variant_type || item.material).filter(Boolean)));
+  
+  const categories = [
+    { value: 'All', label: 'All' },
+    ...categoryList.map(cat => ({ value: cat, label: cat }))
+  ];
+  const variantTypesList = Array.from(new Set(baseAuctionItems.map(item => item.variant_type || item.material).filter(Boolean)));
+  
+  const variantTypes = [
+    { value: 'All', label: 'All' },
+    ...variantTypesList.map(variant => ({ value: variant, label: variant }))
+  ];
   
   // Filter states (same as Collections page)
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -280,11 +349,62 @@ const Auction = () => {
     return 'End time not specified';
   };
 
+  // Intersection Observer for animations
+  useEffect(() => {
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const elementId = entry.target.dataset.animationId;
+          if (elementId) {
+            setAnimatedElements(prev => new Set([...prev, elementId]));
+          }
+        }
+      });
+    }, observerOptions);
+
+    // Observe all animation elements
+    const animationElements = [
+      auctionHeaderRef.current,
+      auctionNavRef.current,
+      sectionHeaderRef.current,
+      howItWorksRef.current,
+      featuresRef.current,
+      testimonialsRef.current
+    ].filter(Boolean);
+
+    animationElements.forEach((element) => {
+      observer.observe(element);
+    });
+
+    return () => {
+      animationElements.forEach((element) => {
+        observer.unobserve(element);
+      });
+    };
+  }, []);
+
   useEffect(() => {
     setCardsAnimate(true);
     const timeout = setTimeout(() => setCardsAnimate(false), 500);
     return () => clearTimeout(timeout);
   }, [activeTab, selectedSort, selectedCategory, selectedVariant]);
+
+  // Close mobile filters when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (mobileFiltersOpen && !event.target.closest('.auction-component-filters')) {
+        setMobileFiltersOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [mobileFiltersOpen]);
 
   if (loading) {
     return (
@@ -316,7 +436,11 @@ const Auction = () => {
         <Navbar />
       </div>
       <div className="auction-component-auction-content">
-        <div className="auction-component-auction-header">
+        <div 
+          ref={auctionHeaderRef}
+          data-animation-id="auction-header"
+          className={`auction-component-auction-header ${animatedElements.has('auction-header') ? 'animate-in' : ''}`}
+        >
           <h1 className="auction-component-main-title">Bid on Brilliance – Live Auctions Now</h1>
           <p className="auction-component-subtitle">Rare pieces. Trusted sellers. Transparent bidding.</p>
           
@@ -330,7 +454,11 @@ const Auction = () => {
        
         
         <div className="auction-component-live-auction-section" data-property-1="LIVE AUCTION">
-          <div className="auction-component-auction-nav">
+          <div 
+            ref={auctionNavRef}
+            data-animation-id="auction-nav"
+            className={`auction-component-auction-nav ${animatedElements.has('auction-nav') ? 'animate-in' : ''}`}
+          >
             <div className="auction-component-nav-tabs">
               <div 
                 className={`auction-component-tab ${activeTab === 'Live Auction' ? 'auction-component-active' : ''}`}
@@ -372,11 +500,65 @@ const Auction = () => {
                 value={selectedVariant}
                 onChange={e => setSelectedVariant(e.target.value)}
               />
+              
+              {/* Hamburger menu for mobile */}
+              <div className="auction-component-filters-hamburger-wrapper">
+                <button 
+                  className={`auction-component-filters-hamburger ${mobileFiltersOpen ? 'active' : ''}`}
+                  onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+                  aria-label="Toggle filters menu"
+                >
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </button>
+                <span className="auction-component-filters-hamburger-label">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                  </svg>
+                  Filter
+                </span>
+              </div>
+              
+              {/* Mobile filters menu */}
+              <div className={`auction-component-filters-mobile-menu ${mobileFiltersOpen ? 'active' : ''}`}>
+                <MobileDropdown
+                  label="Sort"
+                  options={sortOptions.map(opt => ({ value: opt.value, label: opt.label }))}
+                  value={selectedSort}
+                  onChange={e => {
+                    setSelectedSort(e.target.value);
+                    setMobileFiltersOpen(false);
+                  }}
+                />
+                <MobileDropdown
+                  label="Category"
+                  options={categories}
+                  value={selectedCategory}
+                  onChange={e => {
+                    setSelectedCategory(e.target.value);
+                    setMobileFiltersOpen(false);
+                  }}
+                />
+                <MobileDropdown
+                  label="Variant"
+                  options={variantTypes}
+                  value={selectedVariant}
+                  onChange={e => {
+                    setSelectedVariant(e.target.value);
+                    setMobileFiltersOpen(false);
+                  }}
+                />
+              </div>
             </div>
           </div>
           
           <div className="auction-component-auction-grid">
-            <div className="auction-component-section-header">
+            <div 
+              ref={sectionHeaderRef}
+              data-animation-id="section-header"
+              className={`auction-component-section-header ${animatedElements.has('section-header') ? 'animate-in' : ''}`}
+            >
               <h2 className="auction-component-section-title">{sectionHeaders[activeTab].title}</h2>
               <p className="auction-component-section-description">
                 {sectionHeaders[activeTab].description}
@@ -423,7 +605,11 @@ const Auction = () => {
             </div>
           </div>
           
-          <div className="auction-component-auction-how-it-works">
+          <div 
+            ref={howItWorksRef}
+            data-animation-id="auction-how-it-works"
+            className={`auction-component-auction-how-it-works ${animatedElements.has('auction-how-it-works') ? 'animate-in' : ''}`}
+          >
             <h2>How Our Auctions Work</h2>
             <div className="auction-component-steps-container">
               <div className="auction-component-step">
@@ -448,7 +634,11 @@ const Auction = () => {
               </div>
             </div>
           </div>
-          <div className="auction-component-auction-features">
+          <div 
+            ref={featuresRef}
+            data-animation-id="auction-features"
+            className={`auction-component-auction-features ${animatedElements.has('auction-features') ? 'animate-in' : ''}`}
+          >
           <div className="auction-component-feature">
             <div className="auction-component-feature-icon auction-component-secure"></div>
             <h3>Secure Bidding</h3>
@@ -466,7 +656,11 @@ const Auction = () => {
           </div>
         </div>
           
-          <div className="auction-component-auction-testimonials">
+          <div 
+            ref={testimonialsRef}
+            data-animation-id="auction-testimonials"
+            className={`auction-component-auction-testimonials ${animatedElements.has('auction-testimonials') ? 'animate-in' : ''}`}
+          >
             <h2>What Our Collectors Say</h2>
             <div className="auction-component-testimonials-container">
               <div className="auction-component-testimonial">

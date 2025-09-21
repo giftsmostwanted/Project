@@ -87,21 +87,33 @@ export const CartProvider = ({ children }) => {
   const { isAuthenticated } = useAuth();
   const [cartLoaded, setCartLoaded] = useState(false);
 
-  // Load cart from backend after login
+  // Load cart from backend after login with non-blocking approach
   useEffect(() => {
     if (isAuthenticated) {
-      // Add small delay to ensure token is properly set in localStorage
-      setTimeout(() => {
+      // Use requestIdleCallback for non-blocking cart loading
+      const loadCart = () => {
         const token = localStorage.getItem('token');
         if (token) {
+          // Check if cart was recently cleared
+          const cartCleared = localStorage.getItem('cartCleared');
+          if (cartCleared) {
+            // Cart was cleared, don't load from backend, keep it empty
+            localStorage.removeItem('cartCleared');
+            setCartLoaded(true);
+            return;
+          }
+
           cartAPI.getCart().then(items => {
-            dispatch({ type: CART_ACTIONS.LOAD_CART, payload: items });
+            // Only load if current cart is empty to avoid overriding user's current session
+            if (state.items.length === 0) {
+              dispatch({ type: CART_ACTIONS.LOAD_CART, payload: items });
+            }
             setCartLoaded(true);
           }).catch((error) => {
             console.log('Cart load failed:', error);
             // Fallback to localStorage if backend fails
             const savedCart = localStorage.getItem('cart');
-            if (savedCart) {
+            if (savedCart && state.items.length === 0) {
               try {
                 const cartItems = JSON.parse(savedCart);
                 dispatch({ type: CART_ACTIONS.LOAD_CART, payload: cartItems });
@@ -114,11 +126,17 @@ export const CartProvider = ({ children }) => {
         } else {
           setCartLoaded(true);
         }
-      }, 100);
+      };
+      
+      if (window.requestIdleCallback) {
+        requestIdleCallback(loadCart);
+      } else {
+        setTimeout(loadCart, 50);
+      }
     } else {
       setCartLoaded(true);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, state.items.length]);
 
   // Save cart to backend whenever it changes (if logged in and cart has been loaded)
   useEffect(() => {
@@ -150,8 +168,23 @@ export const CartProvider = ({ children }) => {
   };
 
   // Clear entire cart
-  const clearCart = () => {
+  const clearCart = async () => {
     dispatch({ type: CART_ACTIONS.CLEAR_CART });
+    
+    // Clear from localStorage
+    localStorage.removeItem('cart');
+    
+    // Mark that cart was cleared to prevent reloading from backend
+    localStorage.setItem('cartCleared', 'true');
+    
+    // Clear from backend if authenticated
+    if (isAuthenticated) {
+      try {
+        await cartAPI.clearCart();
+      } catch (error) {
+        console.log('Failed to clear cart on backend:', error);
+      }
+    }
   };
 
   // Calculate total number of items

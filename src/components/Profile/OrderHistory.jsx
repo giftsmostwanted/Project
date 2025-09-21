@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import ShippingTracker from './ShippingTracker';
+import DeliveryStatus from './DeliveryStatus';
 import styles from './OrderHistory.module.css';
 
 const formatPrice = (price) => {
@@ -28,6 +30,9 @@ const OrderHistory = ({ orderDetailsId, onOrderClick, onBack }) => {
   const { user } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showShippingTracker, setShowShippingTracker] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [showDeliveryStatus, setShowDeliveryStatus] = useState(false);
 
   const fetchOrders = async () => {
     try {
@@ -218,6 +223,24 @@ const OrderHistory = ({ orderDetailsId, onOrderClick, onBack }) => {
 
         {/* Action Buttons */}
         <div className={styles['order-actions-section']}>
+          <button 
+            className={styles['order-action-primary']}
+            onClick={() => {
+              setSelectedOrder(order);
+              setShowShippingTracker(true);
+            }}
+          >
+            🚚 Track Shipment
+          </button>
+          <button 
+            className={styles['order-action-secondary']}
+            onClick={() => {
+              setSelectedOrder(order);
+              setShowDeliveryStatus(true);
+            }}
+          >
+            📋 Delivery Status
+          </button>
           <button className={styles['order-action-cancel']}>Cancel Order</button>
           <button className={styles['order-action-help']}>Get Help</button>
         </div>
@@ -227,42 +250,143 @@ const OrderHistory = ({ orderDetailsId, onOrderClick, onBack }) => {
 
   // Otherwise, show the order list
   return (
-    <div className={styles['order-list-enhanced']}>
-      {orders.map(order => {
-        const item = Array.isArray(order.items)
-          ? order.items[0]
-          : (order.items && typeof order.items === 'object' ? Object.values(order.items)[0] : null);
-        if (!item) return null;
-        return (
-          <div key={order._id || order.id}>
-            <div
-              className={styles['order-card-enhanced']}
-              onClick={onOrderClick ? () => onOrderClick(order._id || order.id) : undefined}
-              style={onOrderClick ? {cursor:'pointer'} : {}}
-            >
-              <div className={styles['order-card-img-block']}>
-                <img
-                  className={styles['order-card-img']}
-                  src={item.image || 'https://placehold.co/82x82'}
-                  alt={item.name}
-                />
-              </div>
-              <div className={styles['order-card-info']}>
-                <div className={styles['order-card-row']}>
-                  <span className={styles['order-card-id']}>Order #{order._id || order.id}</span>
-                  {getStatusBadge(order.status)}
+    <>
+      <div className={styles['order-list-enhanced']}>
+        {orders.map(order => {
+          const item = Array.isArray(order.items)
+            ? order.items[0]
+            : (order.items && typeof order.items === 'object' ? Object.values(order.items)[0] : null);
+          if (!item) return null;
+          return (
+            <div key={order._id || order.id}>
+              <div
+                className={styles['order-card-enhanced']}
+                onClick={onOrderClick ? () => onOrderClick(order._id || order.id) : undefined}
+                style={onOrderClick ? {cursor:'pointer'} : {}}
+              >
+                <div className={styles['order-card-img-block']}>
+                  <img
+                    className={styles['order-card-img']}
+                    src={item.image || 'https://placehold.co/82x82'}
+                    alt={item.name}
+                  />
                 </div>
-                <div className={styles['order-card-title']}>{item.name || item.title || 'Product'}</div>
-                <div className={styles['order-card-meta']}>
-                  <span className={styles['order-card-qty']}>Qty: {item.quantity}</span>
-                  <span className={styles['order-card-price']}>{formatPrice(order.total)}</span>
+                <div className={styles['order-card-info']}>
+                  <div className={styles['order-card-row']}>
+                    <span className={styles['order-card-id']}>Order #{order._id || order.id}</span>
+                    {getStatusBadge(order.status)}
+                  </div>
+                  <div className={styles['order-card-title']}>{item.name || item.title || 'Product'}</div>
+                  <div className={styles['order-card-meta']}>
+                    <span className={styles['order-card-qty']}>Qty: {item.quantity}</span>
+                    <span className={styles['order-card-price']}>{formatPrice(order.total)}</span>
+                  </div>
+                  <div className={styles['order-card-actions']}>
+                    <button 
+                      className={styles['order-card-track-btn']}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedOrder(order);
+                        setShowShippingTracker(true);
+                      }}
+                    >
+                      🚚 Track
+                    </button>
+                    <button 
+                      className={styles['order-card-status-btn']}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedOrder(order);
+                        setShowDeliveryStatus(true);
+                      }}
+                    >
+                      📋 Status
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
+          );
+        })}
+      </div>
+
+      {/* Shipping Tracker Modal */}
+      {showShippingTracker && selectedOrder && (
+        <ShippingTracker 
+          order={selectedOrder}
+          onClose={() => {
+            setShowShippingTracker(false);
+            setSelectedOrder(null);
+          }}
+        />
+      )}
+
+      {/* Delivery Status Modal */}
+      {showDeliveryStatus && selectedOrder && (
+        <div className="delivery-status-overlay" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.7)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+          padding: '20px'
+        }}>
+          <div style={{
+            background: 'white',
+            borderRadius: '16px',
+            maxWidth: '600px',
+            width: '100%',
+            maxHeight: '90vh',
+            overflow: 'auto',
+            position: 'relative'
+          }}>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '24px 32px',
+              borderBottom: '1px solid #eee',
+              position: 'sticky',
+              top: 0,
+              background: 'white',
+              zIndex: 10
+            }}>
+              <h2 style={{ margin: 0, color: '#333', fontSize: '24px', fontWeight: 600 }}>
+                Delivery Status
+              </h2>
+              <button 
+                onClick={() => {
+                  setShowDeliveryStatus(false);
+                  setSelectedOrder(null);
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '28px',
+                  color: '#666',
+                  cursor: 'pointer',
+                  padding: 0,
+                  width: '32px',
+                  height: '32px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '50%'
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <DeliveryStatus order={selectedOrder} />
           </div>
-        );
-      })}
-    </div>
+        </div>
+      )}
+    </>
   );
 };
 

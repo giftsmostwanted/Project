@@ -338,7 +338,7 @@ const Checkout = () => {
                     <img src={item.image} alt={item.name} className="item-image" />
                     <div className="item-details">
                       <h4>{item.name}</h4>
-                      <p className="item-category">{item.category}</p>
+                      <p className="item-category">{item.title || item.name}</p>
                       <div className="item-quantity-controls">
                         <button
                           type="button"

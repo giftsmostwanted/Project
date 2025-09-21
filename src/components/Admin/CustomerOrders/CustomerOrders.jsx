@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { ordersAPI } from '../../../services/api';
+import AdminShippingManager from './AdminShippingManager';
 import './CustomerOrders.css';
 
 const CustomerOrders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showShippingManager, setShowShippingManager] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
   const [filters, setFilters] = useState({
     orderType: '',
     dateRange: '',
@@ -27,16 +30,24 @@ const CustomerOrders = () => {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const response = await axios.get('/api/orders/all');
-      setOrders(response.data);
+      const ordersData = await ordersAPI.getAllOrders();
+      
+      // Ensure ordersData is an array
+      const orders = Array.isArray(ordersData) ? ordersData : [];
+      setOrders(orders);
       
       // Calculate summary data
-      const totalOrders = response.data.length;
-      const auctionWins = response.data.filter(order => 
-        order.items && order.items.some(item => item.orderType === 'Auction')
-      ).length;
+      const totalOrders = orders.length;
+      const auctionWins = orders.filter(order => {
+        try {
+          const items = typeof order.items === 'string' ? JSON.parse(order.items) : order.items;
+          return items && items.some(item => item.orderType === 'Auction');
+        } catch (e) {
+          return false;
+        }
+      }).length;
       
-      const revenue = response.data.reduce((acc, order) => {
+      const revenue = orders.reduce((acc, order) => {
         const orderDate = new Date(order.created_at);
         const today = new Date();
         const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -50,7 +61,7 @@ const CustomerOrders = () => {
         return acc;
       }, { today: 0, thisMonth: 0 });
       
-      const pendingShipments = response.data.filter(order => 
+      const pendingShipments = orders.filter(order => 
         order.status === 'Placed' || order.status === 'Processing'
       ).length;
       
@@ -62,6 +73,13 @@ const CustomerOrders = () => {
       });
     } catch (error) {
       console.error('Error fetching orders:', error);
+      setOrders([]); // Set empty array on error
+      setSummary({
+        totalOrders: 0,
+        auctionWins: 0,
+        revenue: { today: 0, thisMonth: 0 },
+        pendingShipments: 0
+      });
     } finally {
       setLoading(false);
     }
@@ -75,9 +93,21 @@ const CustomerOrders = () => {
   };
 
   const getFilteredOrders = () => {
+    // Ensure orders is always an array
+    if (!Array.isArray(orders)) {
+      return [];
+    }
+    
     return orders.filter(order => {
-      if (filters.orderType && !order.items?.some(item => item.orderType === filters.orderType)) {
-        return false;
+      if (filters.orderType) {
+        try {
+          const items = typeof order.items === 'string' ? JSON.parse(order.items) : order.items;
+          if (!items?.some(item => item.orderType === filters.orderType)) {
+            return false;
+          }
+        } catch (e) {
+          return false;
+        }
       }
       if (filters.paymentStatus && order.payment_status !== filters.paymentStatus) {
         return false;
@@ -87,10 +117,15 @@ const CustomerOrders = () => {
   };
 
   const getOrderType = (order) => {
-    if (order.items && order.items.some(item => item.orderType === 'Auction')) {
-      return 'Auction';
+    try {
+      const items = typeof order.items === 'string' ? JSON.parse(order.items) : order.items;
+      if (items && items.some(item => item.orderType === 'Auction')) {
+        return 'Auction';
+      }
+      return 'Direct Buy';
+    } catch (e) {
+      return 'Direct Buy';
     }
-    return 'Direct Buy';
   };
 
   const getPaymentStatus = (order) => {
@@ -107,6 +142,16 @@ const CustomerOrders = () => {
 
   const formatPrice = (price) => {
     return `₹${parseFloat(price).toLocaleString()}`;
+  };
+
+  const handleManageShipping = (order) => {
+    setSelectedOrder(order);
+    setShowShippingManager(true);
+  };
+
+  const handleShippingUpdate = () => {
+    // Refresh orders after shipping update
+    fetchOrders();
   };
 
   return (
@@ -229,10 +274,14 @@ const CustomerOrders = () => {
                     <td>ORD{order.id}</td>
                     <td>{order.shipping_first_name} {order.shipping_last_name}</td>
                     <td>
-                      {order.items && order.items.length > 0 
-                        ? order.items[0].title || 'Diamond Necklace'
-                        : 'Diamond Necklace'
-                      }
+                      {(() => {
+                        try {
+                          const items = typeof order.items === 'string' ? JSON.parse(order.items) : order.items;
+                          return items && items.length > 0 ? items[0].title || 'Product' : 'Product';
+                        } catch (e) {
+                          return 'Product';
+                        }
+                      })()}
                     </td>
                     <td>
                       <span className={`order-type ${getOrderType(order).toLowerCase().replace(' ', '-')}`}>
@@ -256,7 +305,12 @@ const CustomerOrders = () => {
                       <div className="action-buttons">
                         <button className="action-btn view">View</button>
                         <button className="action-btn invoice">Invoice</button>
-                        <button className="action-btn track">Track</button>
+                        <button 
+                          className="action-btn ship"
+                          onClick={() => handleManageShipping(order)}
+                        >
+                          🚚 Ship
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -266,6 +320,18 @@ const CustomerOrders = () => {
           </table>
         </div>
       </div>
+
+      {/* Shipping Manager Modal */}
+      {showShippingManager && selectedOrder && (
+        <AdminShippingManager
+          order={selectedOrder}
+          onClose={() => {
+            setShowShippingManager(false);
+            setSelectedOrder(null);
+          }}
+          onUpdate={handleShippingUpdate}
+        />
+      )}
     </div>
   );
 };

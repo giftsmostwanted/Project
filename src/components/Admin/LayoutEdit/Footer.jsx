@@ -80,10 +80,10 @@ const Footer = () => {
   };
 
   if (loading) {
-    return <div className="section-card"><div className="section-content">Loading footer...</div></div>;
+    return <div className="footer-edit-section-card"><div className="footer-edit-section-content">Loading footer...</div></div>;
   }
   if (error) {
-    return <div className="section-card"><div className="section-content" style={{color: 'red'}}>{error}</div></div>;
+    return <div className="footer-edit-section-card"><div className="footer-edit-section-content" style={{color: 'red'}}>{error}</div></div>;
   }
 
   const contact = form.contact || '';
@@ -92,30 +92,30 @@ const Footer = () => {
   const timings = form.timings || '';
 
   return (
-    <div className="section-card">
-      <div className="section-header">
-        <h2 className="section-title">Footer</h2>
+    <div className="footer-edit-section-card">
+      <div className="footer-edit-section-header">
+        <h2 className="footer-edit-section-title">Footer</h2>
         {!editMode && (
-          <button className="edit-btn" onClick={handleEdit} style={{ marginLeft: 'auto' }}>
+          <button className="footer-edit-edit-btn" onClick={handleEdit} style={{ marginLeft: 'auto' }}>
             Edit Footer
           </button>
         )}
       </div>
       
-      <div className="section-content footer-content">
+      <div className="footer-edit-section-content footer-edit-footer-content">
         {success && <div style={{ color: 'green', marginBottom: 10 }}>{success}</div>}
         {error && <div style={{ color: 'red', marginBottom: 10 }}>{error}</div>}
         
         {/* Contact Information Section */}
-        <div className="contact-section">
+        <div className="footer-edit-contact-section">
           <h3 style={{ marginBottom: '20px', color: '#333', fontSize: '18px' }}>Contact Information</h3>
           
-          <div className="detail-group">
-            <div className="input-header">
+          <div className="footer-edit-detail-group">
+            <div className="footer-edit-input-header">
               <span>Contact Phone</span>
-              <span className="char-count">{contact.length}/250</span>
+              <span className="footer-edit-char-count">{contact.length}/250</span>
             </div>
-            <div className="input-field">
+            <div className="footer-edit-input-field">
               {editMode ? (
                 <input type="text" value={contact} onChange={e => handleInputChange('contact', e.target.value)} />
               ) : (
@@ -124,12 +124,12 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="detail-group">
-            <div className="input-header">
+          <div className="footer-edit-detail-group">
+            <div className="footer-edit-input-header">
               <span>Email</span>
-              <span className="char-count">{email.length}/250</span>
+              <span className="footer-edit-char-count">{email.length}/250</span>
             </div>
-            <div className="input-field">
+            <div className="footer-edit-input-field">
               {editMode ? (
                 <input type="email" value={email} onChange={e => handleInputChange('email', e.target.value)} />
               ) : (
@@ -138,12 +138,12 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="detail-group">
-            <div className="input-header">
+          <div className="footer-edit-detail-group">
+            <div className="footer-edit-input-header">
               <span>Location</span>
-              <span className="char-count">{location.length}/250</span>
+              <span className="footer-edit-char-count">{location.length}/250</span>
             </div>
-            <div className="input-field">
+            <div className="footer-edit-input-field">
               {editMode ? (
                 <input type="text" value={location} onChange={e => handleInputChange('location', e.target.value)} />
               ) : (
@@ -152,12 +152,12 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="detail-group">
-            <div className="input-header">
+          <div className="footer-edit-detail-group">
+            <div className="footer-edit-input-header">
               <span>Business Hours</span>
-              <span className="char-count">{timings.length}/250</span>
+              <span className="footer-edit-char-count">{timings.length}/250</span>
             </div>
-            <div className="input-field">
+            <div className="footer-edit-input-field">
               {editMode ? (
                 <input type="text" value={timings} onChange={e => handleInputChange('timings', e.target.value)} />
               ) : (
@@ -168,7 +168,7 @@ const Footer = () => {
         </div>
 
         {/* Hardcoded Sections Info */}
-        <div className="hardcoded-info" style={{ 
+        <div className="footer-edit-hardcoded-info" style={{ 
           marginTop: '30px', 
           padding: '20px', 
           backgroundColor: '#f8f9fa', 
@@ -188,11 +188,11 @@ const Footer = () => {
 
         {/* Update Button Section */}
         {editMode && (
-          <div className="update-section">
-            <div className="update-divider"></div>
-            <div className="update-actions">
+          <div className="footer-edit-update-section">
+            <div className="footer-edit-update-divider"></div>
+            <div className="footer-edit-update-actions">
               <button 
-                className="update-button" 
+                className="footer-edit-update-button" 
                 onClick={handleSave} 
                 disabled={loading}
                 style={{
@@ -211,7 +211,7 @@ const Footer = () => {
                 {loading ? 'Updating...' : 'Update Footer'}
               </button>
               <button 
-                className="cancel-button" 
+                className="footer-edit-cancel-button" 
                 onClick={handleCancel} 
                 disabled={loading}
                 style={{

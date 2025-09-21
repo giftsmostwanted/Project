@@ -1,38 +1,30 @@
 /* Navbar.css */
-/* Global Navbar Wrapper Styles */
-.navbar-wrapper {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    z-index: 1000;
-    background-color: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
-}
-
-@media (max-width: 768px) {
-  .navbar-wrapper {
-    width: 95%;
-    top: 10px;
-  }
-}
-
+/* Fixed Navbar Styles */
 .navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
   height: 80px;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  z-index: 1000;
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 9999 !important;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
   padding: 0 2rem;
+  display: block !important;
+  visibility: visible !important;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    width: 95% !important;
+    top: 10px !important;
+    left: 2.5% !important;
+    right: 2.5% !important;
+  }
 }
 
 .navbar.scrolled {
@@ -52,8 +44,7 @@
 
 .logo-container {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   cursor: pointer;
   transition: transform 0.3s ease;
   margin-left: 0;
@@ -64,6 +55,17 @@
   transform: translateY(-2px);
 }
 
+.logo-image {
+  height: 120px;
+  width: auto;
+  transition: all 0.3s ease;
+  filter: brightness(1.3) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.navbar.scrolled .logo-image {
+  height: 100px;
+}
+
 .logo {
   font-family: 'Playfair Display', serif;
   font-size: 2rem;
@@ -71,6 +73,7 @@
   color: #1a1a1a;
   letter-spacing: 2px;
   background: linear-gradient(45deg, #1a1a1a, #4a4a4a);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -690,15 +693,14 @@
     font-size: 0.85rem;
   }
   
+  /* Mobile User Dropdown */
   .user-dropdown {
-    position: fixed;
-    top: 65px;
-    right: 1rem;
-    left: 1rem;
-    width: auto;
-    max-width: calc(100% - 2rem);
-    margin: 0.5rem 0;
-    border-radius: 12px;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 300px;
+    max-width: calc(100vw - 2rem);
+    margin-top: 0.5rem;
     z-index: 1002;
   }
 
@@ -727,32 +729,6 @@
 @media (max-width: 480px) {
   .navbar {
     padding: 8px 12px;
-  }
-
-  .nav-search input {
-    width: 45px;
-    font-size: 8px;
-    padding: 2px 3px;
-  }
-
-  .nav-search .search-icon {
-    font-size: 8px;
-  }
-
-  .cart-icon {
-    font-size: 8px;
-  }
-
-  .cart-badge {
-    font-size: 5px;
-    width: 6px;
-    height: 6px;
-    top: 0px;
-    right: 0px;
-  }
-
-  .user-dropdown .user-icon {
-    font-size: 8px;
   }
 
   .nav-links {
@@ -802,11 +778,15 @@
     height: 24px;
   }
   
-  .user-dropdown {
-    top: 60px;
-    right: 0.8rem;
-    left: 0.8rem;
-    margin: 0.3rem 0;
+  /* Mobile User Dropdown */
+  .user-dropdown{
+    position: absolute;
+    top: 100%;
+    right: -55px;
+    width: 280px;
+    max-width: calc(100vw - 1.5rem);
+    margin-top: 0.5rem;
+    z-index: 1002;
   }
   
   .dropdown-header {
@@ -879,34 +859,8 @@
   }
   
   .icon {
-    width: 10px;
-    height: 10px;
-  }
-
-  .nav-search .search-icon {
-    font-size: 6px;
-  }
-
-  .cart-icon {
-    font-size: 6px;
-  }
-
-  .cart-badge {
-    font-size: 4px;
-    width: 5px;
-    height: 5px;
-    top: 0px;
-    right: 0px;
-  }
-
-  .user-dropdown .user-icon {
-    font-size: 6px;
-  }
-
-  .nav-search input {
-    width: 40px;
-    font-size: 8px;
-    padding: 1px 3px;
+    width: 20px;
+    height: 20px;
   }
   
   .nav-links {
@@ -938,10 +892,15 @@
     font-size: 0.75rem;
   }
   
+  /* Mobile User Dropdown */
   .user-dropdown {
-    top: 55px;
-    right: 0.6rem;
-    left: 0.6rem;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 260px;
+    max-width: calc(100vw - 1rem);
+    margin-top: 0.5rem;
+    z-index: 1002;
   }
   
   .dropdown-header {

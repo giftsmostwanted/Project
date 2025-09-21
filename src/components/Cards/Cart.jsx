@@ -74,7 +74,7 @@ const Cart = ({ isOpen, onClose }) => {
                     </div>
                     <div className="item-details">
                       <h3 className="item-name">{item.name}</h3>
-                      <p className="item-category">{item.category}</p>
+                      <p className="item-category">{item.title || item.name}</p>
                       {item.material && <p className="item-material">Material: {item.material}</p>}
                       {item.size && <p className="item-size">Size: {item.size}</p>}
                       <div className="item-price">{formatPrice(item.price)}</div>

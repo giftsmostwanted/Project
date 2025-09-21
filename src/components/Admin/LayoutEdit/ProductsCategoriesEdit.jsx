@@ -185,68 +185,68 @@ const ProductsCategoriesEdit = () => {
 
   return (
     <div className="products-categories-edit-container">
-      <div className="section-card">
-        <h2 className="section-title">Choose what your heart Desires</h2>
-        <div className="section-content">
+      <div className="products-categories-edit-section-card">
+        <h2 className="products-categories-edit-section-title">Choose what your heart Desires</h2>
+        <div className="products-categories-edit-section-content">
           {loading && <div style={{ textAlign: 'center', margin: 20 }}>Loading category images...</div>}
           {error && <div style={{ color: 'red', textAlign: 'center', margin: 20 }}>{error}</div>}
           {success && <div style={{ color: 'green', textAlign: 'center', margin: 20 }}>{success}</div>}
           {syncing && <div style={{ color: '#bfa76a', textAlign: 'center', margin: 10 }}>Updating...</div>}
-          <div className="categories-grid">
+          <div className="products-categories-edit-categories-grid">
             {categories.map((category) => {
               const images = categoryImages[category];
               const selectedIdx = selectedImageIndex[category];
               const preview = images[selectedIdx] || null;
               return (
                 <div key={category} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <div className="category-card-label-outside">{category}</div>
-                  <div className="category-card">
-                    <div className="main-images-showcase">
-                      <div className="image-number-selector">
+                  <div className="products-categories-edit-category-card-label-outside">{category}</div>
+                  <div className="products-categories-edit-category-card">
+                    <div className="products-categories-edit-main-images-showcase">
+                      <div className="products-categories-edit-image-number-selector">
                         {[1,2,3,4,5,6].map((num) => (
                           <div
                             key={num}
-                            className={`image-number ${selectedIdx === num-1 ? 'selected' : ''} ${images.length >= num ? 'has-image' : ''}`}
+                            className={`products-categories-edit-image-number ${selectedIdx === num-1 ? 'selected' : ''} ${images.length >= num ? 'has-image' : ''}`}
                             onClick={() => selectImage(category, num-1)}
                           >
-                            <div className="number-text">{num}</div>
+                            <div className="products-categories-edit-number-text">{num}</div>
                           </div>
                         ))}
                       </div>
-                      <div className="image-upload-area">
+                      <div className="products-categories-edit-image-upload-area">
                         {preview ? (
-                          <div className="image-preview-container">
-                            <img src={preview} alt="Preview" className="image-preview" />
+                          <div className="products-categories-edit-image-preview-container">
+                            <img src={preview} alt="Preview" className="products-categories-edit-image-preview" />
                             {images.length > 1 && (
                               <>
-                                <button type="button" className="image-nav-btn image-nav-prev" onClick={() => prevImage(category)}>
+                                <button type="button" className="products-categories-edit-image-nav-btn products-categories-edit-image-nav-prev" onClick={() => prevImage(category)}>
                                   &#8249;
                                 </button>
-                                <button type="button" className="image-nav-btn image-nav-next" onClick={() => nextImage(category)}>
+                                <button type="button" className="products-categories-edit-image-nav-btn products-categories-edit-image-nav-next" onClick={() => nextImage(category)}>
                                   &#8250;
                                 </button>
-                                <div className="image-counter">{selectedIdx+1} / {images.length}</div>
+                                <div className="products-categories-edit-image-counter">{selectedIdx+1} / {images.length}</div>
                               </>
                             )}
-                            <div className="image-actions">
-                              <button type="button" className="change-image-btn" onClick={() => handleUploadClick(category)}>
+                            <div className="products-categories-edit-image-actions">
+                              <button type="button" className="products-categories-edit-change-image-btn" onClick={() => handleUploadClick(category)}>
                                 {images.length >= 6 ? 'Replace Image' : 'Add Image'}
                               </button>
-                              <button type="button" className="remove-image-btn" onClick={() => removeImage(category)}>
+                              <button type="button" className="products-categories-edit-remove-image-btn" onClick={() => removeImage(category)}>
                                 Remove
                               </button>
                               {images.length > 1 && (
-                                <button type="button" className="remove-all-images-btn" onClick={() => removeAllImages(category)}>
+                                <button type="button" className="products-categories-edit-remove-all-images-btn" onClick={() => removeAllImages(category)}>
                                   Remove All
                                 </button>
                               )}
                             </div>
                           </div>
                         ) : (
-                          <div className="image-preview-container">
-                            <img src={placeholder} alt="Placeholder" className="image-preview" />
-                            <div className="image-actions">
-                              <button type="button" className="change-image-btn" onClick={() => handleUploadClick(category)}>
+                          <div className="products-categories-edit-image-preview-container">
+                            <img src={placeholder} alt="Placeholder" className="products-categories-edit-image-preview" />
+                            <div className="products-categories-edit-image-actions">
+                              <button type="button" className="products-categories-edit-change-image-btn" onClick={() => handleUploadClick(category)}>
                                 Add Image
                               </button>
                             </div>
@@ -261,15 +261,15 @@ const ProductsCategoriesEdit = () => {
                         />
                       </div>
                       {images.length > 1 && (
-                        <div className="image-thumbnails">
+                        <div className="products-categories-edit-image-thumbnails">
                           {images.map((img, idx) => (
                             <div
                               key={idx}
-                              className={`image-thumbnail${selectedIdx === idx ? ' active' : ''}`}
+                              className={`products-categories-edit-image-thumbnail${selectedIdx === idx ? ' active' : ''}`}
                               onClick={() => selectImage(category, idx)}
                             >
                               <img src={img} alt={`Thumbnail ${idx+1}`} />
-                              <div className="thumbnail-number">{idx+1}</div>
+                              <div className="products-categories-edit-thumbnail-number">{idx+1}</div>
                             </div>
                           ))}
                         </div>
@@ -282,10 +282,10 @@ const ProductsCategoriesEdit = () => {
           </div>
           {/* Update/Cancel Buttons */}
           <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 32 }}>
-            <button className="update-button" onClick={handleUpdate} disabled={syncing || loading} style={{ padding: '12px 32px', fontSize: 18, fontWeight: 600, borderRadius: 8, background: '#007bff', color: 'white', border: 'none', cursor: syncing || loading ? 'not-allowed' : 'pointer', opacity: syncing || loading ? 0.7 : 1 }}>
+            <button className="products-categories-edit-update-button" onClick={handleUpdate} disabled={syncing || loading} style={{ padding: '12px 32px', fontSize: 18, fontWeight: 600, borderRadius: 8, background: '#007bff', color: 'white', border: 'none', cursor: syncing || loading ? 'not-allowed' : 'pointer', opacity: syncing || loading ? 0.7 : 1 }}>
               {syncing ? 'Updating...' : 'Update'}
             </button>
-            <button className="cancel-button" onClick={handleCancel} disabled={syncing || loading} style={{ padding: '12px 32px', fontSize: 18, fontWeight: 600, borderRadius: 8, background: '#6c757d', color: 'white', border: 'none', cursor: syncing || loading ? 'not-allowed' : 'pointer', opacity: syncing || loading ? 0.7 : 1 }}>
+            <button className="products-categories-edit-cancel-button" onClick={handleCancel} disabled={syncing || loading} style={{ padding: '12px 32px', fontSize: 18, fontWeight: 600, borderRadius: 8, background: '#6c757d', color: 'white', border: 'none', cursor: syncing || loading ? 'not-allowed' : 'pointer', opacity: syncing || loading ? 0.7 : 1 }}>
               Cancel
             </button>
           </div>

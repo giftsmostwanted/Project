@@ -577,16 +577,57 @@
   padding: 4px 12px;
 }
 .order-card-price {
-  color: #b0a16b;
+  color: #D7BB89;
   font-size: 16px;
   font-family: 'Jost', sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   background: #fff;
   border-radius: 6px;
   padding: 4px 12px;
   box-shadow: 0 1px 4px rgba(176, 161, 107, 0.08);
 }
-
+.order-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.order-card-track-btn {
+  background: #D7BB89;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.order-card-track-btn:hover {
+  background: #C5A572;
+  transform: translateY(-1px);
+}
+.order-card-status-btn {
+  background: white;
+  color: #D7BB89;
+  border: 1px solid #D7BB89;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.order-card-status-btn:hover {
+  background: #D7BB89;
+  color: white;
+  transform: translateY(-1px);
+}
 @media (max-width: 900px) {
   .order-list-enhanced {
     padding: 0 5px;
@@ -954,8 +995,52 @@
 .order-actions-section {
   display: flex;
   gap: 16px;
-  margin-top: 10px;
+  margin-top: 24px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
 }
+
+.order-action-primary {
+  background: #D7BB89;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.order-action-primary:hover {
+  background: #C5A572;
+  transform: translateY(-1px);
+}
+
+.order-action-secondary {
+  background: white;
+  color: #D7BB89;
+  border: 1px solid #D7BB89;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.order-action-secondary:hover {
+  background: #D7BB89;
+  color: white;
+  transform: translateY(-1px);
+}
+
 .order-action-cancel {
   flex: 1;
   padding: 12px 0;

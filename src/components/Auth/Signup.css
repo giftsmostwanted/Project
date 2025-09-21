@@ -70,7 +70,6 @@
   padding: 16px 48px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
   position: relative;
   z-index: 1;
   max-width: 520px;
@@ -132,7 +131,7 @@
 .signup-form {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 14px;
   flex: 1;
 }
 
@@ -874,3 +873,53 @@
   }
 }
 
+/* Google OAuth Styling */
+.signup-divider {
+  display: flex;
+  margin: 10px;
+  align-items: center;
+  text-align: center;
+}
+
+.signup-divider::before,
+.signup-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(215, 187, 137, 0.3), transparent);
+}
+
+.signup-divider span {
+  padding: 0 1rem;
+  color: #666;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.signup-google-section {
+  margin: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+}
+
+.signup-google-section > div {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.signup-google-section button {
+  width: 100% !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  font-family: 'Open Sans', sans-serif !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+}
+
+.signup-google-section button:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  transform: translateY(-1px) !important;
+}

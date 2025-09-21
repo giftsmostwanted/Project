@@ -123,42 +123,42 @@ const GalleryEdit = () => {
   };
 
   return (
-    <div className="section-card">
-      <h2 className="section-title">Gallery Content Editor</h2>
-      <div className="section-content">
+    <div className="gallery-edit-section-card">
+      <h2 className="gallery-edit-section-title">Gallery Content Editor</h2>
+      <div className="gallery-edit-section-content">
         {loading ? (
           <div style={{ textAlign: 'center', padding: '20px' }}>
             <p>Loading gallery images...</p>
           </div>
         ) : (
-          <div className="input-group">
-            <div className="input-header">
+          <div className="gallery-edit-input-group">
+            <div className="gallery-edit-input-header">
               <span>Gallery Images (max {MAX_IMAGES})</span>
             </div>
-            <div className="image-upload-area">
+            <div className="gallery-edit-image-upload-area">
             {images.length > 0 ? (
-              <div className="image-preview-container">
-                <img src={images[selectedImageIndex]} alt="Preview" className="image-preview" />
+              <div className="gallery-edit-image-preview-container">
+                <img src={images[selectedImageIndex]} alt="Preview" className="gallery-edit-image-preview" />
                 {images.length > 1 && (
                   <>
-                    <button type="button" className="image-nav-btn image-nav-prev" onClick={prevImage}>
+                    <button type="button" className="gallery-edit-image-nav-btn gallery-edit-image-nav-prev" onClick={prevImage}>
                       &#8249;
                     </button>
-                    <button type="button" className="image-nav-btn image-nav-next" onClick={nextImage}>
+                    <button type="button" className="gallery-edit-image-nav-btn gallery-edit-image-nav-next" onClick={nextImage}>
                       &#8250;
                     </button>
-                    <div className="image-counter">{selectedImageIndex + 1} / {images.length}</div>
+                    <div className="gallery-edit-image-counter">{selectedImageIndex + 1} / {images.length}</div>
                   </>
                 )}
-                <div className="image-actions">
-                  <button type="button" className="change-image-btn" onClick={handleImageUploadClick}>
+                <div className="gallery-edit-image-actions">
+                  <button type="button" className="gallery-edit-change-image-btn" onClick={handleImageUploadClick}>
                     {images.length >= MAX_IMAGES ? 'Replace Image' : 'Add Image'}
                   </button>
-                  <button type="button" className="remove-image-btn" onClick={removeImage}>
+                  <button type="button" className="gallery-edit-remove-image-btn" onClick={removeImage}>
                     Remove
                   </button>
                   {images.length > 1 && (
-                    <button type="button" className="remove-all-images-btn" onClick={removeAllImages}>
+                    <button type="button" className="gallery-edit-remove-all-images-btn" onClick={removeAllImages}>
                       Remove All
                     </button>
                   )}
@@ -166,15 +166,15 @@ const GalleryEdit = () => {
               </div>
             ) : (
               <div
-                className={`image-upload-dropzone ${isDragOver ? 'drag-over' : ''}`}
+                className={`gallery-edit-image-upload-dropzone ${isDragOver ? 'gallery-edit-drag-over' : ''}`}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
                 onClick={handleImageUploadClick}
               >
-                <div className="upload-icon">📷</div>
-                <p className="upload-text">Click to upload or drag and drop</p>
-                <p className="upload-hint">PNG, JPG, GIF up to 5MB (Max {MAX_IMAGES} images)</p>
+                <div className="gallery-edit-upload-icon">📷</div>
+                <p className="gallery-edit-upload-text">Click to upload or drag and drop</p>
+                <p className="gallery-edit-upload-hint">PNG, JPG, GIF up to 5MB (Max {MAX_IMAGES} images)</p>
               </div>
             )}
             <input
@@ -187,15 +187,15 @@ const GalleryEdit = () => {
           </div>
           {/* Image thumbnails */}
           {images.length > 1 && (
-            <div className="image-thumbnails">
+            <div className="gallery-edit-image-thumbnails">
               {images.map((img, idx) => (
                 <div
                   key={idx}
-                  className={`image-thumbnail${selectedImageIndex === idx ? ' active' : ''}`}
+                  className={`gallery-edit-image-thumbnail${selectedImageIndex === idx ? ' gallery-edit-active' : ''}`}
                   onClick={() => selectImage(idx)}
                 >
                   <img src={img} alt={`Thumbnail ${idx + 1}`} />
-                  <div className="thumbnail-number">{idx + 1}</div>
+                  <div className="gallery-edit-thumbnail-number">{idx + 1}</div>
                 </div>
               ))}
             </div>
@@ -203,7 +203,7 @@ const GalleryEdit = () => {
           {/* Update Button */}
           <div style={{ marginTop: '32px', textAlign: 'center' }}>
             <button
-              className="update-gallery-btn"
+              className="gallery-edit-update-gallery-btn"
               disabled={images.length === 0}
               onClick={handleUpdateGallery}
               style={{

@@ -5,6 +5,8 @@ import { useCart } from '../../context/CartContext';
 import Cart from '../Cards/Cart';
 import Login from '../Auth/Login';
 import Signup from '../Auth/Signup';
+import logoWhite from '../../assets/logo/Fulllogo-white-tp-bg.svg';
+import logoBlack from '../../assets/logo/Fulllogo-Black-tp-bg.svg';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -85,7 +87,7 @@ const Navbar = () => {
     
     // Navigate to the corresponding route
     if (link === 'Home') {
-      navigate('/home');
+      navigate('/');
     } else if (link === 'About') {
       navigate('/about');
     } else if (link === 'Auctions') {
@@ -174,8 +176,11 @@ const Navbar = () => {
       <div className={`navbar ${scrolled ? 'scrolled' : ''}`}>
         <div className="navbar-content">
           <div className="logo-container" onClick={handleGoHome}>
-            <div className="logo">LUXE</div>
-            <div className="logo-subtitle">Luxury Collection</div>
+            <img 
+              src={logoBlack} 
+              alt="Company Logo" 
+              className="logo-image"
+            />
           </div>
 
           <div className={`nav-links ${mobileMenuOpen ? 'show' : ''}`}>
@@ -183,13 +188,7 @@ const Navbar = () => {
               <div 
                 key={link}
                 className={`nav-item ${activeLink === link ? 'active' : ''}`} 
-                onClick={() => {
-                  if (link === 'Home') {
-                    handleGoHome();
-                  } else {
-                    handleNavClick(link);
-                  }
-                }}
+                onClick={() => handleNavClick(link)}
               >
                 <div className={`nav-text ${activeLink === link ? 'nav-text-bold' : ''}`}>
                   <span className="nav-text-inner">{link}</span>

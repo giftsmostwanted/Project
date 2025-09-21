@@ -289,50 +289,50 @@ const ContactsEdit = () => {
   }
 
   return (
-    <div className="admin-contacts-edit-container">
-      <div className="admin-contacts-section-card">
-        <div className="admin-contacts-section-header">
-        <h2 className="admin-contacts-section-title">Contacts Page</h2>
+    <div className="contacts-edit-container">
+      <div className="contacts-edit-section-card">
+        <div className="contacts-edit-section-header">
+        <h2 className="contacts-edit-section-title">Contacts Page</h2>
           {!editMode && (
-            <button className="admin-contacts-edit-btn" onClick={handleEdit} style={{ marginLeft: 'auto' }}>
+            <button className="contacts-edit-edit-btn" onClick={handleEdit} style={{ marginLeft: 'auto' }}>
               Edit Contacts
             </button>
           )}
         </div>
         
-        <div className="admin-contacts-section-content">
+        <div className="contacts-edit-section-content">
           {success && <div style={{ color: 'green', marginBottom: 10 }}>{success}</div>}
           {error && <div style={{ color: 'red', marginBottom: 10 }}>{error}</div>}
           
 
           {/* Contact Images Upload Section - Product Showcase Style */}
-          <div className="admin-contacts-input-group">
-            <div className="admin-contacts-input-header">
+          <div className="contacts-edit-input-group">
+            <div className="contacts-edit-input-header">
               <span>Contact Images</span>
-              <span className="char-count">{contactImages.length}/6 images</span>
+              <span className="contacts-edit-char-count">{contactImages.length}/6 images</span>
             </div>
             
-            <div className="main-images-showcase">
-              <div className="image-number-selector">
+            <div className="contacts-edit-main-images-showcase">
+              <div className="contacts-edit-image-number-selector">
                 {[1, 2, 3, 4, 5, 6].map((number) => (
                   <div 
                     key={number}
-                    className={`image-number ${selectedContactImageIndex === number - 1 ? 'selected' : ''} ${contactImages.length >= number ? 'has-image' : ''}`}
+                    className={`contacts-edit-image-number ${selectedContactImageIndex === number - 1 ? 'selected' : ''} ${contactImages.length >= number ? 'has-image' : ''}`}
                     onClick={() => selectContactImage(number - 1)}
                   >
-                    <div className="number-text">{number}</div>
+                    <div className="contacts-edit-number-text">{number}</div>
                   </div>
                 ))}
               </div>
               
               {/* Image Upload Area */}
-              <div className="image-upload-area">
+              <div className="contacts-edit-image-upload-area">
                 {contactImagePreview ? (
-                  <div className="image-preview-container">
+                  <div className="contacts-edit-image-preview-container">
                     <img 
                       src={contactImagePreview} 
                       alt="Contact Preview" 
-                      className="image-preview" 
+                      className="contacts-edit-image-preview" 
                     />
                     
                     {/* Navigation arrows for multiple images */}
@@ -340,7 +340,7 @@ const ContactsEdit = () => {
                       <>
                         <button 
                           type="button" 
-                          className="image-nav-btn image-nav-prev"
+                          className="contacts-edit-image-nav-btn contacts-edit-image-nav-prev"
                           onClick={prevContactImage}
                           disabled={loading}
                         >
@@ -348,22 +348,22 @@ const ContactsEdit = () => {
                         </button>
                         <button 
                           type="button" 
-                          className="image-nav-btn image-nav-next"
+                          className="contacts-edit-image-nav-btn contacts-edit-image-nav-next"
                           onClick={nextContactImage}
                           disabled={loading}
                         >
                           ›
                         </button>
-                        <div className="image-counter">
+                        <div className="contacts-edit-image-counter">
                           {selectedContactImageIndex + 1} / {contactImages.length}
                         </div>
                       </>
                     )}
                     
-                    <div className="image-actions">
+                    <div className="contacts-edit-image-actions">
                       <button 
                         type="button" 
-                        className="change-image-btn"
+                        className="contacts-edit-change-image-btn"
                         onClick={handleContactImageUploadClick}
                         disabled={loading}
                       >
@@ -371,7 +371,7 @@ const ContactsEdit = () => {
                       </button>
                       <button 
                         type="button" 
-                        className="remove-image-btn"
+                        className="contacts-edit-remove-image-btn"
                         onClick={removeContactImage}
                         disabled={loading}
                       >
@@ -380,7 +380,7 @@ const ContactsEdit = () => {
                       {contactImages.length > 1 && (
                         <button 
                           type="button" 
-                          className="remove-all-images-btn"
+                          className="contacts-edit-remove-all-images-btn"
                           onClick={removeAllContactImages}
                           disabled={loading}
                         >
@@ -391,15 +391,15 @@ const ContactsEdit = () => {
                   </div>
                 ) : (
                   <div 
-                    className={`image-upload-dropzone ${isContactImageDragOver ? 'drag-over' : ''}`}
+                    className={`contacts-edit-image-upload-dropzone ${isContactImageDragOver ? 'drag-over' : ''}`}
                     onDragOver={handleContactImageDragOver}
                     onDragLeave={handleContactImageDragLeave}
                     onDrop={handleContactImageDrop}
                     onClick={handleContactImageUploadClick}
                   >
-                    <div className="upload-icon">📷</div>
-                    <p className="upload-text">Click to upload or drag and drop</p>
-                    <p className="upload-hint">PNG, JPG, GIF up to 5MB (Max 6 images)</p>
+                    <div className="contacts-edit-upload-icon">📷</div>
+                    <p className="contacts-edit-upload-text">Click to upload or drag and drop</p>
+                    <p className="contacts-edit-upload-hint">PNG, JPG, GIF up to 5MB (Max 6 images)</p>
                   </div>
                 )}
                 
@@ -416,15 +416,15 @@ const ContactsEdit = () => {
               
               {/* Image thumbnails */}
               {contactImages.length > 1 && (
-                <div className="image-thumbnails">
+                <div className="contacts-edit-image-thumbnails">
                   {contactImages.map((image, index) => (
                     <div 
                       key={index}
-                      className={`image-thumbnail ${selectedContactImageIndex === index ? 'active' : ''}`}
+                      className={`contacts-edit-image-thumbnail ${selectedContactImageIndex === index ? 'active' : ''}`}
                       onClick={() => selectContactImage(index)}
                     >
                       <img src={image} alt={`Contact Thumbnail ${index + 1}`} />
-                      <div className="thumbnail-number">{index + 1}</div>
+                      <div className="contacts-edit-thumbnail-number">{index + 1}</div>
                     </div>
                   ))}
                 </div>
@@ -440,18 +440,18 @@ const ContactsEdit = () => {
           )}
 
           {/* Contact Details Section */}
-          <div className="admin-contacts-contact-details-section">
+          <div className="contacts-edit-contact-details-section">
             <h3 style={{ marginBottom: '20px', color: '#333', fontSize: '18px' }}>Contact Details</h3>
             
             {/* Location */}
-            <div className="admin-contacts-detail-group">
+            <div className="contacts-edit-detail-group">
               <h4 style={{ marginBottom: '10px', color: '#666' }}>Location</h4>
-          <div className="input-group">
-            <div className="input-header">
+          <div className="contacts-edit-input-group">
+            <div className="contacts-edit-input-header">
                   <span>Title</span>
-                  <span className="char-count">{(formData.location?.title || '').length}/100</span>
+                  <span className="contacts-edit-char-count">{(formData.location?.title || '').length}/100</span>
             </div>
-            <div className="input-field">
+            <div className="contacts-edit-input-field">
                   {editMode ? (
                     <input
                       type="text"
@@ -465,12 +465,12 @@ const ContactsEdit = () => {
             </div>
           </div>
 
-          <div className="input-group">
-            <div className="input-header">
+          <div className="contacts-edit-input-group">
+            <div className="contacts-edit-input-header">
                   <span>Address</span>
-                  <span className="char-count">{(formData.location?.address || '').length}/200</span>
+                  <span className="contacts-edit-char-count">{(formData.location?.address || '').length}/200</span>
             </div>
-            <div className="input-field">
+            <div className="contacts-edit-input-field">
                   {editMode ? (
                     <input
                       type="text"
@@ -484,12 +484,12 @@ const ContactsEdit = () => {
             </div>
           </div>
 
-          <div className="input-group">
-            <div className="input-header">
+          <div className="contacts-edit-input-group">
+            <div className="contacts-edit-input-header">
                   <span>Subtext</span>
-                  <span className="char-count">{(formData.location?.subtext || '').length}/100</span>
+                  <span className="contacts-edit-char-count">{(formData.location?.subtext || '').length}/100</span>
             </div>
-            <div className="input-field">
+            <div className="contacts-edit-input-field">
                   {editMode ? (
                     <input
                       type="text"
@@ -505,14 +505,14 @@ const ContactsEdit = () => {
             </div>
 
             {/* Phone */}
-            <div className="admin-contacts-detail-group">
+            <div className="contacts-edit-detail-group">
               <h4 style={{ marginBottom: '10px', color: '#666' }}>Phone</h4>
-              <div className="input-group">
-                <div className="input-header">
+              <div className="contacts-edit-input-group">
+                <div className="contacts-edit-input-header">
                   <span>Title</span>
-                  <span className="char-count">{(formData.phone?.title || '').length}/100</span>
+                  <span className="contacts-edit-char-count">{(formData.phone?.title || '').length}/100</span>
                 </div>
-                <div className="input-field">
+                <div className="contacts-edit-input-field">
                   {editMode ? (
                     <input
                       type="text"
@@ -526,12 +526,12 @@ const ContactsEdit = () => {
                 </div>
               </div>
               
-              <div className="input-group">
-                <div className="input-header">
+              <div className="contacts-edit-input-group">
+                <div className="contacts-edit-input-header">
                   <span>Phone Number</span>
-                  <span className="char-count">{(formData.phone?.number || '').length}/50</span>
+                  <span className="contacts-edit-char-count">{(formData.phone?.number || '').length}/50</span>
                 </div>
-                <div className="input-field">
+                <div className="contacts-edit-input-field">
                   {editMode ? (
                     <input
                       type="tel"
@@ -545,12 +545,12 @@ const ContactsEdit = () => {
             </div>
           </div>
 
-          <div className="input-group">
-            <div className="input-header">
+          <div className="contacts-edit-input-group">
+            <div className="contacts-edit-input-header">
                   <span>Subtext</span>
-                  <span className="char-count">{(formData.phone?.subtext || '').length}/100</span>
+                  <span className="contacts-edit-char-count">{(formData.phone?.subtext || '').length}/100</span>
                 </div>
-                <div className="input-field">
+                <div className="contacts-edit-input-field">
                   {editMode ? (
                     <input
                       type="text"
@@ -566,14 +566,14 @@ const ContactsEdit = () => {
             </div>
 
             {/* Email */}
-            <div className="admin-contacts-detail-group">
+            <div className="contacts-edit-detail-group">
               <h4 style={{ marginBottom: '10px', color: '#666' }}>Email</h4>
-              <div className="input-group">
-                <div className="input-header">
+              <div className="contacts-edit-input-group">
+                <div className="contacts-edit-input-header">
                   <span>Title</span>
-                  <span className="char-count">{(formData.email?.title || '').length}/100</span>
+                  <span className="contacts-edit-char-count">{(formData.email?.title || '').length}/100</span>
                 </div>
-                <div className="input-field">
+                <div className="contacts-edit-input-field">
                   {editMode ? (
                     <input
                       type="text"
@@ -587,12 +587,12 @@ const ContactsEdit = () => {
                 </div>
               </div>
               
-              <div className="input-group">
-                <div className="input-header">
+              <div className="contacts-edit-input-group">
+                <div className="contacts-edit-input-header">
                   <span>Email Address</span>
-                  <span className="char-count">{(formData.email?.address || '').length}/100</span>
+                  <span className="contacts-edit-char-count">{(formData.email?.address || '').length}/100</span>
                 </div>
-                <div className="input-field">
+                <div className="contacts-edit-input-field">
                   {editMode ? (
                     <input
                       type="email"
@@ -606,12 +606,12 @@ const ContactsEdit = () => {
                 </div>
               </div>
               
-              <div className="input-group">
-                <div className="input-header">
+              <div className="contacts-edit-input-group">
+                <div className="contacts-edit-input-header">
                   <span>Subtext</span>
-                  <span className="char-count">{(formData.email?.subtext || '').length}/100</span>
+                  <span className="contacts-edit-char-count">{(formData.email?.subtext || '').length}/100</span>
             </div>
-            <div className="input-field">
+            <div className="contacts-edit-input-field">
                   {editMode ? (
                     <input
                       type="text"
@@ -629,11 +629,11 @@ const ContactsEdit = () => {
 
           {/* Update Button Section */}
           {editMode && (
-            <div className="update-section">
-              <div className="update-divider"></div>
-              <div className="update-actions">
+            <div className="contacts-edit-update-section">
+              <div className="contacts-edit-update-divider"></div>
+              <div className="contacts-edit-update-actions">
                 <button 
-                  className="update-button" 
+                  className="contacts-edit-update-button" 
                   onClick={handleSave} 
                   disabled={loading}
                   style={{
@@ -652,7 +652,7 @@ const ContactsEdit = () => {
                   {loading ? 'Updating...' : 'Update Contacts'}
                 </button>
                 <button 
-                  className="cancel-button" 
+                  className="contacts-edit-cancel-button" 
                   onClick={handleCancel} 
                   disabled={loading}
                   style={{

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { GoogleLogin } from '@react-oauth/google';
 import AuthModal from "./AuthModal";
 import { useAuth } from "../../context/AuthContext";
 import "./Login.css";
@@ -7,7 +8,7 @@ import "./Login.css";
 const Login = ({ isOpen = true, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, googleLogin } = useAuth();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -74,13 +75,40 @@ const Login = ({ isOpen = true, onClose }) => {
         password: formData.password,
       });
 
-      // Immediately redirect to home page with hash routing
-      window.location.replace('/#/');
+      // Close modal first, then redirect
+      if (onClose) {
+        onClose();
+      }
+      
+      // Small delay to allow modal to close, then redirect
+      setTimeout(() => {
+        // Check if there's a redirect URL stored
+        const redirectAfterLogin = localStorage.getItem('redirectAfterLogin');
+        const redirectTo = location.state?.redirectTo;
+        
+        if (redirectTo) {
+          // Use the redirect URL from navigation state
+          localStorage.removeItem('redirectAfterLogin');
+          window.location.replace(`/#${redirectTo}`);
+        } else if (redirectAfterLogin) {
+          // Use the redirect URL from localStorage
+          localStorage.removeItem('redirectAfterLogin');
+          window.location.replace(`/#${redirectAfterLogin}`);
+        } else {
+          // Default redirect to home
+          window.location.replace('/#/');
+        }
+      }, 100);
       
     } catch (error) {
       console.error("Login error:", error);
 
-      if (error.response?.data?.message) {
+      if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+        setErrors((prev) => ({
+          ...prev,
+          submit: "Login request timed out. Please check your connection and try again.",
+        }));
+      } else if (error.response?.data?.message) {
         setErrors((prev) => ({
           ...prev,
           submit: error.response.data.message,
@@ -95,14 +123,68 @@ const Login = ({ isOpen = true, onClose }) => {
           ...prev,
           ...backendErrors,
         }));
+      } else if (!error.response) {
+        setErrors((prev) => ({
+          ...prev,
+          submit: "Network error. Please check your connection and try again.",
+        }));
       } else {
         setErrors((prev) => ({
           ...prev,
           submit: "Failed to login. Please try again.",
         }));
       }
+    } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setIsLoading(true);
+    try {
+      await googleLogin(credentialResponse.credential);
+      
+      // Close modal first, then redirect
+      if (onClose) {
+        onClose();
+      }
+      
+      // Small delay to allow modal to close, then redirect
+      setTimeout(() => {
+        // Check if there's a redirect URL stored
+        const redirectAfterLogin = localStorage.getItem('redirectAfterLogin');
+        const redirectTo = location.state?.redirectTo;
+        
+        if (redirectTo) {
+          // Use the redirect URL from navigation state
+          localStorage.removeItem('redirectAfterLogin');
+          window.location.replace(`/#${redirectTo}`);
+        } else if (redirectAfterLogin) {
+          // Use the redirect URL from localStorage
+          localStorage.removeItem('redirectAfterLogin');
+          window.location.replace(`/#${redirectAfterLogin}`);
+        } else {
+          // Default redirect to home
+          window.location.replace('/#/');
+        }
+      }, 100);
+    } catch (error) {
+      console.error("Google login error:", error);
+      setErrors((prev) => ({
+        ...prev,
+        submit: "Google login failed. Please try again.",
+      }));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleError = () => {
+    console.error("Google login failed");
+    setErrors((prev) => ({
+      ...prev,
+      submit: "Google login failed. Please try again.",
+    }));
   };
 
   return (
@@ -316,6 +398,22 @@ const Login = ({ isOpen = true, onClose }) => {
                   </button>
                 </div>
               </form>
+
+              <div className="login-divider">
+                <span>or</span>
+              </div>
+
+              <div className="login-google-section">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  theme="outline"
+                  size="large"
+                  text="signin_with"
+                  shape="rectangular"
+                  logo_alignment="left"
+                />
+              </div>
 
               <div className="login-footer">
                 <p>

@@ -232,11 +232,11 @@ const TopBidderEdit = () => {
 
   return (
     <div className="top-bidder-edit-container">
-      <div className="section-card">
-        <div className="section-header">
-          <h2 className="section-title">Top Bidders Management</h2>
+      <div className="top-bidder-edit-section-card">
+        <div className="top-bidder-edit-section-header">
+          <h2 className="top-bidder-edit-section-title">Top Bidders Management</h2>
           <button 
-            className="add-bidder-btn" 
+            className="top-bidder-edit-add-bidder-btn" 
             onClick={handleAddBidder}
             disabled={isAddingBidder || editingBidder}
           >
@@ -244,27 +244,27 @@ const TopBidderEdit = () => {
           </button>
         </div>
 
-        <div className="section-content">
-          {success && <div className="success-message">{success}</div>}
-          {error && <div className="error-message">{error}</div>}
+        <div className="top-bidder-edit-section-content">
+          {success && <div className="top-bidder-edit-success-message">{success}</div>}
+          {error && <div className="top-bidder-edit-error-message">{error}</div>}
           
-          {loading && <div className="loading-message">Loading...</div>}
+          {loading && <div className="top-bidder-edit-loading-message">Loading...</div>}
 
           {/* Add/Edit Form */}
           {(isAddingBidder || editingBidder) && (
-            <div className="bidder-form-container">
-              <h3 className="form-title">
+            <div className="top-bidder-edit-bidder-form-container">
+              <h3 className="top-bidder-edit-form-title">
                 {isAddingBidder ? 'Add New Bidder' : 'Edit Bidder'}
               </h3>
               
-              <form onSubmit={handleSubmit} className="bidder-form">
-                <div className="form-row">
-                  <div className="input-group">
-                    <div className="input-header">
+              <form onSubmit={handleSubmit} className="top-bidder-edit-bidder-form">
+                <div className="top-bidder-edit-form-row">
+                  <div className="top-bidder-edit-input-group">
+                    <div className="top-bidder-edit-input-header">
                       <span>Bidder Name *</span>
-                      <span className="char-count">{formData.name.length}/100</span>
+                      <span className="top-bidder-edit-char-count">{formData.name.length}/100</span>
                     </div>
-                    <div className="input-field">
+                    <div className="top-bidder-edit-input-field">
                       <input
                         type="text"
                         value={formData.name}
@@ -276,12 +276,12 @@ const TopBidderEdit = () => {
                     </div>
                   </div>
 
-                  <div className="input-group">
-                    <div className="input-header">
+                  <div className="top-bidder-edit-input-group">
+                    <div className="top-bidder-edit-input-header">
                       <span>Bid Amount *</span>
-                      <span className="char-count">{formData.bid.length}/20</span>
+                      <span className="top-bidder-edit-char-count">{formData.bid.length}/20</span>
                     </div>
-                    <div className="input-field">
+                    <div className="top-bidder-edit-input-field">
                       <input
                         type="text"
                         value={formData.bid}
@@ -294,12 +294,12 @@ const TopBidderEdit = () => {
                   </div>
                 </div>
 
-                <div className="input-group">
-                  <div className="input-header">
+                <div className="top-bidder-edit-input-group">
+                  <div className="top-bidder-edit-input-header">
                     <span>Item Description *</span>
-                    <span className="char-count">{formData.item.length}/200</span>
+                    <span className="top-bidder-edit-char-count">{formData.item.length}/200</span>
                   </div>
-                  <div className="input-field">
+                  <div className="top-bidder-edit-input-field">
                     <input
                       type="text"
                       value={formData.item}
@@ -311,23 +311,23 @@ const TopBidderEdit = () => {
                   </div>
                 </div>
 
-                <div className="input-group">
-                  <div className="input-header">
+                <div className="top-bidder-edit-input-group">
+                  <div className="top-bidder-edit-input-header">
                     <span>Bidder Image *</span>
                   </div>
                   <div 
-                    className={`image-upload-area ${isDragOver ? 'drag-over' : ''}`}
+                    className={`top-bidder-edit-image-upload-area ${isDragOver ? 'top-bidder-edit-drag-over' : ''}`}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
                   >
                     {imagePreview ? (
-                      <div className="image-preview-container">
-                        <img src={imagePreview} alt="Preview" className="image-preview" />
+                      <div className="top-bidder-edit-image-preview-container">
+                        <img src={imagePreview} alt="Preview" className="top-bidder-edit-image-preview" />
                         <button 
                           type="button" 
-                          className="change-image-btn"
+                          className="top-bidder-edit-change-image-btn"
                           onClick={(e) => {
                             e.stopPropagation();
                             fileInputRef.current?.click();
@@ -337,10 +337,10 @@ const TopBidderEdit = () => {
                         </button>
                       </div>
                     ) : (
-                      <div className="upload-placeholder">
-                        <div className="upload-icon">📷</div>
+                      <div className="top-bidder-edit-upload-placeholder">
+                        <div className="top-bidder-edit-upload-icon">📷</div>
                         <p>Click to upload or drag and drop</p>
-                        <p className="upload-hint">PNG, JPG, GIF up to 5MB</p>
+                        <p className="top-bidder-edit-upload-hint">PNG, JPG, GIF up to 5MB</p>
                       </div>
                     )}
                   </div>
@@ -353,11 +353,11 @@ const TopBidderEdit = () => {
                   />
                 </div>
 
-                <div className="form-actions">
-                  <button type="submit" className="save-btn" disabled={loading}>
+                <div className="top-bidder-edit-form-actions">
+                  <button type="submit" className="top-bidder-edit-save-btn" disabled={loading}>
                     {loading ? 'Saving...' : (editingBidder ? 'Update Bidder' : 'Add Bidder')}
                   </button>
-                  <button type="button" className="cancel-btn" onClick={handleCancel}>
+                  <button type="button" className="top-bidder-edit-cancel-btn" onClick={handleCancel}>
                     Cancel
                   </button>
                 </div>
@@ -367,43 +367,43 @@ const TopBidderEdit = () => {
 
           {/* Bidders List */}
           {!isAddingBidder && !editingBidder && (
-            <div className="bidders-list">
-              <h3 className="list-title">Current Top Bidders</h3>
+            <div className="top-bidder-edit-bidders-list">
+              <h3 className="top-bidder-edit-list-title">Current Top Bidders</h3>
               
               {topBidders.length === 0 ? (
-                <div className="empty-state">
+                <div className="top-bidder-edit-empty-state">
                   <p>No top bidders found. Click "Add New Bidder" to get started.</p>
                 </div>
               ) : (
-                <div className="bidders-grid">
+                <div className="top-bidder-edit-bidders-grid">
                   {topBidders.map((bidder, index) => (
-                    <div key={bidder.id} className="bidder-card">
-                      <div className="bidder-image">
+                    <div key={bidder.id} className="top-bidder-edit-bidder-card">
+                      <div className="top-bidder-edit-bidder-image">
                         <img src={bidder.image} alt={bidder.name} />
                       </div>
-                      <div className="bidder-details">
-                        <h4 className="bidder-name">{bidder.name}</h4>
-                        <p className="bidder-bid">Won bid by ₹{bidder.bid}</p>
-                        <p className="bidder-item">{bidder.item}</p>
+                      <div className="top-bidder-edit-bidder-details">
+                        <h4 className="top-bidder-edit-bidder-name">{bidder.name}</h4>
+                        <p className="top-bidder-edit-bidder-bid">Won bid by ₹{bidder.bid}</p>
+                        <p className="top-bidder-edit-bidder-item">{bidder.item}</p>
                       </div>
-                      <div className="bidder-actions">
+                      <div className="top-bidder-edit-bidder-actions">
                         <button 
-                          className="edit-btn"
+                          className="top-bidder-edit-edit-btn"
                           onClick={() => handleEditBidder(bidder)}
                         >
                           Edit
                         </button>
                         <button 
-                          className="delete-btn"
+                          className="top-bidder-edit-delete-btn"
                           onClick={() => handleDeleteBidder(bidder.id)}
                         >
                           Delete
                         </button>
                       </div>
-                      <div className="reorder-controls">
+                      <div className="top-bidder-edit-reorder-controls">
                         {index > 0 && (
                           <button 
-                            className="move-up-btn"
+                            className="top-bidder-edit-move-up-btn"
                             onClick={() => handleReorder(index, index - 1)}
                           >
                             ↑
@@ -411,7 +411,7 @@ const TopBidderEdit = () => {
                         )}
                         {index < topBidders.length - 1 && (
                           <button 
-                            className="move-down-btn"
+                            className="top-bidder-edit-move-down-btn"
                             onClick={() => handleReorder(index, index + 1)}
                           >
                             ↓

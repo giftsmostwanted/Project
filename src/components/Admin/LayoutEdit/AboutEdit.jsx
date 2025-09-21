@@ -87,10 +87,13 @@ const AboutEdit = () => {
       const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8081/api'}/about/team`);
       if (response.ok) {
         const data = await response.json();
-        setTeamMembers(data.data || data);
+        setTeamMembers(Array.isArray(data.data || data) ? (data.data || data) : []);
+      } else {
+        setTeamMembers([]);
       }
     } catch (error) {
       console.error('Error fetching team members:', error);
+      setTeamMembers([]);
     }
   };
 
@@ -564,7 +567,7 @@ const AboutEdit = () => {
 
   return (
     <div className="about-edit-container">
-      <div className="content-section">
+      <div className="about-edit-content-section">
         {/* Success/Error Messages */}
         {successMessage && (
           <div style={{ 
@@ -593,14 +596,14 @@ const AboutEdit = () => {
         )}
 
         {/* About Section */}
-        <div className="section-card">
-          <div className="section-content">
-            <div className="input-group">
-              <div className="input-header">
+        <div className="about-edit-section-card">
+          <div className="about-edit-section-content">
+            <div className="about-edit-input-group">
+              <div className="about-edit-input-header">
                 <span>About Description</span>
-                <span className="char-count">{formData.about_description.length}/500</span>
+                <span className="about-edit-char-count">{formData.about_description.length}/500</span>
               </div>
-              <div className="input-field">
+              <div className="about-edit-input-field">
                 <textarea 
                   value={formData.about_description}
                   onChange={(e) => handleInputChange('about_description', e.target.value)}
@@ -618,12 +621,12 @@ const AboutEdit = () => {
               </div>
             </div>
 
-            <div className="input-group">
-              <div className="input-header">
+            <div className="about-edit-input-group">
+              <div className="about-edit-input-header">
                 <span>Our Story</span>
-                <span className="char-count">{formData.our_story.length}/1000</span>
+                <span className="about-edit-char-count">{formData.our_story.length}/1000</span>
               </div>
-              <div className="input-field">
+              <div className="about-edit-input-field">
                 <textarea 
                   value={formData.our_story}
                   onChange={(e) => handleInputChange('our_story', e.target.value)}
@@ -642,33 +645,33 @@ const AboutEdit = () => {
             </div>
 
             {/* Main Images Upload Section - Product Showcase Style */}
-            <div className="input-group">
-              <div className="input-header">
+            <div className="about-edit-input-group">
+              <div className="about-edit-input-header">
                 <span>Main Images</span>
-                <span className="char-count">{mainImages.length}/6 images</span>
+                <span className="about-edit-char-count">{mainImages.length}/6 images</span>
               </div>
               
-              <div className="main-images-showcase">
-                <div className="image-number-selector">
+              <div className="about-edit-main-images-showcase">
+                <div className="about-edit-image-number-selector">
                   {[1, 2, 3, 4, 5, 6].map((number) => (
                     <div 
                       key={number}
-                      className={`image-number ${selectedImageIndex === number - 1 ? 'selected' : ''} ${mainImages.length >= number ? 'has-image' : ''}`}
+                      className={`about-edit-image-number ${selectedImageIndex === number - 1 ? 'about-edit-selected' : ''} ${mainImages.length >= number ? 'about-edit-has-image' : ''}`}
                       onClick={() => selectImage(number - 1)}
                     >
-                      <div className="number-text">{number}</div>
+                      <div className="about-edit-number-text">{number}</div>
                     </div>
                   ))}
                 </div>
                 
                 {/* Image Upload Area */}
-                <div className="image-upload-area">
+                <div className="about-edit-image-upload-area">
                   {imagePreview ? (
-                    <div className="image-preview-container">
+                    <div className="about-edit-image-preview-container">
                       <img 
                         src={imagePreview} 
                         alt="Preview" 
-                        className="image-preview" 
+                        className="about-edit-image-preview" 
                       />
                       
                       {/* Navigation arrows for multiple images */}
@@ -676,7 +679,7 @@ const AboutEdit = () => {
                         <>
                           <button 
                             type="button" 
-                            className="image-nav-btn image-nav-prev"
+                            className="about-edit-image-nav-btn about-edit-image-nav-prev"
                             onClick={prevImage}
                             disabled={isSubmitting}
                           >
@@ -684,22 +687,22 @@ const AboutEdit = () => {
                           </button>
                           <button 
                             type="button" 
-                            className="image-nav-btn image-nav-next"
+                            className="about-edit-image-nav-btn about-edit-image-nav-next"
                             onClick={nextImage}
                             disabled={isSubmitting}
                           >
                             ›
                           </button>
-                          <div className="image-counter">
+                          <div className="about-edit-image-counter">
                             {selectedImageIndex + 1} / {mainImages.length}
                           </div>
                         </>
                       )}
                       
-                      <div className="image-actions">
+                      <div className="about-edit-image-actions">
                         <button 
                           type="button" 
-                          className="change-image-btn"
+                          className="about-edit-change-image-btn"
                           onClick={handleImageUploadClick}
                           disabled={isSubmitting}
                         >
@@ -707,7 +710,7 @@ const AboutEdit = () => {
                         </button>
                         <button 
                           type="button" 
-                          className="remove-image-btn"
+                          className="about-edit-remove-image-btn"
                           onClick={removeImage}
                           disabled={isSubmitting}
                         >
@@ -716,7 +719,7 @@ const AboutEdit = () => {
                         {mainImages.length > 1 && (
                           <button 
                             type="button" 
-                            className="remove-all-images-btn"
+                            className="about-edit-remove-all-images-btn"
                             onClick={removeAllImages}
                             disabled={isSubmitting}
                           >
@@ -727,15 +730,15 @@ const AboutEdit = () => {
                     </div>
                   ) : (
                     <div 
-                      className={`image-upload-dropzone ${isDragOver ? 'drag-over' : ''}`}
+                      className={`about-edit-image-upload-dropzone ${isDragOver ? 'about-edit-drag-over' : ''}`}
                       onDragOver={handleDragOver}
                       onDragLeave={handleDragLeave}
                       onDrop={handleDrop}
                       onClick={handleImageUploadClick}
                     >
-                      <div className="upload-icon">📷</div>
-                      <p className="upload-text">Click to upload or drag and drop</p>
-                      <p className="upload-hint">PNG, JPG, GIF up to 5MB (Max 6 images)</p>
+                      <div className="about-edit-upload-icon">📷</div>
+                      <p className="about-edit-upload-text">Click to upload or drag and drop</p>
+                      <p className="about-edit-upload-hint">PNG, JPG, GIF up to 5MB (Max 6 images)</p>
                     </div>
                   )}
                   
@@ -752,15 +755,15 @@ const AboutEdit = () => {
                 
                 {/* Image thumbnails */}
                 {mainImages.length > 1 && (
-                  <div className="image-thumbnails">
+                  <div className="about-edit-image-thumbnails">
                     {mainImages.map((image, index) => (
                       <div 
                         key={index}
-                        className={`image-thumbnail ${selectedImageIndex === index ? 'active' : ''}`}
+                        className={`about-edit-image-thumbnail ${selectedImageIndex === index ? 'about-edit-active' : ''}`}
                         onClick={() => selectImage(index)}
                       >
                         <img src={image} alt={`Thumbnail ${index + 1}`} />
-                        <div className="thumbnail-number">{index + 1}</div>
+                        <div className="about-edit-thumbnail-number">{index + 1}</div>
                       </div>
                     ))}
                   </div>
@@ -776,33 +779,33 @@ const AboutEdit = () => {
             )}
 
             {/* What We Do Images Upload Section - Product Showcase Style */}
-            <div className="input-group">
-              <div className="input-header">
+            <div className="about-edit-input-group">
+              <div className="about-edit-input-header">
                 <span>What We Do Images</span>
-                <span className="char-count">{whatWeDoImages.length}/6 images</span>
+                <span className="about-edit-char-count">{whatWeDoImages.length}/6 images</span>
               </div>
               
-              <div className="main-images-showcase">
-                <div className="image-number-selector">
+              <div className="about-edit-main-images-showcase">
+                <div className="about-edit-image-number-selector">
                   {[1, 2, 3, 4, 5, 6].map((number) => (
                     <div 
                       key={number}
-                      className={`image-number ${selectedWhatWeDoImageIndex === number - 1 ? 'selected' : ''} ${whatWeDoImages.length >= number ? 'has-image' : ''}`}
+                      className={`about-edit-image-number ${selectedWhatWeDoImageIndex === number - 1 ? 'about-edit-selected' : ''} ${whatWeDoImages.length >= number ? 'about-edit-has-image' : ''}`}
                       onClick={() => selectWhatWeDoImage(number - 1)}
                     >
-                      <div className="number-text">{number}</div>
+                      <div className="about-edit-number-text">{number}</div>
                     </div>
                   ))}
                 </div>
                 
                 {/* Image Upload Area */}
-                <div className="image-upload-area">
+                <div className="about-edit-image-upload-area">
                   {whatWeDoImagePreview ? (
-                    <div className="image-preview-container">
+                    <div className="about-edit-image-preview-container">
                       <img 
                         src={whatWeDoImagePreview} 
                         alt="What We Do Preview" 
-                        className="image-preview" 
+                        className="about-edit-image-preview" 
                       />
                       
                       {/* Navigation arrows for multiple images */}
@@ -810,7 +813,7 @@ const AboutEdit = () => {
                         <>
                           <button 
                             type="button" 
-                            className="image-nav-btn image-nav-prev"
+                            className="about-edit-image-nav-btn about-edit-image-nav-prev"
                             onClick={prevWhatWeDoImage}
                             disabled={isSubmitting}
                           >
@@ -818,22 +821,22 @@ const AboutEdit = () => {
                           </button>
                           <button 
                             type="button" 
-                            className="image-nav-btn image-nav-next"
+                            className="about-edit-image-nav-btn about-edit-image-nav-next"
                             onClick={nextWhatWeDoImage}
                             disabled={isSubmitting}
                           >
                             ›
                           </button>
-                          <div className="image-counter">
+                          <div className="about-edit-image-counter">
                             {selectedWhatWeDoImageIndex + 1} / {whatWeDoImages.length}
                           </div>
                         </>
                       )}
                       
-                      <div className="image-actions">
+                      <div className="about-edit-image-actions">
                         <button 
                           type="button" 
-                          className="change-image-btn"
+                          className="about-edit-change-image-btn"
                           onClick={handleWhatWeDoImageUploadClick}
                           disabled={isSubmitting}
                         >
@@ -841,7 +844,7 @@ const AboutEdit = () => {
                         </button>
                         <button 
                           type="button" 
-                          className="remove-image-btn"
+                          className="about-edit-remove-image-btn"
                           onClick={removeWhatWeDoImage}
                           disabled={isSubmitting}
                         >
@@ -850,7 +853,7 @@ const AboutEdit = () => {
                         {whatWeDoImages.length > 1 && (
                           <button 
                             type="button" 
-                            className="remove-all-images-btn"
+                            className="about-edit-remove-all-images-btn"
                             onClick={removeAllWhatWeDoImages}
                             disabled={isSubmitting}
                           >
@@ -861,15 +864,15 @@ const AboutEdit = () => {
                     </div>
                   ) : (
                     <div 
-                      className={`image-upload-dropzone ${isWhatWeDoDragOver ? 'drag-over' : ''}`}
+                      className={`about-edit-image-upload-dropzone ${isWhatWeDoDragOver ? 'about-edit-drag-over' : ''}`}
                       onDragOver={handleWhatWeDoDragOver}
                       onDragLeave={handleWhatWeDoDragLeave}
                       onDrop={handleWhatWeDoDrop}
                       onClick={handleWhatWeDoImageUploadClick}
                     >
-                      <div className="upload-icon">📷</div>
-                      <p className="upload-text">Click to upload or drag and drop</p>
-                      <p className="upload-hint">PNG, JPG, GIF up to 5MB (Max 6 images)</p>
+                      <div className="about-edit-upload-icon">📷</div>
+                      <p className="about-edit-upload-text">Click to upload or drag and drop</p>
+                      <p className="about-edit-upload-hint">PNG, JPG, GIF up to 5MB (Max 6 images)</p>
                     </div>
                   )}
                   
@@ -886,15 +889,15 @@ const AboutEdit = () => {
                 
                 {/* Image thumbnails */}
                 {whatWeDoImages.length > 1 && (
-                  <div className="image-thumbnails">
+                  <div className="about-edit-image-thumbnails">
                     {whatWeDoImages.map((image, index) => (
                       <div 
                         key={index}
-                        className={`image-thumbnail ${selectedWhatWeDoImageIndex === index ? 'active' : ''}`}
+                        className={`about-edit-image-thumbnail ${selectedWhatWeDoImageIndex === index ? 'about-edit-active' : ''}`}
                         onClick={() => selectWhatWeDoImage(index)}
                       >
                         <img src={image} alt={`What We Do Thumbnail ${index + 1}`} />
-                        <div className="thumbnail-number">{index + 1}</div>
+                        <div className="about-edit-thumbnail-number">{index + 1}</div>
                       </div>
                     ))}
                   </div>
@@ -909,12 +912,12 @@ const AboutEdit = () => {
               </div>
             )}
 
-            <div className="input-group">
-              <div className="input-header">
+            <div className="about-edit-input-group">
+              <div className="about-edit-input-header">
                 <span>Team Description</span>
-                <span className="char-count">{formData.team_description.length}/500</span>
+                <span className="about-edit-char-count">{formData.team_description.length}/500</span>
               </div>
-              <div className="input-field">
+              <div className="about-edit-input-field">
                 <textarea 
                   value={formData.team_description}
                   onChange={(e) => handleInputChange('team_description', e.target.value)}
@@ -933,8 +936,8 @@ const AboutEdit = () => {
             </div>
 
             {/* Team Members Section */}
-            <div className="input-group">
-              <div className="input-header">
+            <div className="about-edit-input-group">
+              <div className="about-edit-input-header">
                 <span>Meet the Team</span>
                 <button 
                   onClick={handleAddTeamMember}
@@ -954,22 +957,22 @@ const AboutEdit = () => {
               </div>
               
               {/* Team Members List */}
-              <div className="team-members-list">
+              <div className="about-edit-team-members-list">
                 {teamMembers.map((member) => (
-                  <div key={member.id} className="team-member-card">
-                    <div className="member-image-container">
+                  <div key={member.id} className="about-edit-team-member-card">
+                    <div className="about-edit-member-image-container">
                       <img 
                         src={member.image || 'https://placehold.co/275x237'} 
                         alt={member.name}
-                        className="member-image"
+                        className="about-edit-member-image"
                       />
               </div>
-                    <div className="member-details">
+                    <div className="about-edit-member-details">
                       <h4>{member.name}</h4>
-                      <p className="designation">{member.designation}</p>
-                      <p className="quote">"{member.quote}"</p>
+                      <p className="about-edit-designation">{member.designation}</p>
+                      <p className="about-edit-quote">"{ member.quote}"</p>
             </div>
-                    <div className="member-actions">
+                    <div className="about-edit-member-actions">
                       <button 
                         onClick={() => handleEditTeamMember(member)}
                         style={{
@@ -1006,10 +1009,10 @@ const AboutEdit = () => {
 
               {/* Team Member Edit Form */}
               {editingTeamMember && (
-                <div className="team-member-edit-form">
+                <div className="about-edit-team-member-edit-form">
                   <h3>{isAddingTeamMember ? 'Add New Team Member' : 'Edit Team Member'}</h3>
-                  <div className="form-row">
-                    <div className="form-group">
+                  <div className="about-edit-form-row">
+                    <div className="about-edit-form-group">
                       <label>Name *</label>
                       <input
                         type="text"
@@ -1019,7 +1022,7 @@ const AboutEdit = () => {
                         required
                       />
                     </div>
-                    <div className="form-group">
+                    <div className="about-edit-form-group">
                       <label>Designation *</label>
                       <input
                         type="text"
@@ -1030,7 +1033,7 @@ const AboutEdit = () => {
                       />
                     </div>
                   </div>
-                  <div className="form-group">
+                  <div className="about-edit-form-group">
                     <label>Quote</label>
                     <textarea
                       value={editingTeamMember.quote}
@@ -1039,7 +1042,7 @@ const AboutEdit = () => {
                       rows="3"
                     />
                   </div>
-                  <div className="form-group">
+                  <div className="about-edit-form-group">
                     <label>Image</label>
                     {editingTeamMember.image ? (
                       <div style={{ position: 'relative', width: '120px', height: '120px', marginBottom: '10px' }}>
@@ -1071,7 +1074,7 @@ const AboutEdit = () => {
                       </div>
                     ) : (
                       <div
-                        className={`image-upload-dropzone ${isTeamImageDragOver ? 'drag-over' : ''}`}
+                        className={`about-edit-image-upload-dropzone ${isTeamImageDragOver ? 'about-edit-drag-over' : ''}`}
                         style={{ width: '120px', height: '120px', border: '2px dashed #ccc', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', background: '#fafafa', marginBottom: '10px' }}
                         onDragOver={handleTeamImageDragOver}
                         onDragLeave={handleTeamImageDragLeave}
@@ -1090,7 +1093,7 @@ const AboutEdit = () => {
                     />
                     <div style={{ fontSize: 12, color: '#888' }}>PNG, JPG, GIF up to 5MB</div>
                   </div>
-                  <div className="form-actions">
+                  <div className="about-edit-form-actions">
                     <button 
                       onClick={handleSaveTeamMember}
                       style={{
@@ -1136,7 +1139,7 @@ const AboutEdit = () => {
               }}>
                 <button
                   type="submit"
-                  className="submit-button"
+                  className="about-edit-submit-button"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? 'Saving...' : 'Submit'}

@@ -7,17 +7,28 @@ import {
   faGavel, 
   faBox, 
   faShoppingCart,
-  faNewspaper 
+  faNewspaper,
+  faUserCheck,
+  faEye,
+  faSignOutAlt,
+  faChartLine
 } from '@fortawesome/free-solid-svg-icons';
+import { useAdminAuth } from '../../../context/AdminAuthContext';
 import './sidebar.css';
 
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { logout, adminUser } = useAdminAuth();
 
   const handleNavigation = (pathSegment) => {
     // Construct the full absolute path from the application root
     navigate(`/admin/${pathSegment}`, { replace: true });
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/', { replace: true });
   };
 
   const isActive = (pathSegment) => {
@@ -26,14 +37,16 @@ const Sidebar = () => {
     if (pathSegment === 'dashboard' && location.pathname === '/admin') {
       return true;
     }
-    // Check if the current path starts with the full target path
-    return location.pathname.startsWith(fullPath);
+    // Exact match for paths to prevent overlap (e.g., auction vs auction-registrations)
+    return location.pathname === fullPath;
   };
 
   return (
     <div className="admin-sidebar">
       <div className="admin-sidebar-profile">
-        <div className="admin-sidebar-profile-content">Super<br/>Admin</div>
+        <div className="admin-sidebar-profile-content">
+          {adminUser?.fullName || 'Administrator'}
+        </div>
       </div>
       
       <div className="admin-sidebar-nav-menu">
@@ -97,6 +110,31 @@ const Sidebar = () => {
           </div>
         </div>
 
+
+        <div 
+          className={`admin-sidebar-nav-item ${isActive('auction-registrations') ? 'active' : ''}`}
+          onClick={() => handleNavigation('auction-registrations')}
+        >
+          <div className="admin-sidebar-nav-content">
+            <div className="admin-sidebar-nav-icon">
+              <FontAwesomeIcon icon={faUserCheck} className="icon-bg" />
+            </div>
+            <span className="admin-sidebar-nav-text">Auction Registrations</span>
+          </div>
+        </div>
+
+        <div 
+          className={`admin-sidebar-nav-item ${isActive('live-bids') ? 'active' : ''}`}
+          onClick={() => handleNavigation('live-bids')}
+        >
+          <div className="admin-sidebar-nav-content">
+            <div className="admin-sidebar-nav-icon">
+              <FontAwesomeIcon icon={faEye} className="icon-bg" />
+            </div>
+            <span className="admin-sidebar-nav-text">Live Bids</span>
+          </div>
+        </div>
+
         <div 
           className={`admin-sidebar-nav-item ${isActive('blog') ? 'active' : ''}`}
           onClick={() => handleNavigation('blog')}
@@ -106,6 +144,18 @@ const Sidebar = () => {
               <FontAwesomeIcon icon={faNewspaper} className="icon-bg" />
             </div>
             <span className="admin-sidebar-nav-text">Blog Posting</span>
+          </div>
+        </div>
+
+        <div 
+          className="admin-sidebar-nav-item logout-item"
+          onClick={handleLogout}
+        >
+          <div className="admin-sidebar-nav-content">
+            <div className="admin-sidebar-nav-icon">
+              <FontAwesomeIcon icon={faSignOutAlt} className="icon-bg" />
+            </div>
+            <span className="admin-sidebar-nav-text">Logout</span>
           </div>
         </div>
       </div>

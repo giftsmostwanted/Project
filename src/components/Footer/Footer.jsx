@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import instaLogo from '../../images/LandingPage/instagram.png';
 import facebookLogo from '../../images/LandingPage/facebook.png';
 import pinLogo from '../../images/LandingPage/pinterest.png';
+import logoWhite from '../../assets/logo/Fulllogo-white-tp-bg.svg';
 import { FaGem, FaShieldAlt, FaLeaf, FaStar, FaMapMarkerAlt, FaClock, FaPhone, FaEnvelope } from 'react-icons/fa';
 import { getFooterData } from '../../services/footerApi';
 
@@ -16,12 +17,11 @@ const Footer = () => {
   // Hardcoded footer links
   const quickLinks = [
     { text: 'Home', path: '/' },
-    { text: 'Shop', path: '/shop' },
+    { text: 'Collection', path: '/collection' },
     { text: 'Auctions', path: '/auctions' },
-    { text: 'Gallery', path: '/gallery' },
+    { text: 'About Us', path: '/about' },
     { text: 'Contact Us', path: '/contact' },
-    { text: 'FAQ', path: '/faq' },
-    { text: 'Support', path: '/support' }
+    { text: 'Blog', path: '/blog' }
   ];
 
   const consumerPolicies = [
@@ -33,11 +33,12 @@ const Footer = () => {
   ];
 
   const legal = [
-    { text: 'Terms of Service', path: '/terms' },
-    { text: 'Privacy Policy', path: '/privacy' },
-    { text: 'Cookie Policy', path: '/cookies' },
-    { text: 'Legal Notice', path: '/legal-notice' },
-    { text: 'Compliance', path: '/compliance' }
+    { text: 'Terms and Conditions', path: '/legal/terms' },
+    { text: 'Shipping Policy', path: '/legal/shipping-return' },
+    { text: 'Refund Policy', path: '/legal/refund' },
+    { text: 'Refund Cancellation', path: '/legal/refund-cancellation' },
+    { text: 'Privacy Policy', path: '/legal/privacy' },
+    { text: 'Auction Terms', path: '/legal/auction-terms' }
   ];
 
   useEffect(() => {
@@ -76,7 +77,7 @@ const Footer = () => {
       <div className="footer-content">
         {/* Branding Section */}
         <div className="footer-logo-section">
-          <div className="footer-logo">SILPHONY</div>
+          <img src={logoWhite} alt="Company Logo" className="footer-logo-image" />
           <div className="footer-tagline">Timeless Elegance, Exceptional Craftsmanship</div>
           
           {/* Social Media with hover effects */}

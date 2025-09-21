@@ -170,6 +170,26 @@
   color: #1a1a1a;
 }
 
+.order-type.action-btn.track {
+  background: #28a745;
+  color: white;
+}
+
+.action-btn.track:hover {
+  background: #218838;
+}
+
+.action-btn.ship {
+  background: #D7BB89;
+  color: white;
+  font-weight: 600;
+}
+
+.action-btn.ship:hover {
+  background: #C5A572;
+  transform: translateY(-1px);
+}
+
 /* Payment Status Badges */
 .payment-status {
   padding: 6px 12px;

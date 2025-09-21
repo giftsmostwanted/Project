@@ -14,14 +14,13 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('token'));
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const initializeAuth = () => {
       const storedToken = localStorage.getItem('token');
       const storedUser = localStorage.getItem('user');
 
-  
       if (storedToken && storedUser) {
         try {
           const parsedUser = JSON.parse(storedUser);
@@ -35,10 +34,10 @@ export const AuthProvider = ({ children }) => {
           setUser(null);
           setToken(null);
         }
-      } 
-      setLoading(false);
+      }
     };
 
+    // Use synchronous initialization for immediate auth state
     initializeAuth();
   }, []);
 
@@ -68,6 +67,42 @@ export const AuthProvider = ({ children }) => {
     return response;
   };
 
+  const googleLogin = async (googleCredential) => {
+    try {
+      const response = await authAPI.googleLogin(googleCredential);
+      const { token: newToken, user: userData } = response;
+      
+      localStorage.setItem('token', newToken);
+      localStorage.setItem('user', JSON.stringify(userData));
+      
+      setToken(newToken);
+      setUser(userData);
+      
+      return response;
+    } catch (error) {
+      console.error('Google login error:', error);
+      throw error;
+    }
+  };
+
+  const googleSignup = async (googleCredential) => {
+    try {
+      const response = await authAPI.googleSignup(googleCredential);
+      const { token: newToken, user: userData } = response;
+      
+      localStorage.setItem('token', newToken);
+      localStorage.setItem('user', JSON.stringify(userData));
+      
+      setToken(newToken);
+      setUser(userData);
+      
+      return response;
+    } catch (error) {
+      console.error('Google signup error:', error);
+      throw error;
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -87,8 +122,10 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     signup,
+    googleLogin,
+    googleSignup,
     logout,
-    isAuthenticated
+    isAuthenticated: !!token && !!user
   };
 
   return (
